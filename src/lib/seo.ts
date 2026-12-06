@@ -1,7 +1,7 @@
 import type { Metadata, MetadataRoute } from 'next'
 import { localizePath, type Locale } from './locale'
 
-export const siteName = 'GameNGrow'
+const siteName = 'GameNGrow'
 
 const locales = ['en', 'ar'] as const satisfies readonly Locale[]
 
@@ -11,24 +11,10 @@ const openGraphLocales = {
   ar: 'ar_AR',
 } as const satisfies Record<Locale, string>
 
-/**
- * Every static page, as an English pathname with an explicit trailing slash.
- * The Arabic URL of each page comes from `localizePath`. The sitemap lists
- * exactly these routes, so add a path here in the same change that adds its page.
- */
-export const routes = [
-  '/',
-  '/services/',
-  '/about/',
-  '/faq/',
-  '/contact/',
-  '/book/',
-  '/privacy/',
-  '/terms/',
-  '/crisis/',
-] as const
+type AlternateUrls = Record<Locale | 'x-default', string>
 
-export type AlternateUrls = Record<Locale | 'x-default', string>
+const siteUrlError =
+  'SITE_URL must be a bare https origin such as https://example.com, with no credentials, path, query or fragment, and not a pages.dev address.'
 
 /**
  * The production origin, read from the `SITE_URL` build variable.
@@ -38,29 +24,28 @@ export type AlternateUrls = Record<Locale | 'x-default', string>
  * asks search engines not to index the page. Only the production build sets
  * the variable, so a preview build never claims a canonical address.
  *
- * Throws on a value that is not a bare https origin, or that points at
- * `pages.dev`, so a branch preview address cannot become the canonical origin.
+ * Throws a fixed message, never the value, on anything that is not a bare
+ * https origin without credentials, or that is `pages.dev` or one of its
+ * subdomains, so a branch preview address cannot become the canonical origin.
  */
-export function getSiteOrigin(): string | undefined {
+function getSiteOrigin(): string | undefined {
   const raw = process.env.SITE_URL?.trim()
   if (!raw) return undefined
 
   const url = URL.canParse(raw) ? new URL(raw) : undefined
+  const host = url?.hostname.replace(/\.$/, '')
   if (
     !url ||
     url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
     url.pathname !== '/' ||
     url.search ||
-    url.hash
+    url.hash ||
+    host === 'pages.dev' ||
+    host?.endsWith('.pages.dev')
   ) {
-    throw new Error(
-      `SITE_URL must be a bare https origin such as https://example.com, got "${raw}".`,
-    )
-  }
-  if (url.hostname.endsWith('.pages.dev')) {
-    throw new Error(
-      `SITE_URL must be the production domain, not the preview address "${url.hostname}".`,
-    )
+    throw new Error(siteUrlError)
   }
   return url.origin
 }
@@ -83,16 +68,8 @@ function alternatesFor(
   return { en: url('en'), ar: url('ar'), 'x-default': url('en') }
 }
 
-/** Absolute canonical URL of a page in one language, or undefined without an origin. */
-export function canonicalUrl(
-  pathname: string,
-  locale: Locale,
-): string | undefined {
-  return alternateUrls(pathname)?.[locale]
-}
-
 /** Absolute en, ar and x-default (English) URLs of a page, or undefined without an origin. */
-export function alternateUrls(pathname: string): AlternateUrls | undefined {
+function alternateUrls(pathname: string): AlternateUrls | undefined {
   const origin = getSiteOrigin()
   return origin ? alternatesFor(origin, toEnglishPath(pathname)) : undefined
 }
@@ -101,7 +78,7 @@ export function alternateUrls(pathname: string): AlternateUrls | undefined {
  * Page title. The home page uses the title as given. Other pages get the
  * site name appended.
  */
-export function formatTitle(title: string, pathname: string): string {
+function formatTitle(title: string, pathname: string): string {
   return toEnglishPath(pathname) === '/' ? title : `${title} | ${siteName}`
 }
 
@@ -146,17 +123,21 @@ export function pageMetadata({
 }
 
 /**
- * Sitemap entries for `app/sitemap.ts`: one entry per route and language,
- * each carrying the hreflang alternates. Empty without an origin. The
- * sitemap file needs `export const dynamic = 'force-static'` under
- * `output: 'export'`.
+ * Sitemap entries for `app/sitemap.ts`: one entry per path and language,
+ * each carrying the hreflang alternates. `englishPaths` are the English
+ * pathnames the site's route registry exports, such as `/` and `/about/`.
+ * The function lists exactly those paths and invents none. Empty without an
+ * origin. The sitemap file needs `export const dynamic = 'force-static'`
+ * under `output: 'export'`.
  */
-export function sitemapEntries(): MetadataRoute.Sitemap {
+export function sitemapEntries(
+  englishPaths: readonly string[],
+): MetadataRoute.Sitemap {
   const origin = getSiteOrigin()
   if (!origin) return []
 
-  return routes.flatMap((route) => {
-    const languages = alternatesFor(origin, route)
+  return englishPaths.flatMap((path) => {
+    const languages = alternatesFor(origin, toEnglishPath(path))
     return locales.map((locale) => ({
       url: languages[locale],
       alternates: { languages },
