@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+reviews:
+  profile: chill
+  high_level_summary_in_walkthrough: true
+  enable_prompt_for_ai_agents: false
+  sequence_diagrams: false
+  poem: false
+  in_progress_fortune: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        - The client runs coaching sessions. Flag any user-facing text that says "therapy" or "therapist".
+        - The site ships in English and Arabic. Flag copy changes that update one language and not the other, and Arabic pages that lack right-to-left direction.
+        - Flag committed secrets, API keys and tokens.
+        - In TypeScript, flag `any` and casts that hide a type error.
+chat:
+  art: false
+knowledge_base:
+  learnings:
+    scope: local
