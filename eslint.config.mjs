@@ -6,7 +6,8 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   // Override default ignores of eslint-config-next.
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  // .scratch/ holds local working files that git ignores.
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".scratch/**"]),
 ]);
 
 export default eslintConfig;
