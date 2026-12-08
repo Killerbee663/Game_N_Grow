@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import type { Dictionary } from '../content/en';
 import type { Locale } from '../lib/locale';
 import { routeHref } from '../lib/routes';
@@ -37,12 +37,20 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy 
   const toggleRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
 
-  // A link inside the drawer changes the page, which closes the drawer.
+  // Navigation that starts outside the drawer, such as the back button, also closes it.
   if (open && openedAt !== pathname) setOpen(false);
 
   const openDrawer = () => {
     setOpenedAt(pathname);
     setOpen(true);
+  };
+
+  // A drawer link closes the drawer even when it points at the current page. Closing hides the
+  // focused link, so focus returns to the menu button.
+  const closeOnLink = (event: MouseEvent<HTMLElement>) => {
+    if (!(event.target instanceof Element) || !event.target.closest('a')) return;
+    setOpen(false);
+    toggleRef.current?.focus();
   };
 
   useEffect(() => {
@@ -76,7 +84,8 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy 
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b-2 border-teal/40 bg-white text-ink shadow-[0_2px_16px_rgb(2_17_15/.24)]">
+    // The light green focus ring disappears on white, so the bar uses dark teal. The drawer keeps the light ring.
+    <header className="sticky top-0 z-50 border-b-2 [&>div_:focus-visible]:outline-[#0b7a72] [&>div_:focus-visible]:outline-offset-2 border-teal/40 bg-white text-ink shadow-[0_2px_16px_rgb(2_17_15/.24)]">
       <div className="flex h-(--bar-h) items-center gap-2 px-2.5 min-[380px]:gap-3.5 min-[380px]:px-[clamp(14px,3vw,40px)]">
         <Link href={routeHref('home', locale)} className="inline-flex min-h-11 shrink-0 items-center px-0.5 py-1">
           <Image
@@ -137,6 +146,7 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy 
         id={drawerId}
         aria-label={a11y.mobileNav}
         hidden={!open}
+        onClick={closeOnLink}
         className="fixed inset-x-0 top-(--bar-h) z-40 max-h-[calc(100dvh-var(--bar-h))] overflow-auto overscroll-contain border-b-2 border-teal bg-drawer px-5 pt-3 pb-[22px] text-mist shadow-[0_22px_48px_rgb(2_12_11/.65)] nav:hidden"
       >
         <ul className="flex flex-col gap-0.5">
