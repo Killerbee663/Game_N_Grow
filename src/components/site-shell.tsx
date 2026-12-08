@@ -8,7 +8,8 @@ import '../app/globals.css';
 
 /**
  * The document for one route tree: `lang` and `dir`, the fonts, the skip link, the header and the
- * footer. English pages also run the prepaint script that sends a returning Arabic reader to `/ar/`.
+ * footer. Every page runs the prepaint script: it records a language chosen through the switch and
+ * sends a returning Arabic reader from an English page to `/ar/`.
  */
 export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
   const { htmlLang, dir } = localeMeta[locale];
@@ -19,7 +20,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       {/* The App Router's documented way to run a script before paint. The rule targets the Pages Router. */}
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
-        {locale === 'en' && <script dangerouslySetInnerHTML={{ __html: prepaintLocaleScript }} />}
+        <script dangerouslySetInnerHTML={{ __html: prepaintLocaleScript }} />
       </head>
       <body className="flex min-h-dvh flex-col bg-deep-2 font-sans text-mist antialiased">
         <a

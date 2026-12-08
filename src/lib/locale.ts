@@ -66,31 +66,30 @@ export function localizePath(pathname: string, locale: Locale): string {
 }
 
 /**
- * Storage key for the remembered language choice. The switcher writes it
- * through {@link storeLocale} and the prepaint script reads it, so the key
- * lives in exactly one place.
+ * Storage key for the remembered language choice. Only the prepaint script
+ * reads and writes it. Blocked storage (private browsing, blocked site data)
+ * means the choice applies to the current page only.
  */
 export const localeStorageKey = 'gamengrow.locale';
 
 /**
- * Remembers the visitor's language choice in localStorage. Does nothing when
- * storage is unavailable (private browsing, blocked site data), so the
- * switcher keeps working; the choice just applies to the current visit only.
+ * Query parameter that carries an explicit language choice, such as
+ * `/about/?lang=en`. The switcher adds it so a link opened in a new tab, by
+ * middle-click or the context menu where no click handler runs, still
+ * records the choice: the prepaint script stores it and drops the parameter.
  */
-export function storeLocale(locale: Locale): void {
-  try {
-    window.localStorage.setItem(localeStorageKey, locale);
-  } catch {
-    // Storage disabled: nothing to remember.
-  }
-}
+export const localeParam = 'lang';
 
 /**
- * Inline prepaint script for English routes. The root layout injects it in
- * the head of every English page so a returning Arabic reader is redirected
- * before first paint, with no flash of English.
+ * Inline prepaint script for every page. The root layouts inject it in the
+ * head so a returning Arabic reader is redirected before first paint, with no
+ * flash of English.
  *
  * The script:
+ * - first honors an explicit choice in the {@link localeParam} query
+ *   parameter: it stores the choice, removes the parameter with
+ *   `history.replaceState`, and stops, so a switch opened in a new tab is
+ *   never overridden by the remembered choice;
  * - leaves Arabic routes (`/ar`, `/ar/...`) alone, so it never bounces a
  *   visitor away from the page they chose;
  * - reads the remembered choice behind try/catch and redirects only when it
@@ -101,6 +100,17 @@ export function storeLocale(locale: Locale): void {
  */
 export const prepaintLocaleScript = `
 (function () {
+  var params = new URLSearchParams(location.search);
+  var chosen = params.get(${JSON.stringify(localeParam)});
+  if (chosen === 'en' || chosen === 'ar') {
+    try {
+      localStorage.setItem(${JSON.stringify(localeStorageKey)}, chosen);
+    } catch (e) {}
+    params.delete(${JSON.stringify(localeParam)});
+    var query = params.toString();
+    history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + location.hash);
+    return;
+  }
   var path = location.pathname;
   if (path === '/ar' || path.indexOf('/ar/') === 0) return;
   var remembered;
