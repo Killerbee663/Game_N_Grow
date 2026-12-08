@@ -17,7 +17,9 @@ export const ar: Dictionary = {
   },
   a11y: {
     skipToContent: 'تخطَّ إلى المحتوى الرئيسي',
-    languageSwitcher: 'تغيير اللغة',
+    homeLink: 'الصفحة الرئيسية لـ GameNGrow',
+    mainNav: 'القائمة الرئيسية',
+    mobileNav: 'قائمة الجوال',
     openMenu: 'فتح القائمة',
     closeMenu: 'إغلاق القائمة',
   },
@@ -28,13 +30,21 @@ export const ar: Dictionary = {
     faq: 'الأسئلة الشائعة',
     contact: 'اتصل بنا',
     book: 'احجز جلسة',
+    bookShort: 'احجز',
+  },
+  languageSwitch: {
+    label: 'English',
+    description: 'اعرض هذه الصفحة بالإنجليزية',
   },
   footer: {
+    lead: 'GameNGrow. تدريب قائم على الألعاب مع المدرب علي ج للأعمار من 7 إلى 25 عامًا وأسرهم.',
+    notice: 'تدريب غير سريري ومبني على أسس سريرية، وليس خدمة طوارئ.',
     explore: 'استكشف',
     legal: 'معلومات قانونية',
     contact: 'تواصل',
     whatsappAustralia: 'واتساب (أستراليا)',
     whatsappJordan: 'واتساب (الأردن)',
+    whatsappPending: 'الرقم قريبًا',
     crisis: 'الدعم في الأزمات',
   },
   routes: {

@@ -10,6 +10,8 @@
  * client's to supply, so their placeholders only say where the text will go.
  */
 
+import type { RouteKey } from '../lib/routes';
+
 export const en = {
   brand: {
     name: 'GameNGrow',
@@ -18,7 +20,9 @@ export const en = {
   /** Accessible UI strings: landmarks, controls and state labels. */
   a11y: {
     skipToContent: 'Skip to main content',
-    languageSwitcher: 'Change language',
+    homeLink: 'GameNGrow home',
+    mainNav: 'Main menu',
+    mobileNav: 'Mobile menu',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
   },
@@ -30,17 +34,29 @@ export const en = {
     faq: 'FAQ',
     contact: 'Contact',
     book: 'Book a Session',
+    /** The phone header's shorter Book a Session label. */
+    bookShort: 'Book',
+  },
+  /** The link to the same page in the other language. */
+  languageSwitch: {
+    /** Names the other language in that language. */
+    label: 'العربية',
+    /** Read by screen readers, in this page's language. */
+    description: 'View this page in Arabic',
   },
   /** Footer section titles and contact labels. */
   footer: {
+    lead: 'GameNGrow. Gaming-based coaching with Coach Ali G for ages 7 to 25 and their families.',
+    notice: 'Non-clinical, clinically informed coaching. Not an emergency service.',
     explore: 'Explore',
     legal: 'Legal',
     contact: 'Contact',
     whatsappAustralia: 'WhatsApp (Australia)',
     whatsappJordan: 'WhatsApp (Jordan)',
+    whatsappPending: 'Number coming soon',
     crisis: 'Crisis support',
   },
-  /** Placeholder title and lead line for each standard route. */
+  /** Placeholder title and lead line for each route in the route registry. */
   routes: {
     home: {
       title: 'Home',
@@ -85,6 +101,9 @@ export const en = {
     description:
       'Online gaming-based coaching for young gamers aged 7 to 25 and their families. One-on-one and group sessions in English and Arabic, booked in your time zone.',
   },
+} satisfies {
+  [section: string]: unknown;
+  routes: Record<RouteKey, { title: string; lead: string }>;
 };
 
 export type Dictionary = typeof en;
