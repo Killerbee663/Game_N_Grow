@@ -32,7 +32,10 @@
 }
 
 :root {
-  --bar-h: 56px;
+  /* The header's height at the default text size. Enlarged text can wrap the header onto more rows,
+     so the header writes its real height to `--bar-h`. */
+  --bar-min-h: 56px;
+  --bar-h: var(--bar-min-h);
   --display: var(--font-anton), Impact, 'Arial Narrow Bold', sans-serif;
   --body: var(--font-plex), system-ui, 'Segoe UI', sans-serif;
   color-scheme: dark;
@@ -46,7 +49,7 @@
 
 @media (width >= 56.25rem) {
   :root {
-    --bar-h: 62px;
+    --bar-min-h: 62px;
   }
 }
 

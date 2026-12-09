@@ -23,7 +23,8 @@ const languagePill =
 /**
  * The white top bar from the client's concept: the wordmark, the page links, the language switch and
  * Book a Session. Under the `nav` breakpoint the links move into a drawer and the bar keeps a short
- * Book button, so booking stays one tap away on every page.
+ * Book button, so booking stays one tap away on every page. Enlarged text wraps the bar onto more
+ * rows, so the bar grows taller and nothing passes the edge of the screen.
  */
 export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy }) {
   const { a11y, nav, languageSwitch } = copy;
@@ -36,6 +37,21 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy 
   const [openedAt, setOpenedAt] = useState(pathname);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  // The drawer, the scroll padding and the Home first screen read the header's height from `--bar-h`.
+  // At the default text size the stylesheet's value is already right, so the page is left untouched.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      const height = `${header.getBoundingClientRect().height}px`;
+      if (getComputedStyle(root).getPropertyValue('--bar-h').trim() !== height) root.style.setProperty('--bar-h', height);
+    });
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
 
   // Navigation that starts outside the drawer, such as the back button, also closes it.
   if (open && openedAt !== pathname) setOpen(false);
@@ -85,9 +101,14 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy 
 
   return (
     // The light green focus ring disappears on white, so the bar uses dark teal. The drawer keeps the light ring.
-    <header className="sticky top-0 z-50 border-b-2 [&>div_:focus-visible]:outline-[#0b7a72] [&>div_:focus-visible]:outline-offset-2 border-teal/40 bg-white text-ink shadow-[0_2px_16px_rgb(2_17_15/.24)]">
-      {/* The bottom border is part of `--bar-h`, so pages can size a full first screen from it. */}
-      <div className="flex h-[calc(var(--bar-h)-2px)] items-center gap-2 px-2.5 min-[380px]:gap-3.5 min-[380px]:px-[clamp(14px,3vw,40px)]">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-50 border-b-2 [&>div_:focus-visible]:outline-[#0b7a72] [&>div_:focus-visible]:outline-offset-2 border-teal/40 bg-white text-ink shadow-[0_2px_16px_rgb(2_17_15/.24)]"
+    >
+      {/* The bottom border is part of `--bar-h`, so pages can size a full first screen from it.
+          Spacing here is in px, so padding, gaps and tap targets keep their size when the reader
+          enlarges the text, and only the text grows. */}
+      <div className="flex min-h-[calc(var(--bar-min-h)-2px)] flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-1 [--spacing:4px] min-[380px]:gap-x-3.5 min-[380px]:px-[clamp(14px,3vw,40px)]">
         <Link href={routeHref('home', locale)} className="inline-flex min-h-11 shrink-0 items-center px-0.5 py-1">
           <Image
             src={wordmark}
@@ -97,8 +118,11 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy 
           />
         </Link>
 
-        <nav aria-label={a11y.mainNav} className="ms-auto hidden items-center gap-[clamp(12px,1.9vw,30px)] nav:flex">
-          <ul className="flex items-center gap-[clamp(12px,1.9vw,30px)]">
+        <nav
+          aria-label={a11y.mainNav}
+          className="ms-auto hidden flex-wrap items-center justify-end gap-x-[clamp(12px,1.9vw,30px)] nav:flex"
+        >
+          <ul className="flex flex-wrap items-center justify-end gap-x-[clamp(12px,1.9vw,30px)]">
             {items.map(({ key, href, label }) => (
               <li key={key}>
                 <Link
@@ -121,7 +145,7 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy 
           </Link>
         </nav>
 
-        <div className="ms-auto flex items-center gap-1.5 min-[380px]:gap-2 nav:hidden">
+        <div className="ms-auto flex flex-wrap items-center justify-end gap-1.5 min-[380px]:gap-2 nav:hidden">
           <LanguageSwitch locale={locale} {...languageSwitch} className={`${languagePill} px-2.5 min-[380px]:px-3.5`} />
           <Link href={bookHref} className={`${bookPill} px-3 text-[.98rem] min-[380px]:px-3.5 ar:text-[.95rem]`}>
             {nav.bookShort}
