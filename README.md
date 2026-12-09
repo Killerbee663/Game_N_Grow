@@ -1,5 +1,9 @@
 # Game_N_Grow
 
+## Continuous integration
+
+GitHub Actions runs `.github/workflows/ci.yml` on every pull request and on pushes to `main`. On Node 22 it runs `npm ci`, then `npm run typecheck`, `npm run lint` (ESLint and the copy check), `npm test` and `npm run build`. The build runs without `SITE_URL`, so it produces `noindex` pages. CI deploys nothing.
+
 ## Hosting on Cloudflare Pages
 
 The site is a static Next.js export (`output: 'export'` and `trailingSlash: true` in `next.config`) served by Cloudflare Pages through its Git integration. The build command is `npm run build` and the output directory is `out`. Cloudflare's "Next.js (Static HTML Export)" preset fills in both.
