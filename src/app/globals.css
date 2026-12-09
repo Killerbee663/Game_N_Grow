@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+
+/* Applies a utility on Arabic pages only, such as `ar:font-extrabold`. */
+@custom-variant ar (&:lang(ar));
+
+/* Brand tokens. Change these to reskin the site. */
+@theme {
+  --color-deep: #082f2c;
+  --color-deep-2: #061f1d;
+  --color-abyss: #020d0c;
+  --color-drawer: #041a18;
+  --color-teal: #2fb3a8;
+  --color-teal-bright: #53e8de;
+  --color-leaf: #8cc63f;
+  --color-leaf-hi: #c6ef8a;
+  --color-navy: #172a5c;
+  --color-ink: #0b2523;
+  --color-mist: #f0f8f6;
+  --color-mist-2: #c2dcd6;
+  --color-foam: #c9f5ed;
+
+  /* Below this width the header collapses into the phone menu. */
+  --breakpoint-nav: 56.25rem;
+}
+
+/* The display and body faces switch to Cairo on Arabic pages, so the utilities read the page's variables. */
+@theme inline {
+  --font-display: var(--display);
+  --font-sans: var(--body);
+  --font-latin: var(--font-plex), system-ui, 'Segoe UI', sans-serif;
+  --font-arabic: var(--font-cairo), 'Segoe UI', Tahoma, sans-serif;
+}
+
+:root {
+  --bar-h: 56px;
+  --display: var(--font-anton), Impact, 'Arial Narrow Bold', sans-serif;
+  --body: var(--font-plex), system-ui, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+  scroll-padding-block-start: calc(var(--bar-h) + 10px);
+}
+
+:root:lang(ar) {
+  --display: var(--font-cairo), 'Segoe UI', Tahoma, sans-serif;
+  --body: var(--font-cairo), 'Segoe UI', Tahoma, sans-serif;
+}
+
+@media (width >= 56.25rem) {
+  :root {
+    --bar-h: 62px;
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-leaf-hi);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}

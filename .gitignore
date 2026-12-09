@@ -11,6 +11,7 @@ out/
 .svelte-kit/
 .astro/
 .cache/
+next-env.d.ts
 
 # Environment files and secrets
 .env
