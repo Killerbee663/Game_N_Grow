@@ -44,6 +44,14 @@ export const en = {
     /** Read by screen readers, in this page's language. */
     description: 'View this page in Arabic',
   },
+  /** The price display and the currency menu. */
+  price: {
+    /** After a group price: the price is for one Participant. */
+    perPerson: 'per person',
+    currencyMenu: 'Show prices in',
+    /** Placeholder until the client's accountant confirms the wording. */
+    taxNote: 'Prices are flat, with no tax added.',
+  },
   /** Footer section titles and contact labels. */
   footer: {
     lead: 'GameNGrow. Gaming-based coaching with Coach Ali G for ages 7 to 25 and their families.',
