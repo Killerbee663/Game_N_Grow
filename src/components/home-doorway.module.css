@@ -337,10 +337,13 @@
   border: 2px solid var(--color-leaf-hi);
   box-shadow: 0 0 10px rgb(140 198 63 / 0.9);
 }
-/* A flex row keeps the two rules beside the words; only the words wrap when the text is enlarged. */
+/* One line, as in the design. At the narrowest doorway the side rules already reach past it, so the cap is
+   wider than the doorway. The words wrap between the rules only when enlarged text needs it. */
 .press {
   position: relative;
   display: flex;
+  width: max-content;
+  max-width: 110cqw;
   align-items: center;
   justify-content: center;
   font:
@@ -416,7 +419,8 @@
   width: min(var(--sw), var(--sm));
   min-height: var(--step-h);
   margin-top: -4px;
-  padding: 4px 6%;
+  /* The next stone and its tread cover the bottom 12px, so enlarged labels keep clear of it. */
+  padding: 6px 6% 12px;
   color: #e6efec;
   text-decoration: none;
 }
@@ -767,7 +771,7 @@
   }
   .step {
     gap: 10px;
-    padding: 0 4%;
+    padding-inline: 4%;
   }
   .lbl {
     font-size: clamp(1.25rem, 6vw, 1.5625rem);
