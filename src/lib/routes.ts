@@ -34,5 +34,8 @@ export function routeHref(key: RouteKey, locale: Locale): string {
   return localizePath(englishPath(key), locale);
 }
 
+/** The id of the "How it works" section on the Services overview, where the first Home step lands. */
+export const howItWorksId = 'how-it-works';
+
 /** Every English path, for the sitemap. */
 export const englishPaths: readonly string[] = ['/', ...pageKeys.map(englishPath)];
