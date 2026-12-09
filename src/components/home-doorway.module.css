@@ -1,0 +1,872 @@
+/* The Home scene, ported from the H15 design. The arch artwork drives its own geometry: `--aw` is the arch
+   width, and every arch measurement is a fraction of it. The scene is too bespoke for utility classes, so it
+   lives here and reads the brand tokens from globals.css. No motion yet; spec #6 adds it. */
+
+.world {
+  --display-weight: 400;
+  --glow: #1fd8c6;
+  --rim: var(--glow);
+  --edge: clamp(20px, 3vw, 56px);
+  --step-h: clamp(50px, 6.2svh, 60px);
+  --steps-h: calc(var(--step-h) * 3 - 8px);
+  --cap: 560px;
+  --top-room: 76px;
+  --aw: min(var(--cap), 90vw, max(276px, calc((100svh - var(--bar-h) - var(--steps-h) - var(--top-room)) / 1.1723)));
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: max(560px, calc(100svh - var(--bar-h)));
+  background:
+    radial-gradient(ellipse 46% 30% at 50% 100%, rgb(31 216 198 / 0.16), transparent 70%),
+    radial-gradient(ellipse 70% 80% at 50% 40%, #0c3a36 0%, var(--color-deep) 38%, #051b19 78%, var(--color-abyss) 100%);
+}
+.world:lang(ar) {
+  --display-weight: 800;
+}
+
+.wings {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0.52;
+  pointer-events: none;
+  background:
+    radial-gradient(rgb(66 150 141 / 0.2) 1.1px, transparent 1.5px) center top / 18px 18px,
+    url('../assets/home/lattice-faint.svg') center top / 360px 360px;
+  mask-image: radial-gradient(ellipse 78% 92% at 50% 40%, #000 30%, rgb(0 0 0 / 0.55) 62%, rgb(0 0 0 / 0.08) 100%);
+}
+/* The ground: the stones and rubble stand on a dark floor that the doorway lights from the middle. */
+.world::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: -1;
+  height: calc(var(--steps-h) + 40px);
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgb(2 13 12 / 0.78) 70%);
+}
+.bay {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  z-index: -1;
+  width: min(calc(var(--aw) + 110px), 100%);
+  transform: translateX(-50%);
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(6 31 29 / 0.05) 0%, rgb(6 31 29 / 0.22) 45%, rgb(3 17 16 / 0.85) 100%),
+    url('../assets/home/lattice-teal.svg') center top / 320px 320px,
+    var(--color-deep);
+  border-inline: 4px solid #2a9d94;
+  box-shadow:
+    0 0 0 8px rgb(6 31 29 / 0.96),
+    0 0 0 9.5px rgb(47 179 168 / 0.38),
+    0 0 60px rgb(31 216 198 / 0.1),
+    inset 0 0 90px rgb(0 0 0 / 0.55);
+}
+
+/* The client's fallen stones and grass, at the edges of the scene. */
+.rubble {
+  position: absolute;
+  bottom: 0;
+  z-index: 1;
+  width: clamp(280px, 34vw, 700px);
+  aspect-ratio: 960 / 459;
+  pointer-events: none;
+  background: url('../assets/home/rubble.webp') center bottom / contain no-repeat;
+  filter: brightness(0.5) saturate(0.72) contrast(1.05);
+}
+.rubbleLeft {
+  left: -3vw;
+  scale: -1 1;
+}
+.rubbleRight {
+  right: -3vw;
+}
+
+.center {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-top: 22px;
+}
+
+/* ---------- the split title ---------- */
+.title {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: calc(100% - 32px);
+  max-width: 640px;
+  margin: 16px auto 0;
+  text-align: center;
+}
+.titleWords {
+  margin: 0;
+  font:
+    var(--display-weight) clamp(1.75rem, 7.4vw, 2.75rem) / 1.04 var(--display);
+  letter-spacing: 0.01em;
+  color: #f3fbf8;
+  text-wrap: balance;
+  text-shadow:
+    0 3px 0 #021210,
+    0 0 26px rgb(31 216 198 / 0.22);
+}
+.titleWords:lang(ar) {
+  font-size: clamp(1.5625rem, 6.6vw, 2.375rem);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.titleHalf {
+  display: inline;
+}
+.titleB {
+  color: var(--color-leaf-hi);
+}
+.titleNote {
+  margin: 0;
+  font-size: clamp(0.8125rem, 3.4vw, 0.9688rem);
+  line-height: 1.4;
+  text-wrap: balance;
+  text-shadow:
+    0 2px 9px #031713,
+    0 1px 2px #031713;
+}
+.noteA {
+  color: #e3f6ee;
+  font-weight: 600;
+}
+.noteB {
+  color: #b6d6cc;
+  margin-top: -4px;
+}
+
+/* ---------- the arch: the client's artwork drawn as a border image, so only the pillar block repeats ---------- */
+.arch {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: var(--aw);
+  min-height: calc(var(--aw) * 1.1723);
+  margin-bottom: -14px;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-image-source: url('../assets/home/arch-grey.webp');
+  border-image-slice: 655 1 149 1 fill;
+  border-image-width: calc(var(--aw) * 0.74263) calc(var(--aw) * 0.0011338) calc(var(--aw) * 0.16893)
+    calc(var(--aw) * 0.0011338);
+  border-image-repeat: stretch round;
+}
+.stoneBase {
+  z-index: 3;
+  filter: brightness(0.8) contrast(1.16) saturate(0.8) drop-shadow(0 16px 22px rgb(1 10 9 / 0.75));
+}
+/* The doorway's teal light catching the inner stones. */
+.stoneLit {
+  z-index: 4;
+  opacity: 0.2;
+  mix-blend-mode: screen;
+  filter: sepia(1) hue-rotate(118deg) saturate(2.4) brightness(0.9);
+  mask-image: radial-gradient(ellipse 46% 52% at 50% 60%, #000 52%, transparent 78%);
+}
+
+.tagline {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  z-index: 6;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 882 / 655;
+  pointer-events: none;
+  overflow: visible;
+}
+.tagline text {
+  fill: #f6fbf9;
+  stroke: #0d1514;
+  stroke-width: 9px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  font-family: var(--font-anton), var(--display);
+  font-size: 44px;
+  letter-spacing: 0.6px;
+  filter: drop-shadow(0 0 7px rgb(73 221 214 / 0.32));
+}
+.tagline text:lang(ar) {
+  font-family: var(--font-cairo), 'Segoe UI', Tahoma, sans-serif;
+  font-weight: 800;
+  font-size: 39px;
+  stroke-width: 4.5px;
+  letter-spacing: 0;
+}
+
+/* ---------- the doorway ---------- */
+.door {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  container-type: inline-size;
+  margin: calc(var(--aw) * 0.125) calc(var(--aw) * 0.118) 0;
+  border-radius: calc(var(--aw) * 0.382) calc(var(--aw) * 0.382) 0 0 / calc(var(--aw) * 0.35) calc(var(--aw) * 0.35) 0 0;
+  background: radial-gradient(ellipse 70% 72% at 50% 56%, #031816 40%, #0a3c38 70%, #219d93 92%, #55e3d6 100%);
+  box-shadow:
+    inset 0 0 36px 9px rgb(42 196 184 / 0.82),
+    inset 0 0 80px 14px rgb(47 179 168 / 0.36),
+    inset 0 -26px 40px rgb(70 220 208 / 0.55);
+}
+.aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.6;
+  background:
+    radial-gradient(ellipse 60% 46% at 50% 102%, color-mix(in srgb, var(--rim) 55%, transparent), transparent 70%),
+    radial-gradient(circle at 50% 54%, rgb(83 232 222 / 0.2) 0%, rgb(46 171 167 / 0.07) 30%, transparent 48%);
+}
+.geo {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--aw) * 0.55);
+  width: 92cqw;
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  overflow: visible;
+  fill: none;
+  stroke-width: 1;
+}
+/* The rings rest a little turned, where the mock's opening animation leaves them. */
+.geoOuter {
+  transform-origin: 200px 200px;
+  rotate: 30deg;
+}
+.geoInner {
+  transform-origin: 200px 200px;
+  rotate: -22deg;
+}
+.geoA {
+  stroke: rgb(73 221 214 / 0.32);
+  stroke-width: 1.2;
+}
+.geoB {
+  stroke: rgb(73 221 214 / 0.15);
+}
+.geoC {
+  stroke: rgb(73 221 214 / 0.22);
+}
+.geoD {
+  stroke: rgb(140 198 63 / 0.22);
+}
+.geoE {
+  stroke: rgb(73 221 214 / 0.26);
+}
+
+/* The controller mark, whose START button is the cue. */
+.idle {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--aw) * 0.1) 0 calc(var(--aw) * 0.05);
+}
+.emblem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--aw) * 0.03);
+  width: 68cqw;
+  padding: 8px 8px 12px;
+  border-radius: 22px;
+  color: #eafffb;
+  text-decoration: none;
+}
+.emblem:focus-visible {
+  outline-offset: 0;
+}
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 86%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(circle, rgb(83 232 222 / 0.22) 0%, rgb(140 198 63 / 0.08) 45%, transparent 72%);
+}
+.pad {
+  position: relative;
+  display: block;
+  width: 88%;
+}
+.pad img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 14px 18px rgb(1 10 9 / 0.8));
+}
+.startRing {
+  position: absolute;
+  left: 50.2%;
+  top: 69.4%;
+  width: 15%;
+  aspect-ratio: 2.3;
+  border-radius: 999px;
+  translate: -50% -50%;
+  pointer-events: none;
+  border: 2px solid var(--color-leaf-hi);
+  box-shadow: 0 0 10px rgb(140 198 63 / 0.9);
+}
+/* A flex row keeps the two rules beside the words; only the words wrap when the text is enlarged. */
+.press {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font:
+    400 clamp(1.0625rem, 7cqw, 1.6875rem) / 1.1 var(--font-anton),
+    var(--display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding-inline-start: 0.16em;
+  text-align: center;
+  text-shadow:
+    0 2px 0 #021210,
+    0 0 14px rgb(83 232 222 / 0.55);
+}
+.press:lang(ar) {
+  font: 800 clamp(1.0625rem, 6.4cqw, 1.5rem) / 1.3 var(--font-cairo), 'Segoe UI', Tahoma, sans-serif;
+  letter-spacing: 0;
+  padding: 0;
+}
+.press::before,
+.press::after {
+  content: '';
+  flex: none;
+  width: 0.9em;
+  height: 2px;
+  margin-inline: 0.5em;
+  background: linear-gradient(90deg, transparent, var(--color-leaf-hi));
+}
+.press::after {
+  background: linear-gradient(90deg, var(--color-leaf-hi), transparent);
+}
+.emblem:hover .pad img {
+  filter: drop-shadow(0 14px 18px rgb(1 10 9 / 0.8)) drop-shadow(0 0 18px rgb(83 232 222 / 0.45));
+}
+.emblem:hover .press {
+  color: #fff;
+}
+
+/* ---------- the three stones: a stair with treads, lit by the doorway ---------- */
+.steps {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+/* Light spilling out of the doorway and down the stair. */
+.steps::before {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset: -14px 0 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.9;
+  clip-path: polygon(calc(50% - var(--aw) * 0.38) 0, calc(50% + var(--aw) * 0.38) 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--rim) 24%, transparent),
+    color-mix(in srgb, var(--rim) 7%, transparent) 55%,
+    transparent 92%
+  );
+  mask-image: radial-gradient(ellipse 50% 120% at 50% 0, #000 30%, transparent 75%);
+}
+.step {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 13px;
+  width: min(var(--sw), var(--sm));
+  min-height: var(--step-h);
+  margin-top: -4px;
+  padding: 4px 6%;
+  color: #e6efec;
+  text-decoration: none;
+}
+.step:first-child {
+  margin-top: 0;
+}
+.step::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--slab) center bottom / 100% 100% no-repeat;
+  filter: brightness(0.46) contrast(1.28) saturate(0.55) drop-shadow(0 -3px 9px rgb(1 10 9 / 0.75));
+}
+.step::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-inline: 9%;
+  top: 3px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(220 240 235 / 0.22) 20%, rgb(220 240 235 / 0.22) 80%, transparent);
+}
+.step:nth-child(1) {
+  --slab: url('../assets/home/step-1.webp');
+  --sw: 700px;
+  --sm: 92%;
+  z-index: 1;
+}
+.step:nth-child(2) {
+  --slab: url('../assets/home/step-2.webp');
+  --sw: 780px;
+  --sm: 96%;
+  z-index: 2;
+}
+.step:nth-child(3) {
+  --slab: url('../assets/home/step-3.webp');
+  --sw: 860px;
+  --sm: 100%;
+  z-index: 3;
+}
+/* The tread: the top face of each stone, catching the doorway light at its middle. */
+.tread {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 2%;
+  top: -8px;
+  height: 11px;
+  pointer-events: none;
+  clip-path: polygon(3.5% 0, 96.5% 0, 100% 100%, 0 100%);
+  background:
+    radial-gradient(ellipse 38% 140% at 50% 0, color-mix(in srgb, var(--rim) 40%, transparent), transparent 70%),
+    linear-gradient(180deg, #48524f, #1f2726);
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  padding-inline-end: 13px;
+  color: #8fcfc5;
+  border-inline-end: 1px solid rgb(0 0 0 / 0.55);
+  box-shadow: 1px 0 0 rgb(255 255 255 / 0.07);
+}
+.mark:dir(rtl) {
+  box-shadow: -1px 0 0 rgb(255 255 255 / 0.07);
+}
+.glyph {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  font-size: clamp(22px, 3svh, 28px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.1)) drop-shadow(0 -1px 0 rgb(0 0 0 / 0.7));
+}
+.soil {
+  opacity: 0.55;
+}
+.leaf {
+  fill: transparent;
+}
+.cue {
+  font-family: var(--font-plex), system-ui, sans-serif;
+  font-size: clamp(0.72rem, 1.55svh, 0.8125rem);
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  line-height: 1;
+  text-shadow:
+    0 -1px 0 rgb(0 0 0 / 0.85),
+    0 1px 0 rgb(255 255 255 / 0.08);
+}
+.cue:lang(ar) {
+  font-family: var(--font-cairo), 'Segoe UI', Tahoma, sans-serif;
+  letter-spacing: 0;
+  font-size: clamp(0.8125rem, 1.8svh, 0.9rem);
+  line-height: 1.3;
+}
+.lbl {
+  position: relative;
+  padding-block: 2px 4px;
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  min-inline-size: 0;
+  font-size: clamp(1.3125rem, 3.1svh, 1.75rem);
+  line-height: 1.1;
+  letter-spacing: 0.025em;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow:
+    0 -1px 0 rgb(0 0 0 / 0.85),
+    0 1px 0 rgb(255 255 255 / 0.07),
+    0 0 12px rgb(2 12 11 / 0.8);
+}
+.lbl:lang(ar) {
+  font-size: clamp(1.125rem, 2.7svh, 1.5rem);
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.lbl::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--glow);
+  box-shadow: 0 0 10px var(--glow);
+  transform: scaleX(0);
+}
+.step:hover::before {
+  filter: brightness(0.58) contrast(1.24) saturate(0.6) drop-shadow(0 -3px 9px rgb(1 10 9 / 0.75));
+}
+.step:hover .lbl {
+  color: #fff;
+}
+.step:hover .lbl::after {
+  transform: scaleX(1);
+}
+.step:hover .tread {
+  filter: brightness(1.3);
+}
+.step:hover .mark {
+  color: var(--color-leaf-hi);
+}
+.step:focus-visible {
+  outline: none;
+}
+.step:focus-visible .lbl {
+  outline: 3px solid var(--color-leaf-hi);
+  outline-offset: 5px;
+  border-radius: 3px;
+}
+
+/* Grass from the client artwork at the foot of the arch. */
+.grass {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  bottom: 0;
+  height: clamp(54px, 9svh, 104px);
+  pointer-events: none;
+  background: url('../assets/home/grass.webp') center bottom / auto 100% repeat-x;
+  transform-origin: 50% 100%;
+  transform: scaleY(0.32);
+  opacity: 0.6;
+  filter: brightness(0.5) saturate(0.85);
+  mask-image: linear-gradient(
+    90deg,
+    transparent 2%,
+    #000 14%,
+    #000 32%,
+    transparent 44%,
+    transparent 56%,
+    #000 68%,
+    #000 86%,
+    transparent 98%
+  );
+}
+
+/* ---------- wide screens: the title splits across the arch ---------- */
+@media (width >= 1200px) {
+  .world {
+    --cap: clamp(520px, calc(520px + (100svh - 900px) * 0.8), 640px);
+    --top-room: 34px;
+  }
+  .center {
+    padding-top: 26px;
+  }
+  .title {
+    position: absolute;
+    top: calc(var(--top-room) + var(--aw) * 0.27);
+    left: var(--edge);
+    right: var(--edge);
+    width: auto;
+    max-width: none;
+    margin: 0;
+    grid-template-columns: minmax(0, 1fr) calc(var(--aw) + 170px) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: start;
+    gap: 0;
+    text-align: start;
+  }
+  .titleWords {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: subgrid;
+    font-size: inherit;
+    text-shadow: none;
+  }
+  .titleHalf {
+    display: block;
+    container-type: inline-size;
+    width: 100%;
+  }
+  .titleA {
+    grid-column: 1;
+    text-align: end;
+  }
+  .titleB {
+    grid-column: 3;
+    text-align: start;
+  }
+  .titleWord {
+    display: block;
+    font:
+      var(--display-weight) clamp(2.5rem, 16.4cqi, 7rem) / 0.9 var(--display);
+    letter-spacing: 0.005em;
+    overflow-wrap: anywhere;
+    text-shadow:
+      0 4px 0 #021210,
+      0 0 34px rgb(31 216 198 / 0.22);
+  }
+  .titleWord:lang(ar) {
+    font-size: clamp(2.125rem, 13cqi, 5.25rem);
+    line-height: 1.25;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  /* A growth line runs from each half toward the doorway. */
+  .titleHalf::after {
+    content: '';
+    display: block;
+    width: 64px;
+    height: 3px;
+    margin-top: 20px;
+    border-radius: 2px;
+    background: var(--color-leaf-hi);
+    box-shadow: 0 0 16px rgb(140 198 63 / 0.5);
+  }
+  .titleA::after {
+    margin-inline-start: auto;
+  }
+  .titleNote {
+    grid-row: 2;
+    max-width: 32ch;
+    margin-top: 16px;
+    font-size: 1.0313rem;
+    line-height: 1.45;
+  }
+  .noteA {
+    grid-column: 1;
+    justify-self: end;
+    text-align: end;
+  }
+  .noteB {
+    grid-column: 3;
+    justify-self: start;
+    text-align: start;
+  }
+}
+
+/* Under the split: the first half of the title leans to the start, the second to the end, framing the crown. */
+@media (width < 1200px) {
+  /* The stacked title sits above the arch, so the arch leaves it room. */
+  .world {
+    --top-room: 240px;
+  }
+  .title {
+    width: calc(100% - 40px);
+    max-width: 560px;
+    gap: 0;
+    margin-top: 18px;
+  }
+  /* A dark pool behind the title keeps it readable over the lattice. */
+  .title::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -20px -18px -17px;
+    pointer-events: none;
+    background: radial-gradient(ellipse 72% 68% at 50% 51%, #041916 55%, #041916db 78%, transparent 100%);
+  }
+  .titleWords {
+    display: grid;
+    width: 100%;
+    font-size: clamp(2.375rem, 12.6vw, 4.25rem);
+    line-height: 0.98;
+  }
+  .titleA {
+    justify-self: start;
+  }
+  .titleB {
+    justify-self: end;
+    margin-top: -2px;
+  }
+  .titleB::before {
+    content: '';
+    display: inline-block;
+    width: 30px;
+    height: 3px;
+    margin-inline-end: 12px;
+    vertical-align: 0.3em;
+    border-radius: 2px;
+    background: var(--color-leaf-hi);
+  }
+  .titleWords:lang(ar) {
+    font-size: clamp(2rem, 10vw, 3.5rem);
+    line-height: 1.25;
+  }
+  .titleNote {
+    margin-top: 10px;
+    font-size: clamp(0.875rem, 3.8vw, 1rem);
+  }
+  .titleNote:lang(ar) {
+    font-size: clamp(0.9375rem, 3.9vw, 1rem);
+  }
+  .noteB:lang(ar) {
+    margin-top: 2px;
+  }
+}
+
+/* ---------- phone ---------- */
+@media (width <= 700px) {
+  .world {
+    --step-h: 54px;
+    --cap: 90vw;
+    --top-room: 178px;
+  }
+  .center {
+    padding-top: 12px;
+  }
+  .step {
+    gap: 10px;
+    padding: 0 4%;
+  }
+  .lbl {
+    font-size: clamp(1.25rem, 6vw, 1.5625rem);
+  }
+  .lbl:lang(ar) {
+    font-size: clamp(1.0625rem, 5.2vw, 1.3125rem);
+  }
+  .mark {
+    gap: 6px;
+    padding-inline-end: 10px;
+  }
+  .grass {
+    height: 64px;
+  }
+  .rubble {
+    width: 62vw;
+    opacity: 0.85;
+  }
+  .rubbleLeft {
+    left: -22vw;
+  }
+  .rubbleRight {
+    right: -22vw;
+  }
+  .title {
+    max-width: 420px;
+  }
+  .noteB {
+    margin-top: 0;
+  }
+  .bay {
+    background-image:
+      linear-gradient(180deg, #041916e8, #04191642 135px, transparent 190px),
+      linear-gradient(180deg, #061f1c15, #061f1c60 45%, #031110d0),
+      url('../assets/home/lattice-teal.svg');
+    background-size: auto, auto, 250px 250px;
+  }
+}
+@media (width <= 380px) {
+  .cue {
+    letter-spacing: 0.1em;
+  }
+}
+@media (width <= 340px) {
+  .cue {
+    font-size: 0.625rem;
+  }
+  .step {
+    gap: 7px;
+  }
+}
+
+/* Short screens: the arch shrinks first, then the title. */
+@media (width < 1200px) and (height <= 730px) {
+  .world {
+    --top-room: 163px;
+  }
+  .titleWords {
+    font-size: clamp(2.125rem, 7vw, 3.125rem);
+  }
+  .titleWords:lang(ar) {
+    font-size: clamp(1.6875rem, 6vw, 2.75rem);
+  }
+  .center {
+    padding-top: 12px;
+  }
+}
+@media (width <= 480px) and (height <= 700px) {
+  .world {
+    --step-h: 46px;
+    min-height: calc(100svh - var(--bar-h));
+    --aw: min(94vw, max(220px, calc((100svh - var(--bar-h) - var(--steps-h) - 152px) / 1.1723)));
+  }
+  .title {
+    margin-top: 8px;
+  }
+  .titleWords {
+    font-size: 2.125rem;
+  }
+  .titleWords:lang(ar) {
+    font-size: 1.6875rem;
+    line-height: 1.2;
+  }
+  .titleNote {
+    margin-top: 4px;
+    font-size: 0.8125rem;
+  }
+  .titleNote:lang(ar) {
+    font-size: 0.8438rem;
+    line-height: 1.3;
+  }
+  .center {
+    padding-top: 6px;
+  }
+}
+
+@media (forced-colors: active) {
+  .step:hover .lbl,
+  .step:focus-visible .lbl {
+    text-decoration: underline;
+  }
+}

@@ -46,7 +46,7 @@ export const en = {
   },
   /** Footer section titles and contact labels. */
   footer: {
-    lead: 'GameNGrow. Gaming-based coaching with Coach Ali G for ages 7 to 25 and their families.',
+    lead: 'GameNGrow. Gaming-based coaching with Coach Ali G for ages 7 to 25 and their families.',
     notice: 'Non-clinical, clinically informed coaching. Not an emergency service.',
     explore: 'Explore',
     legal: 'Legal',
@@ -55,6 +55,24 @@ export const en = {
     whatsappJordan: 'WhatsApp (Jordan)',
     whatsappPending: 'Number coming soon',
     crisis: 'Crisis support',
+  },
+  /** The Home page: the title split across the arch and the three stone steps. */
+  home: {
+    titleFirst: 'Gaming-based',
+    titleSecond: 'coaching',
+    lead: 'Online with Coach Ali G for ages 7 to 25.',
+    policy: 'Parents or guardians book for under-18s.',
+    /** The label under the controller mark inside the doorway. */
+    press: 'Press Start',
+    /** The accessible name of the controller link. It starts with the visible label. */
+    pressLabel: 'Press Start to learn how coaching sessions work',
+    stepsLabel: 'Three steps into GameNGrow',
+    /** Each stone: a short cue engraved beside the glyph, then the label. */
+    steps: {
+      how: { cue: 'Start', label: 'Learn how it works' },
+      formats: { cue: 'Next', label: 'Pick a session type' },
+      book: { cue: 'Go', label: 'Book a Session' },
+    },
   },
   /** Placeholder title and lead line for each route in the route registry. */
   routes: {

@@ -86,7 +86,8 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy 
   return (
     // The light green focus ring disappears on white, so the bar uses dark teal. The drawer keeps the light ring.
     <header className="sticky top-0 z-50 border-b-2 [&>div_:focus-visible]:outline-[#0b7a72] [&>div_:focus-visible]:outline-offset-2 border-teal/40 bg-white text-ink shadow-[0_2px_16px_rgb(2_17_15/.24)]">
-      <div className="flex h-(--bar-h) items-center gap-2 px-2.5 min-[380px]:gap-3.5 min-[380px]:px-[clamp(14px,3vw,40px)]">
+      {/* The bottom border is part of `--bar-h`, so pages can size a full first screen from it. */}
+      <div className="flex h-[calc(var(--bar-h)-2px)] items-center gap-2 px-2.5 min-[380px]:gap-3.5 min-[380px]:px-[clamp(14px,3vw,40px)]">
         <Link href={routeHref('home', locale)} className="inline-flex min-h-11 shrink-0 items-center px-0.5 py-1">
           <Image
             src={wordmark}

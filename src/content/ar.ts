@@ -37,7 +37,7 @@ export const ar: Dictionary = {
     description: 'اعرض هذه الصفحة بالإنجليزية',
   },
   footer: {
-    lead: 'GameNGrow. تدريب قائم على الألعاب مع المدرب علي ج للأعمار من 7 إلى 25 عامًا وأسرهم.',
+    lead: 'GameNGrow. تدريب قائم على الألعاب مع المدرب علي ج للأعمار من 7 إلى 25 عامًا وأسرهم.',
     notice: 'تدريب غير سريري ومبني على أسس سريرية، وليس خدمة طوارئ.',
     explore: 'استكشف',
     legal: 'معلومات قانونية',
@@ -46,6 +46,20 @@ export const ar: Dictionary = {
     whatsappJordan: 'واتساب (الأردن)',
     whatsappPending: 'الرقم قريبًا',
     crisis: 'الدعم في الأزمات',
+  },
+  home: {
+    titleFirst: 'تدريب',
+    titleSecond: 'قائم على الألعاب',
+    lead: 'عبر الإنترنت مع المدرب علي ج للأعمار من 7 إلى 25 عامًا.',
+    policy: 'يحجز ولي الأمر لمن هم دون 18 عامًا.',
+    press: 'اضغط للبدء',
+    pressLabel: 'اضغط للبدء وتعرّف على طريقة جلسات التدريب',
+    stepsLabel: 'ثلاث درجات إلى GameNGrow',
+    steps: {
+      how: { cue: 'ابدأ', label: 'تعرّف كيف نعمل' },
+      formats: { cue: 'التالي', label: 'اختر نوع الجلسة' },
+      book: { cue: 'انطلق', label: 'احجز جلسة' },
+    },
   },
   routes: {
     home: {
