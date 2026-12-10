@@ -8,6 +8,8 @@ import type { Locale } from '../lib/locale';
 import { howItWorksId, routeHref } from '../lib/routes';
 import controllerSprout from '../assets/home/controller-sprout.webp';
 import { DoorwayPanel, usePicker, type PanelKey } from './doorway-panels';
+import { useDoorwayWalk } from './doorway-walk';
+import { isPlainClick } from './portal';
 import s from './home-doorway.module.css';
 
 type HomeCopy = Pick<Dictionary, 'home' | 'brand' | 'formats' | 'ageBands' | 'price'>;
@@ -51,17 +53,13 @@ function Glyph({ step }: { step: PanelKey }) {
   );
 }
 
-/** A plain left click opens the panel. Modified and middle clicks follow the link, so a new tab still works. */
-function isPlainClick(event: MouseEvent) {
-  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-}
-
 /**
  * The Home page scene from the H15 design: the client's stone arch on the teal lattice, the title split
  * across it on wide screens, the curved tagline, the controller mark in the lit doorway and three stone
  * steps. The steps and the controller mark open the booking preview panels. They stay real links, so
- * the static page and modified clicks still reach the Services and Booking pages. The motion has its
- * own tickets.
+ * the static page and modified clicks still reach the Services and Booking pages. A Book a Session link
+ * clicked while the doorway is on screen walks through it into the Booking page (`doorway-walk.ts`);
+ * the Book stone itself opens the booking rules first.
  */
 export function HomeDoorway({ locale, copy }: { locale: Locale; copy: HomeCopy }) {
   const { home, brand } = copy;
@@ -80,6 +78,19 @@ export function HomeDoorway({ locale, copy }: { locale: Locale; copy: HomeCopy }
   const panelRef = useRef<HTMLDivElement>(null);
   // The control that opened the panels, which gets focus back when they close.
   const trigger = useRef<HTMLElement | null>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
+  useDoorwayWalk({ world: worldRef, panelOpen: open !== null, wide });
+
+  // The arch glow loops, so it pauses while the scene is scrolled out of view.
+  useEffect(() => {
+    const world = worldRef.current;
+    if (!world) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      world.toggleAttribute('data-offscreen', !entry?.isIntersecting);
+    });
+    observer.observe(world);
+    return () => observer.disconnect();
+  }, []);
 
   // A newly shown panel takes focus at its heading. The panel moves between the doorway and the room
   // when the screen crosses the wide breakpoint, so that move refocuses the heading too.
@@ -131,7 +142,7 @@ export function HomeDoorway({ locale, copy }: { locale: Locale; copy: HomeCopy }
   );
 
   return (
-    <div className={s.world} data-open={open ?? undefined} onKeyDown={closeOnEscape}>
+    <div ref={worldRef} className={s.world} data-open={open ?? undefined} onKeyDown={closeOnEscape}>
       <div className={s.wings} aria-hidden="true" />
       <div className={s.bay} aria-hidden="true" />
 
@@ -172,17 +183,19 @@ export function HomeDoorway({ locale, copy }: { locale: Locale; copy: HomeCopy }
 
             <div className={s.door}>
               <div className={s.aura} aria-hidden="true" />
-              <svg className={s.geo} viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-                <g className={s.geoOuter}>
-                  <circle cx="200" cy="200" r="168" className={s.geoA} strokeDasharray="6 9" />
-                  <circle cx="200" cy="200" r="154" className={s.geoB} />
-                </g>
-                <g className={s.geoInner}>
-                  <rect x="108" y="108" width="184" height="184" className={s.geoC} />
-                  <rect x="108" y="108" width="184" height="184" className={s.geoD} transform="rotate(45 200 200)" />
-                  <circle cx="200" cy="200" r="118" className={s.geoE} strokeDasharray="2 8" />
-                </g>
+              {/* Two drawings, so each ring set turns as a whole element, which the compositor can move. */}
+              <svg className={`${s.geo} ${s.geoOuter}`} viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+                <circle cx="200" cy="200" r="168" className={s.geoA} strokeDasharray="6 9" />
+                <circle cx="200" cy="200" r="154" className={s.geoB} />
               </svg>
+              <svg className={`${s.geo} ${s.geoInner}`} viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+                <rect x="108" y="108" width="184" height="184" className={s.geoC} />
+                <rect x="108" y="108" width="184" height="184" className={s.geoD} transform="rotate(45 200 200)" />
+                <circle cx="200" cy="200" r="118" className={s.geoE} strokeDasharray="2 8" />
+              </svg>
+
+              {/* The light on the far side, which floods the doorway as the walk starts. */}
+              <div className={s.core} aria-hidden="true" />
 
               {/* Hidden rather than removed while a panel is open, so focus can return to it. */}
               <div className={s.idle} hidden={open !== null}>

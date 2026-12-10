@@ -10,15 +10,16 @@ import { routeHref } from '../lib/routes';
 import wordmark from '../assets/wordmark.webp';
 import { LanguageSwitch } from './language-switch';
 import { headerNavItems } from './nav-items';
+import { BookLink } from './portal';
 import { useIsCurrent } from './use-current-href';
 
 type HeaderCopy = Pick<Dictionary, 'a11y' | 'nav' | 'languageSwitch'>;
 
-const pill =
-  'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full font-display tracking-[.03em] ar:font-extrabold ar:tracking-normal transition-[background-color,box-shadow,translate] duration-200';
-const bookPill = `${pill} border-2 border-deep bg-deep text-white hover:-translate-y-px hover:bg-[#0f4b46] hover:shadow-[0_0_0_3px_rgb(140_198_63/.45)]`;
-const languagePill =
-  'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border-[1.5px] border-navy/35 bg-[#f4faf9] px-3.5 text-sm font-bold text-navy transition-colors hover:border-teal hover:bg-[#e2f4f1] nav:min-h-9 [&_[lang=ar]]:font-arabic [&_[lang=en]]:font-latin';
+// Movement on hover and press sits behind `motion-safe`, so reduced motion keeps the colour changes only.
+const press = 'motion-safe:active:translate-y-px motion-safe:active:duration-(--motion-press)';
+const pill = `inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full font-display tracking-[.03em] ar:font-extrabold ar:tracking-normal transition-[background-color,box-shadow,translate] duration-(--motion-hover) ease-(--ease-glide) ${press}`;
+const bookPill = `${pill} border-2 border-deep bg-deep text-white motion-safe:hover:-translate-y-px hover:bg-[#0f4b46] hover:shadow-[0_0_0_3px_rgb(140_198_63/.45)]`;
+const languagePill = `inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border-[1.5px] border-navy/35 bg-[#f4faf9] px-3.5 text-sm font-bold text-navy transition-[background-color,border-color,translate] hover:border-teal hover:bg-[#e2f4f1] nav:min-h-9 [&_[lang=ar]]:font-arabic [&_[lang=en]]:font-latin ${press}`;
 
 /**
  * The white top bar from the client's concept: the wordmark, the page links, the language switch and
@@ -136,20 +137,20 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy 
             ))}
           </ul>
           <LanguageSwitch locale={locale} {...languageSwitch} className={languagePill} />
-          <Link
+          <BookLink
             href={bookHref}
             aria-current={isCurrent(bookHref) ? 'page' : undefined}
             className={`${bookPill} px-5 text-[1.06rem] ar:text-[.95rem]`}
           >
             {nav.book}
-          </Link>
+          </BookLink>
         </nav>
 
         <div className="ms-auto flex flex-wrap items-center justify-end gap-1.5 min-[380px]:gap-2 nav:hidden">
           <LanguageSwitch locale={locale} {...languageSwitch} className={`${languagePill} px-2.5 min-[380px]:px-3.5`} />
-          <Link href={bookHref} className={`${bookPill} px-3 text-[.98rem] min-[380px]:px-3.5 ar:text-[.95rem]`}>
+          <BookLink href={bookHref} className={`${bookPill} px-3 text-[.98rem] min-[380px]:px-3.5 ar:text-[.95rem]`}>
             {nav.bookShort}
-          </Link>
+          </BookLink>
           <button
             ref={toggleRef}
             type="button"
@@ -187,12 +188,12 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy 
             </li>
           ))}
         </ul>
-        <Link
+        <BookLink
           href={bookHref}
           className={`${pill} mt-3.5 min-h-[50px] w-full border-2 border-leaf bg-leaf text-[1.2rem] text-[#02110f] ar:text-[1.02rem]`}
         >
           {nav.book}
-        </Link>
+        </BookLink>
       </nav>
     </header>
   );

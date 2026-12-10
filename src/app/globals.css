@@ -40,6 +40,25 @@
   --body: var(--font-plex), system-ui, 'Segoe UI', sans-serif;
   color-scheme: dark;
   scroll-padding-block-start: calc(var(--bar-h) + 10px);
+
+  /* Motion tokens. Every animation takes its curve and duration from here. The portal walk reads the
+     curves at run time; its choreography timings live in `components/portal.tsx`. */
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-push: cubic-bezier(0.6, 0, 0.85, 0.3);
+  --ease-part: cubic-bezier(0.5, 0, 0.75, 0);
+  --motion-press: 140ms;
+  --motion-hover: 250ms;
+  --motion-page-out: 120ms;
+  --motion-page: 260ms;
+  --motion-reveal: 600ms;
+  --motion-glow: 4.8s;
+
+  /* The light on the far side of the doorway, shared by the Home doorway and the portal walk. */
+  --door-light: radial-gradient(ellipse 75% 75% at 50% 60%, #d8efce 0%, #95cebb 45%, #568d79 78%, #18372f 100%);
+}
+
+:root[data-walking] {
+  cursor: progress;
 }
 
 :root:lang(ar) {
@@ -68,5 +87,56 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
     }
+  }
+}
+
+/* Motion is opt-in: every rule that moves something sits inside this query, so reduced motion is the default. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Sections marked `data-reveal` fade and rise in once as they scroll into view. ScrollReveal only marks
+     sections that start below the fold, so content never waits on script. */
+  [data-reveal] {
+    transition:
+      opacity var(--motion-reveal) var(--ease-glide),
+      translate var(--motion-reveal) var(--ease-glide);
+  }
+  [data-reveal='waiting'] {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+
+  /* Page changes cross-fade the main content. The header and footer stay put. */
+  ::view-transition-group(.page) {
+    animation: none;
+  }
+  ::view-transition-old(.page) {
+    animation: var(--motion-page-out) var(--ease-glide) both page-out;
+  }
+  ::view-transition-new(.page) {
+    animation: var(--motion-page) var(--ease-glide) var(--motion-page-out) both page-in;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Clicks during a page change reach the live page rather than the snapshot. */
+::view-transition {
+  pointer-events: none;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
   }
 }

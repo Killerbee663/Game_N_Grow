@@ -22,6 +22,7 @@ export const ar: Dictionary = {
     mobileNav: 'قائمة الجوال',
     openMenu: 'فتح القائمة',
     closeMenu: 'إغلاق القائمة',
+    skipWalk: 'تخطَّ الحركة',
   },
   nav: {
     home: 'الرئيسية',

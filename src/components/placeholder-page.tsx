@@ -30,7 +30,8 @@ export function PlaceholderPage({ locale, routeKey }: { locale: Locale; routeKey
   const { title, lead } = getDictionary(locale).routes[routeKey];
   return (
     <div className="mx-auto max-w-3xl px-[clamp(16px,5vw,64px)] py-16">
-      <h1 className="font-display text-5xl tracking-[.01em] text-white ar:font-extrabold ar:tracking-normal">
+      {/* Focusable so the doorway walk can land focus here on the Booking page. */}
+      <h1 tabIndex={-1} className="font-display text-5xl tracking-[.01em] text-white ar:font-extrabold ar:tracking-normal">
         {title}
       </h1>
       <p className="mt-4 text-lg text-mist-2">{lead}</p>

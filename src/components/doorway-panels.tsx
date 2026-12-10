@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import { useState, type Ref } from 'react';
 import type { Dictionary } from '../content/en';
 import {
@@ -16,6 +15,7 @@ import {
 import type { Locale } from '../lib/locale';
 import { bookingHref } from '../lib/routes';
 import controllerSprout from '../assets/home/controller-sprout.webp';
+import { BookLink } from './portal';
 import { Price } from './price';
 import s from './doorway-panels.module.css';
 
@@ -264,9 +264,9 @@ function BookingRules({
       </ul>
 
       <div className={s.actions}>
-        <Link href={bookingHref(locale, format)} className={s.go}>
+        <BookLink href={bookingHref(locale, format)} className={s.go}>
           {text.cta}
-        </Link>
+        </BookLink>
       </div>
     </>
   );

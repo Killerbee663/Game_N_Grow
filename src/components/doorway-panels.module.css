@@ -471,3 +471,27 @@
     outline: 2px solid Highlight;
   }
 }
+
+/* Buttons answer a press. Colour changes ease everywhere; the small movement needs motion allowed. */
+.back,
+.choice,
+.textButton,
+.onward,
+.go {
+  transition:
+    background-color var(--motion-hover) var(--ease-glide),
+    border-color var(--motion-hover) var(--ease-glide),
+    box-shadow var(--motion-hover) var(--ease-glide),
+    color var(--motion-hover) var(--ease-glide),
+    scale var(--motion-press) var(--ease-glide);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .back:active,
+  .onward:active,
+  .go:active {
+    scale: 0.97;
+  }
+  .choice:active {
+    scale: 0.99;
+  }
+}
