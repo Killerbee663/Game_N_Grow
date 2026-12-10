@@ -37,7 +37,8 @@ export function Price({
   return (
     <span className={className}>
       <span className={currency ? undefined : 'invisible'}>
-        <span className="font-bold">{formatPrice(priceIn(currency ?? 'USD', format), locale)}</span>
+        {/* Isolated, so in Arabic a Latin symbol such as US$ never joins the length that follows. */}
+        <bdi className="font-bold">{formatPrice(priceIn(currency ?? 'USD', format), locale)}</bdi>
         {perPerson && ` ${copy.perPerson}`}
       </span>
       {` · ${length}`}
