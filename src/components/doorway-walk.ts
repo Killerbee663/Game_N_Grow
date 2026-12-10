@@ -12,8 +12,8 @@ const LIFT_AT_MS = 320;
 const DIM_MS = 220;
 const PUSH_MS = 470;
 const ROOM_AT_MS = LIFT_AT_MS + PUSH_MS;
-/** How long the light waits for the Booking page. Then it lifts and the page loads in the open, so the
-    light never covers the screen for more than 2 s. */
+/** How long the light waits once the Booking page is requested. Then it lifts and Home is usable while
+    the page finishes loading. */
 const STALL_MS = 1200;
 
 /** Everything the walk makes inert: the skip link, header, main and footer. Its own layers sit outside. */
@@ -38,6 +38,8 @@ interface Walk {
   skipButton: HTMLButtonElement;
   steps: HTMLElement[];
   anims: Animation[];
+  /** The light and dim animations, which Skip runs to their end so the light covers the screen at once. */
+  cover: Animation[];
   /** Set once the Booking page is on its way. Skip and Escape no longer apply. */
   leaving: boolean;
   /** Lifts the light if the Booking page is slow to arrive. */
@@ -147,16 +149,35 @@ export function useDoorwayWalk({
     router.push(w.href, { transitionTypes: [portalTransition] });
     w.stallTimer = window.setTimeout(() => {
       if (walk.current !== w) return;
+      // The light is gone, so the late arrival focuses the heading without a fade.
+      expectArrival(new URL(w.href, location.href).pathname, false);
       endWalk();
       returnFocus(w);
     }, STALL_MS);
   };
 
+  // Ends the walk at once and opens the Booking page with no light, for a walk that can't continue.
+  const leaveWithoutLight = (w: Walk) => {
+    endWalk();
+    returnFocus(w);
+    openBooking(w, false);
+  };
+
+  // Skip covers the screen with the light at once when it is already showing. Before it shows, there is
+  // nothing to hold, so the walk ends and the page opens directly.
   const skip = () => {
     const w = walk.current;
     if (!w || w.leaving) return;
+    if (Number(getComputedStyle(w.light).opacity) === 0) return leaveWithoutLight(w);
     w.anims.forEach((a) => a.pause());
+    w.cover.forEach((a) => a.finish());
     openBooking(w, false);
+  };
+
+  // A resize makes the light's shape stale, and reduced motion asks for no movement.
+  const cancel = () => {
+    const w = walk.current;
+    if (w && !w.leaving) leaveWithoutLight(w);
   };
 
   const backOut = () => {
@@ -232,18 +253,19 @@ export function useDoorwayWalk({
     });
     light.hidden = false;
     dim.hidden = false;
-    anims.push(light.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 72, delay: LIFT_AT_MS - 52, fill: 'both' }));
-    anims.push(
+    const cover = [
+      light.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 72, delay: LIFT_AT_MS - 52, fill: 'both' }),
       light.animate([{ transform: 'none' }, { transform: pose.at }], {
         duration: PUSH_MS,
         delay: LIFT_AT_MS,
         easing: pushEase,
         fill: 'both',
       }),
-    );
-    anims.push(dim.animate([{ opacity: 0 }, { opacity: 0.64 }], { duration: DIM_MS, delay: LIFT_AT_MS, easing: glideEase, fill: 'both' }));
+      dim.animate([{ opacity: 0 }, { opacity: 0.64 }], { duration: DIM_MS, delay: LIFT_AT_MS, easing: glideEase, fill: 'both' }),
+    ];
+    anims.push(...cover);
 
-    const w: Walk = { trigger, href, world, light, dim, skipButton, steps, anims, leaving: false };
+    const w: Walk = { trigger, href, world, light, dim, skipButton, steps, anims, cover, leaving: false };
     walk.current = w;
     world.dataset.walking = '';
     document.documentElement.dataset.walking = '';
@@ -255,20 +277,21 @@ export function useDoorwayWalk({
   };
   useWalk(start, skip);
 
-  // Escape backs out. Resizing, or turning on reduced motion, skips to the Booking page. Leaving the page,
-  // including a full page load, ends the walk, so a page restored by Back is never left covered.
+  // Escape backs out. Resizing, or turning on reduced motion, ends the walk and opens the Booking page
+  // without light. Leaving the page, including a full page load, ends the walk, so a page restored by
+  // Back is never left covered.
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== 'Escape' || !walk.current) return;
     event.preventDefault();
     backOut();
   });
-  const onSkip = useEffectEvent(() => skip());
+  const onCancel = useEffectEvent(() => cancel());
   const onLeave = useEffectEvent(() => endWalk());
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onMotion = () => motion.matches && onSkip();
+    const onMotion = () => motion.matches && onCancel();
     const key = (event: KeyboardEvent) => onKey(event);
-    const resize = () => onSkip();
+    const resize = () => onCancel();
     const leave = () => onLeave();
     document.addEventListener('keydown', key);
     window.addEventListener('resize', resize);

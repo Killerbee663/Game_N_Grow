@@ -487,6 +487,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .back:active,
+  .textButton:active,
   .onward:active,
   .go:active {
     scale: 0.97;
