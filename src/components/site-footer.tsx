@@ -34,8 +34,10 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: FooterCopy 
   ];
 
   return (
-    <footer className="border-t border-teal/30 bg-abyss px-[clamp(16px,5vw,64px)] pt-10 pb-8 text-sm text-[#b4d4cf]">
-      <div className="mx-auto grid max-w-6xl gap-8 nav:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+    <footer className="@container border-t border-teal/30 bg-abyss px-[clamp(16px,5vw,64px)] pt-10 pb-8 text-sm text-[#b4d4cf]">
+      {/* The four columns depend on the footer's width in rem, so enlarged text keeps one column until the
+          WhatsApp labels fit. At the default size they appear at about the header's 900px breakpoint. */}
+      <div className="mx-auto grid max-w-6xl gap-8 @min-[50rem]:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
         <div className="max-w-[46ch]">
           <p className="font-semibold text-[#e2f4f0]">{footer.lead}</p>
           <p className="mt-2">{footer.notice}</p>
