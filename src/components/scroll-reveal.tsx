@@ -14,17 +14,21 @@ export function ScrollReveal() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.setAttribute('data-reveal', 'shown');
-          observer.unobserve(entry.target);
-        }
-      },
-    );
-    for (const section of document.querySelectorAll('[data-reveal]:not([data-reveal="shown"])')) {
+    const pending = document.querySelectorAll('[data-reveal]:not([data-reveal="shown"])');
+    // Under reduced motion, sections left waiting by an earlier page show at once, so they stay
+    // visible if motion is turned back on.
+    if (prefersReducedMotion()) {
+      for (const section of pending) section.setAttribute('data-reveal', 'shown');
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute('data-reveal', 'shown');
+        observer.unobserve(entry.target);
+      }
+    });
+    for (const section of pending) {
       const below = section.getBoundingClientRect().top > window.innerHeight;
       section.setAttribute('data-reveal', below ? 'waiting' : 'shown');
       if (below) observer.observe(section);

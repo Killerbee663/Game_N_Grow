@@ -174,10 +174,15 @@ export function useDoorwayWalk({
     openBooking(w, false);
   };
 
-  // A resize makes the light's shape stale, and reduced motion asks for no movement.
+  // A resize makes the light's shape stale, and reduced motion asks for no movement. Once the Booking
+  // page is on its way, the walk ends and that navigation finishes without the light fade.
   const cancel = () => {
     const w = walk.current;
-    if (w && !w.leaving) leaveWithoutLight(w);
+    if (!w) return;
+    if (!w.leaving) return leaveWithoutLight(w);
+    expectArrival(new URL(w.href, location.href).pathname, false);
+    endWalk();
+    returnFocus(w);
   };
 
   const backOut = () => {
