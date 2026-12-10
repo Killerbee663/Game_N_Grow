@@ -45,6 +45,10 @@ const priceTable = {
 } as const satisfies Record<Currency, Record<Format, number>>;
 
 /** The countries with their own prices. Every other country pays in US dollars. */
+export const listedCountries = ['GB', 'AU', 'NZ', 'US', 'NL', 'FI', 'JO', 'SA', 'QA', 'BH', 'OM'] as const;
+
+export type ListedCountry = (typeof listedCountries)[number];
+
 const countryCurrency = {
   GB: 'GBP',
   AU: 'AUD',
@@ -57,9 +61,7 @@ const countryCurrency = {
   QA: 'QAR',
   BH: 'BHD',
   OM: 'OMR',
-} as const satisfies Record<string, Currency>;
-
-export type ListedCountry = keyof typeof countryCurrency;
+} as const satisfies Record<ListedCountry, Currency>;
 
 /** Any ISO 3166 alpha-2 code. The listed ones autocomplete. */
 export type Country = ListedCountry | (string & {});

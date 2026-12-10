@@ -1,0 +1,473 @@
+/* The booking preview panels, ported from the H15 design. In the doorway (wide screens) the panel is
+   centred under the crown; under the stones (narrower screens) it reads like a page section. */
+
+.panel {
+  --line: rgb(83 232 222 / 0.2);
+  --text-2: #b9d6cf;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: calc(var(--aw) * 0.05) clamp(14px, 6.5cqw, 34px) max(26px, calc(var(--aw) * 0.05));
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--color-mist);
+}
+.panel:lang(ar) {
+  line-height: 1.5;
+}
+/* The root scroll padding clears the header. Controls under the sticky tab row also clear the tabs,
+   and the heading keeps Back to Start in view above it. */
+.panel[data-placement='room'] :is(input, select, button, a) {
+  scroll-margin-block: 64px 16px;
+}
+.panel[data-placement='room'] .title {
+  scroll-margin-top: 116px;
+}
+/* A focused radio brings its whole choice into view: the name above it and the price and summary below. */
+.panel[data-placement='room'] .choice input {
+  scroll-margin-block: 74px 96px;
+}
+.panel[data-placement='room'] {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 16px clamp(12px, 4vw, 26px) 28px;
+  align-items: stretch;
+  font-size: 0.96875rem;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.panel[data-placement='room'] .head {
+  align-items: flex-start;
+  text-align: start;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding-block: 4px;
+  padding-inline: 8px 13px;
+  border: 1px solid rgb(83 232 222 / 0.46);
+  border-radius: 999px;
+  background: rgb(5 31 29 / 0.92);
+  color: #e5faf7;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgb(1 12 11 / 0.52);
+}
+.back:hover {
+  background: #0d4742;
+  border-color: var(--color-teal-bright);
+}
+.backMark {
+  width: 22px;
+  height: auto;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6));
+}
+.title {
+  margin: 0;
+  color: #fff;
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: clamp(1.5rem, 7.5cqw, 2.125rem);
+  line-height: 1.05;
+  letter-spacing: 0.015em;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.55);
+}
+.title:lang(ar) {
+  font-size: clamp(1.375rem, 7cqw, 1.75rem);
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.title:focus-visible {
+  outline: 2px dashed rgb(83 232 222 / 0.6);
+  outline-offset: 6px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 440px;
+}
+.panel[data-placement='room'] .body {
+  max-width: none;
+}
+
+/* Points joined by an engraved thread. */
+.thread {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.thread li {
+  position: relative;
+  padding-inline-start: 1.6em;
+}
+.thread li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0.22em;
+  top: 0.45em;
+  width: 0.58em;
+  height: 0.58em;
+  rotate: 45deg;
+  border: 1.5px solid var(--color-leaf);
+  background: rgb(140 198 63 / 0.25);
+}
+.thread li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(0.51em - 0.75px);
+  top: 1.25em;
+  bottom: -11px;
+  width: 1.5px;
+  background: linear-gradient(180deg, rgb(140 198 63 / 0.6), rgb(83 232 222 / 0.22));
+}
+.rules li::before {
+  border-color: var(--color-teal-bright);
+  background: rgb(83 232 222 / 0.22);
+}
+.thread strong {
+  display: block;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.thread span {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 0.93em;
+}
+
+/* The picker. */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  gap: 10px 14px;
+}
+.field {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+.field label {
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.field label:lang(ar) {
+  font-size: 0.875rem;
+  letter-spacing: 0;
+}
+.field select {
+  width: 100%;
+  min-height: 44px;
+  padding-block: 6px;
+  padding-inline: 12px 34px;
+  border: 1px solid rgb(83 232 222 / 0.5);
+  border-radius: 8px;
+  background-color: #041a18;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #7fd8cb 50%), linear-gradient(135deg, #7fd8cb 50%, transparent 50%);
+  background-position:
+    right 17px center,
+    right 11px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  appearance: none;
+}
+.field select:dir(rtl) {
+  background-position:
+    left 11px center,
+    left 17px center;
+}
+.note,
+.alert {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+.note:empty {
+  display: none;
+}
+.alert {
+  padding: 8px 12px;
+  border: 1px solid #577637;
+  border-radius: 8px;
+  background: #20351d;
+  color: #eef9dc;
+}
+
+.choices {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'radio name'
+    'radio price'
+    'radio summary';
+  align-items: start;
+  gap: 2px 11px;
+  padding: 9px 12px 10px;
+  border: 1px solid rgb(83 232 222 / 0.24);
+  border-radius: 10px;
+  background: rgb(2 16 15 / 0.62);
+  cursor: pointer;
+}
+.choice:hover {
+  border-color: rgb(83 232 222 / 0.55);
+  background: rgb(8 44 41 / 0.75);
+}
+.choice:has(:checked) {
+  border-color: var(--color-leaf);
+  background: linear-gradient(180deg, rgb(140 198 63 / 0.16), rgb(140 198 63 / 0.06));
+  box-shadow: 0 0 0 1px rgb(140 198 63 / 0.5);
+}
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--color-leaf-hi);
+  outline-offset: 2px;
+}
+.choice input {
+  grid-area: radio;
+  width: 19px;
+  height: 19px;
+  margin: 2px 0 0;
+  accent-color: var(--color-leaf);
+  cursor: pointer;
+}
+.choice input:focus-visible {
+  outline: none;
+}
+.choiceName {
+  grid-area: name;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.choicePrice {
+  grid-area: price;
+  color: var(--color-leaf-hi);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.choiceSummary {
+  grid-area: summary;
+  color: var(--text-2);
+  font-size: 0.84375rem;
+  line-height: 1.4;
+}
+.fine {
+  margin: -4px 0 0;
+  color: #a9cbc4;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+/* The pick, at the top of the booking rules. */
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 12px;
+  border: 1px solid rgb(140 198 63 / 0.45);
+  border-radius: 8px;
+  background: rgb(140 198 63 / 0.08);
+}
+.pickLabel {
+  flex-basis: 100%;
+  color: var(--color-leaf-hi);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.pickLabel:lang(ar) {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+.pickValue {
+  display: grid;
+  color: #fff;
+  font-weight: 700;
+}
+.pickPrice {
+  color: var(--text-2);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.pickNone {
+  color: var(--text-2);
+}
+.textButton {
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: #c9f5ed;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-color: rgb(201 245 237 / 0.45);
+}
+.textButton:hover {
+  color: #fff;
+  text-decoration-color: #fff;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.onward {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-leaf-hi);
+  font-weight: 700;
+  cursor: pointer;
+}
+.onwardText {
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  text-decoration-color: rgb(198 239 138 / 0.5);
+}
+.onward:hover {
+  color: #fff;
+}
+.onward:hover .onwardText {
+  text-decoration-color: #fff;
+}
+.arrow:dir(rtl) {
+  scale: -1 1;
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 28px;
+  border: 2px solid var(--color-leaf);
+  border-radius: 999px;
+  background: var(--color-leaf);
+  color: #051e1c;
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+  font-size: 1.25rem;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgb(140 198 63 / 0.28);
+}
+.go:lang(ar) {
+  font-size: 1.125rem;
+  letter-spacing: 0;
+}
+.go:hover {
+  background: #a2db56;
+  box-shadow: 0 8px 26px rgb(140 198 63 / 0.45);
+}
+
+/* Narrow doorways: tighter rows. */
+@media (width <= 380px) {
+  .choice {
+    gap: 2px 9px;
+    padding: 9px 10px;
+  }
+}
+
+/* In the doorway on wide screens the panel is a little denser, so the crown and the stones stay in view. */
+@media (width >= 1200px) {
+  /* The extra top padding keeps the first lines below the curve of the stones. */
+  .panel[data-placement='door'] {
+    padding-top: calc(var(--aw) * 0.09);
+    gap: 10px;
+    font-size: 0.875rem;
+    line-height: 1.38;
+  }
+  .panel[data-placement='door'] .head {
+    gap: 4px;
+  }
+  .panel[data-placement='door'] .title {
+    font-size: 1.75rem;
+  }
+  .panel[data-placement='door'] .title:lang(ar) {
+    font-size: 1.5rem;
+  }
+  .panel[data-placement='door'] .body {
+    gap: 9px;
+  }
+  .panel[data-placement='door'] .thread {
+    gap: 7px;
+  }
+  .panel[data-placement='door'] .thread li:not(:last-child)::after {
+    bottom: -6px;
+  }
+  .panel[data-placement='door'] .choice {
+    padding: 6px 12px 7px;
+  }
+  .panel[data-placement='door'] .choice:not(:has(:checked)) .choiceSummary {
+    display: none;
+  }
+  .panel[data-placement='door'] .actions {
+    padding-top: 6px;
+  }
+  /* One menu per row: long country and band names need the full width of the doorway. */
+  .panel[data-placement='door'] .filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .panel[data-placement='door'] .field label {
+    font-size: 0.75rem;
+  }
+  .panel[data-placement='door'] .field select {
+    min-height: 40px;
+    padding-inline: 9px 26px;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .choice:has(:checked) {
+    outline: 2px solid Highlight;
+  }
+}

@@ -5,5 +5,6 @@ import { getDictionary } from '../../content';
 export const metadata = placeholderMetadata('en', 'home');
 
 export default function HomePage() {
-  return <HomeDoorway locale="en" copy={getDictionary('en')} />;
+  const { home, brand, formats, ageBands, price } = getDictionary('en');
+  return <HomeDoorway locale="en" copy={{ home, brand, formats, ageBands, price }} />;
 }

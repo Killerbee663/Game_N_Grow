@@ -628,6 +628,12 @@
     align-items: start;
     gap: 0;
     text-align: start;
+    /* The title box spans the doorway, so only its two halves take the pointer. */
+    pointer-events: none;
+  }
+  .titleWord,
+  .titleNote {
+    pointer-events: auto;
   }
   .titleWords {
     grid-column: 1 / -1;
@@ -868,9 +874,172 @@
   }
 }
 
+/* ---------- an open panel ---------- */
+.archFrame {
+  display: contents;
+}
+/* The doorway dims behind an open panel, so its text reads against the light. */
+.door::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 90% 80% at 50% 52%,
+    rgb(2 14 13 / 0.92) 40%,
+    rgb(2 14 13 / 0.7) 76%,
+    rgb(2 14 13 / 0.15) 100%
+  );
+}
+.world[data-open] .door::after {
+  opacity: 1;
+}
+.world[data-open] .geo {
+  opacity: 0.4;
+}
+.doorPanel {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.step[aria-expanded='true'] .lbl {
+  color: var(--color-leaf-hi);
+}
+.step[aria-expanded='true'] .lbl::after {
+  transform: scaleX(1);
+}
+
+@media (width >= 1200px) {
+  /* The open doorway steps closer on short laptop screens, and the tagline makes room for the panel. */
+  .world[data-open] {
+    --aw: min(560px, 42vw);
+  }
+  .world[data-open] .arch {
+    min-height: calc(var(--aw) * 0.92);
+  }
+  .world[data-open] .tagline {
+    opacity: 0;
+  }
+  /* The wider open arch narrows the title columns. Without the rem floor each half stays on one line,
+     even with enlarged text; the title stops growing with the text setting only while a panel is open. */
+  .world[data-open] .titleWord {
+    font-size: min(16.4cqi, 7rem);
+  }
+  .world[data-open] .titleWord:lang(ar) {
+    font-size: min(13cqi, 5.25rem);
+  }
+}
+
+/* Under the wide breakpoint the panel opens under the stones: the arch shrinks to its crown and the
+   stones become a row of tabs that stays under the top bar. */
+@media (width < 1200px) {
+  .world[data-open] {
+    --crown-h: clamp(120px, 43vw, 194px);
+    --aw: min(94vw, 458px);
+    justify-content: flex-start;
+  }
+  /* The panel's heading names the screen, so the stacked title steps aside. It stays for screen readers. */
+  .world[data-open] .title {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .world[data-open] .rubble {
+    display: none;
+  }
+  .world[data-open] .archFrame {
+    display: block;
+    width: 100%;
+    height: var(--crown-h);
+    overflow: clip;
+  }
+  .world[data-open] .arch {
+    margin-inline: auto;
+  }
+  /* The panel fills the screen down to the footer, however short its content. */
+  .world[data-open] .center {
+    flex: 1;
+    padding-top: 12px;
+  }
+  .world[data-open] .grass {
+    top: calc(var(--crown-h) - 13px);
+    bottom: auto;
+    height: 36px;
+  }
+  .world[data-open] .steps {
+    position: sticky;
+    top: var(--bar-h);
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 3px;
+    padding: 3px 4px;
+    border-block-end: 1px solid #357f71;
+    background: var(--color-drawer);
+  }
+  .world[data-open] .steps::before,
+  .world[data-open] .tread {
+    display: none;
+  }
+  .world[data-open] .step {
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 4px 2px;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  .world[data-open] .step .mark {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .world[data-open] .step .glyph {
+    font-size: 15px;
+  }
+  .world[data-open] .step .cue {
+    display: none;
+  }
+  .short {
+    min-width: 0;
+    color: #e8f4ef;
+    font: 700 clamp(0.6875rem, 3.2vw, 0.9375rem) / 1.2 var(--body);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .world[data-open] .step[aria-expanded='true'] .short {
+    color: var(--color-leaf-hi);
+  }
+  .world[data-open] .step:hover .short {
+    color: #fff;
+  }
+  .world[data-open] .step:focus-visible {
+    outline: 2px solid var(--color-leaf-hi);
+    outline-offset: -3px;
+  }
+  .room {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    width: 100%;
+    border-block-start: 1px solid #204d43;
+    background: radial-gradient(ellipse at 50% 0, #0c3028, #061c19 320px);
+  }
+}
+
 @media (forced-colors: active) {
   .step:hover .lbl,
-  .step:focus-visible .lbl {
+  .step:focus-visible .lbl,
+  .step[aria-expanded='true'] :is(.lbl, .short) {
     text-decoration: underline;
   }
 }
