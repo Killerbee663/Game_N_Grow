@@ -26,6 +26,8 @@ export const en = {
     mobileNav: 'Mobile menu',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
+    /** The button that skips the walk through the Home doorway into the Booking page. */
+    skipWalk: 'Skip animation',
   },
   /** Shell navigation: the six fixed items, with Book a Session last. */
   nav: {

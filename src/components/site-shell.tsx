@@ -2,14 +2,17 @@ import type { ReactNode } from 'react';
 import { getDictionary, localeMeta } from '../content';
 import { prepaintLocaleScript, type Locale } from '../lib/locale';
 import { fontVariables } from './fonts';
+import { PortalLayer } from './portal';
+import { ScrollReveal } from './scroll-reveal';
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
 import '../app/globals.css';
 
 /**
  * The document for one route tree: `lang` and `dir`, the fonts, the skip link, the header and the
- * footer. Every page runs the prepaint script: it records a language chosen through the switch and
- * sends a returning Arabic reader from an English page to `/ar/`.
+ * footer, the doorway walk's layers and the scroll reveals. Every page runs the prepaint script: it
+ * records a language chosen through the switch and sends a returning Arabic reader from an English
+ * page to `/ar/`.
  */
 export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
   const { htmlLang, dir } = localeMeta[locale];
@@ -34,6 +37,8 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
           {children}
         </main>
         <SiteFooter locale={locale} copy={copy} />
+        <PortalLayer skipLabel={copy.a11y.skipWalk} />
+        <ScrollReveal />
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 /* The Home scene, ported from the H15 design. The arch artwork drives its own geometry: `--aw` is the arch
    width, and every arch measurement is a fraction of it. The scene is too bespoke for utility classes, so it
-   lives here and reads the brand tokens from globals.css. No motion yet; spec #6 adds it. */
+   lives here and reads the brand tokens from globals.css. The motion, including the doorway walk's states,
+   sits in the `prefers-reduced-motion: no-preference` block at the end. */
 
 .world {
   --display-weight: 400;
@@ -246,19 +247,17 @@
   top: calc(var(--aw) * 0.55);
   width: 92cqw;
   height: auto;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   pointer-events: none;
   overflow: visible;
   fill: none;
   stroke-width: 1;
 }
-/* The rings rest a little turned, where the mock's opening animation leaves them. */
+/* The rings rest a little turned, where the opening animation leaves them. */
 .geoOuter {
-  transform-origin: 200px 200px;
   rotate: 30deg;
 }
 .geoInner {
-  transform-origin: 200px 200px;
   rotate: -22deg;
 }
 .geoA {
@@ -276,6 +275,16 @@
 }
 .geoE {
   stroke: rgb(73 221 214 / 0.26);
+}
+
+/* The light on the far side. It floods the doorway as the walk starts; the walk's light layer repeats it. */
+.core {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--door-light);
 }
 
 /* The controller mark, whose START button is the cue. */
@@ -463,6 +472,13 @@
   z-index: 3;
 }
 /* The tread: the top face of each stone, catching the doorway light at its middle. */
+.tread::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse 46% 160% at 50% 30%, #f1fffb, color-mix(in srgb, var(--rim) 70%, transparent) 45%, transparent 75%);
+}
 .tread {
   position: absolute;
   z-index: -1;
@@ -570,6 +586,9 @@
 }
 .step:hover .mark {
   color: var(--color-leaf-hi);
+}
+.step:active .lbl {
+  color: #fff;
 }
 .step:focus-visible {
   outline: none;
@@ -1041,5 +1060,145 @@
   .step:focus-visible .lbl,
   .step[aria-expanded='true'] :is(.lbl, .short) {
     text-decoration: underline;
+  }
+}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* The doorway wakes once: its light fades up, the rings turn into place and START pings. Text and
+     controls never fade, so they read from the first frame. Then the opening glows slowly while on screen. */
+  .aura {
+    animation:
+      ignite 1.1s ease-out backwards,
+      glow var(--motion-glow) ease-in-out 1.1s infinite alternate;
+    /* Its own layer, so the loop never repaints the doorway. */
+    will-change: opacity;
+  }
+  .world[data-offscreen] .aura {
+    animation-play-state: paused;
+  }
+  .geoOuter,
+  .geoInner {
+    animation: turn 4.6s cubic-bezier(0.25, 0.6, 0.3, 1) backwards;
+  }
+  .halo {
+    animation: breathe 4.2s ease-in-out;
+  }
+  .pad img {
+    animation: float 4.4s ease-in-out;
+  }
+  .startRing {
+    animation: sonar 2.4s 1.3s cubic-bezier(0.2, 0.6, 0.3, 1);
+  }
+  .press {
+    animation: beckon 2.4s 1.2s ease-in-out;
+  }
+
+  /* The stones lift toward the pointer and press down when tapped. The controller mark rises. */
+  .step,
+  .pad,
+  .startRing {
+    transition: translate var(--motion-hover) var(--ease-glide), scale var(--motion-hover) var(--ease-glide);
+  }
+  .lbl::after {
+    transition: transform var(--motion-hover) var(--ease-glide);
+  }
+  @media (hover: hover) {
+    .step:hover {
+      translate: 0 -2px;
+    }
+    .emblem:hover .pad {
+      translate: 0 -3px;
+      scale: 1.03;
+    }
+    .emblem:hover .startRing {
+      animation: none;
+      scale: 1.15;
+    }
+    .emblem:hover .press {
+      animation: none;
+    }
+  }
+  .emblem:focus-visible .pad {
+    translate: 0 -3px;
+    scale: 1.03;
+  }
+  .step:active {
+    translate: 0 1px;
+    transition-duration: var(--motion-press);
+  }
+  .emblem:active .pad {
+    translate: 0 1px;
+    scale: 0.99;
+    transition-duration: var(--motion-press);
+  }
+  /* Under the wide breakpoint an open panel turns the stones into tabs, which stay flat. */
+  @media (width < 1200px) {
+    .world[data-open] .step {
+      translate: none;
+    }
+  }
+
+  /* The walk: each stone's tread flashes as it takes the weight. */
+  .world[data-walking] {
+    overflow: clip;
+  }
+  .world[data-walking] .steps::before {
+    opacity: 1;
+  }
+  .step[data-footfall] .tread::after {
+    animation: footfall 0.5s ease-out;
+  }
+}
+
+@keyframes ignite {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes glow {
+  to {
+    opacity: 0.9;
+  }
+}
+@keyframes turn {
+  from {
+    rotate: 0deg;
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.8;
+    scale: 1.04;
+  }
+}
+@keyframes float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+/* One ping out from START, then the ring settles back round the button. */
+@keyframes sonar {
+  0% {
+    scale: 0.92;
+    opacity: 0.95;
+  }
+  55% {
+    scale: 2.2;
+    opacity: 0;
+  }
+  62% {
+    scale: 0.7;
+    opacity: 0;
+  }
+}
+@keyframes beckon {
+  50% {
+    opacity: 0.66;
+  }
+}
+@keyframes footfall {
+  18% {
+    opacity: 1;
   }
 }
