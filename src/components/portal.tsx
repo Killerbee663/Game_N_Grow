@@ -52,8 +52,12 @@ export function PortalLayer({ skipLabel }: { skipLabel: string }) {
   useEffect(() => {
     if (!light.current || !dim.current || !skip.current) return;
     portal.layers = { light: light.current, dim: dim.current, skip: skip.current };
+    // A page left mid-navigation and restored by Back must not carry an arrival into a later visit.
+    const forgetArrival = () => (portal.arrival = null);
+    window.addEventListener('pagehide', forgetArrival);
     return () => {
       portal.layers = null;
+      window.removeEventListener('pagehide', forgetArrival);
     };
   }, []);
 
