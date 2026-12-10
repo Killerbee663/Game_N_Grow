@@ -878,9 +878,6 @@
 .archFrame {
   display: contents;
 }
-.short {
-  display: none;
-}
 /* The doorway dims behind an open panel, so its text reads against the light. */
 .door::after {
   content: '';
@@ -915,6 +912,16 @@
 .step[aria-expanded='true'] .lbl::after {
   transform: scaleX(1);
 }
+/* The open panel's heading names the screen, so the title steps aside. It stays for screen readers. */
+.world[data-open] .title {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 @media (width >= 1200px) {
   /* The open doorway steps closer on short laptop screens, and the tagline makes room for the panel. */
@@ -937,7 +944,7 @@
     --aw: min(94vw, 458px);
     justify-content: flex-start;
   }
-  .world[data-open] :is(.title, .rubble) {
+  .world[data-open] .rubble {
     display: none;
   }
   .world[data-open] .archFrame {
@@ -949,7 +956,9 @@
   .world[data-open] .arch {
     margin-inline: auto;
   }
+  /* The panel fills the screen down to the footer, however short its content. */
   .world[data-open] .center {
+    flex: 1;
     padding-top: 12px;
   }
   .world[data-open] .grass {
@@ -989,15 +998,10 @@
   .world[data-open] .step .glyph {
     font-size: 15px;
   }
-  .world[data-open] .step :is(.lbl, .cue) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  .world[data-open] .step .cue {
+    display: none;
   }
-  .world[data-open] .short {
-    display: inline;
+  .short {
     min-width: 0;
     color: #e8f4ef;
     font: 700 clamp(0.6875rem, 3.2vw, 0.9375rem) / 1.2 var(--body);
@@ -1014,14 +1018,11 @@
     outline: 2px solid var(--color-leaf-hi);
     outline-offset: -3px;
   }
-  .world[data-open] .step:focus-visible .lbl {
-    outline: none;
-  }
   .room {
     position: relative;
     z-index: 4;
+    flex: 1;
     width: 100%;
-    scroll-margin-top: calc(var(--bar-h) + 54px);
     border-block-start: 1px solid #204d43;
     background: radial-gradient(ellipse at 50% 0, #0c3028, #061c19 320px);
   }

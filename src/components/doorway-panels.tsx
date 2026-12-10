@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState, type KeyboardEvent, type Ref } from 'react';
+import { useState, type Ref } from 'react';
 import type { Dictionary } from '../content/en';
 import {
   ageBands,
@@ -66,7 +66,7 @@ export type Picker = ReturnType<typeof usePicker>;
 /**
  * One panel inside the doorway: How it works, the session picker, or the booking rules. On wide
  * screens it fills the lit doorway; on narrower ones it sits under the stones (`placement="room"`).
- * Escape and the Back to Start button close it.
+ * The Back to Start button closes it; the Home scene also closes it on Escape.
  */
 export function DoorwayPanel({
   id,
@@ -91,14 +91,8 @@ export function DoorwayPanel({
 }) {
   const { panels } = copy.home;
 
-  const closeOnEscape = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    onClose();
-  };
-
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={s.panel} data-placement={placement} onKeyDown={closeOnEscape}>
+    <section id={id} aria-labelledby={`${id}-title`} className={s.panel} data-placement={placement}>
       <div className={s.head}>
         <button type="button" className={s.back} onClick={onClose}>
           <Image src={controllerSprout} alt="" className={s.backMark} />
@@ -188,8 +182,12 @@ function SessionPicker({
           </select>
         </div>
       </div>
-      <p id={`${id}-band-note`} className={picker.cleared ? s.alert : s.note} aria-live="polite">
+      <p id={`${id}-band-note`} className={picker.cleared ? s.alert : s.note}>
         {picker.cleared ? text.cleared : picker.band === null ? text.allShown : ''}
+      </p>
+      {/* Always rendered, so screen readers announce the message when a band change clears the pick. */}
+      <p className="sr-only" aria-live="polite">
+        {picker.cleared ? text.cleared : ''}
       </p>
 
       <fieldset className={s.choices}>

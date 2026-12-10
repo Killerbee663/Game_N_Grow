@@ -101,7 +101,7 @@ export const en = {
           },
           {
             title: 'Pay by bank transfer, meet on Google Meet',
-            body: 'Your booking is confirmed when your Wise transfer arrives. Coach Ali G runs each session live on Google Meet.',
+            body: 'Your booking is confirmed when your Wise transfer arrives. Coach Ali G runs each session live on Google Meet.',
           },
         ],
         next: 'Pick a session type',
@@ -111,7 +111,7 @@ export const en = {
         country: 'Country of residence',
         /** The last country option, for every country without its own prices. */
         otherCountry: 'Another country',
-        ageBand: 'Player’s age band',
+        ageBand: "Player's age band",
         anyAge: 'Any age band',
         legend: 'Session types',
         allShown: 'Choose an age band to see only the session types it can book.',
@@ -131,7 +131,7 @@ export const en = {
           },
           {
             title: 'Book at least 7 days ahead',
-            body: 'Coach Ali G works 6 AM to 6 PM Jordan time. The calendar shows those hours in your time zone.',
+            body: 'Coach Ali G works 6 AM to 6 PM Jordan time. The calendar shows those hours in your time zone.',
           },
           {
             title: 'Pay by Wise to confirm',
@@ -139,7 +139,7 @@ export const en = {
           },
           {
             title: 'Cancel 48 hours ahead for a full refund',
-            body: 'Cancelling less than 48 hours before the session means no refund. If Coach Ali G cancels, you choose a new time or a full refund.',
+            body: 'Cancelling less than 48 hours before the session means no refund. If Coach Ali G cancels, you get a free new time, or a full refund if no new time works.',
           },
         ],
         cta: 'Go to booking',
@@ -148,13 +148,13 @@ export const en = {
   },
   /** Format names and one-line summaries, used wherever a Format is offered. */
   formats: {
-    'one-on-one': { name: 'One-on-one coaching', summary: 'Just the player and Coach Ali G.' },
+    'one-on-one': { name: 'One-on-one coaching', summary: 'Just the player and Coach Ali G.' },
     'structured-group': {
       name: 'Structured group',
       summary: 'Learning and discussion, a break, then gaming. 3 to 10 players.',
     },
     'social-club': { name: 'Social club', summary: 'Playing games together on Sundays, with breaks. 3 to 10 players.' },
-    consultation: { name: 'Intro consultation', summary: 'A paid talk with Coach Ali G to find the right fit.' },
+    consultation: { name: 'Intro consultation', summary: 'A paid talk with Coach Ali G to find the right fit.' },
   },
   /** Age band names for menus. */
   ageBands: {
@@ -163,7 +163,7 @@ export const en = {
     '12-14': 'Ages 12 to 14',
     '15-17': 'Ages 15 to 17',
     '18-25': 'Ages 18 to 25',
-    'open-18+': 'Open 18+ social club',
+    'open-18+': 'Open 18+ club',
   },
   /** Placeholder title and lead line for each route in the route registry. */
   routes: {

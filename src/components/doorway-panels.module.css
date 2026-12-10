@@ -17,6 +17,18 @@
 .panel:lang(ar) {
   line-height: 1.5;
 }
+/* The root scroll padding clears the header. Controls under the sticky tab row also clear the tabs,
+   and the heading keeps Back to Start in view above it. */
+.panel[data-placement='room'] :is(input, select, button, a) {
+  scroll-margin-block: 64px 16px;
+}
+.panel[data-placement='room'] .title {
+  scroll-margin-top: 116px;
+}
+/* A focused radio brings its whole choice into view: the name above it and the price and summary below. */
+.panel[data-placement='room'] .choice input {
+  scroll-margin-block: 74px 96px;
+}
 .panel[data-placement='room'] {
   max-width: 46rem;
   margin-inline: auto;
@@ -70,7 +82,6 @@
   line-height: 1.05;
   letter-spacing: 0.015em;
   text-shadow: 0 2px 0 rgb(0 0 0 / 0.55);
-  scroll-margin-top: calc(var(--bar-h) + 60px);
 }
 .title:lang(ar) {
   font-size: clamp(1.375rem, 7cqw, 1.75rem);
@@ -406,7 +417,9 @@
 
 /* In the doorway on wide screens the panel is a little denser, so the crown and the stones stay in view. */
 @media (width >= 1200px) {
+  /* The extra top padding keeps the first lines below the curve of the stones. */
   .panel[data-placement='door'] {
+    padding-top: calc(var(--aw) * 0.09);
     gap: 10px;
     font-size: 0.875rem;
     line-height: 1.38;
@@ -438,9 +451,10 @@
   .panel[data-placement='door'] .actions {
     padding-top: 6px;
   }
+  /* One menu per row: long country and band names need the full width of the doorway. */
   .panel[data-placement='door'] .filters {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 9px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
   }
   .panel[data-placement='door'] .field label {
     font-size: 0.75rem;
@@ -449,9 +463,6 @@
     min-height: 40px;
     padding-inline: 9px 26px;
     font-size: 0.8125rem;
-  }
-  .panel[data-placement='door'] .field select:dir(rtl) {
-    padding-inline: 9px 26px;
   }
 }
 

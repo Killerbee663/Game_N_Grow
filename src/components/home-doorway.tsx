@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent } from 'react';
 import type { Dictionary } from '../content/en';
 import type { Locale } from '../lib/locale';
 import { howItWorksId, routeHref } from '../lib/routes';
@@ -103,6 +103,17 @@ export function HomeDoorway({ locale, copy }: { locale: Locale; copy: HomeCopy }
     else setOpen(panel);
   };
 
+  // Escape closes the panel from anywhere in the scene, including the stones. An open select
+  // handles its own Escape first.
+  const closeOnEscape = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Escape' || open === null) return;
+    event.preventDefault();
+    setOpen(null);
+  };
+
+  // Under the wide breakpoint an open panel turns the stones into tabs that show their short labels.
+  const tabs = !wide && open !== null;
+
   const panel = open && (
     <div ref={panelRef} className={wide ? s.doorPanel : s.room}>
       <DoorwayPanel
@@ -120,7 +131,7 @@ export function HomeDoorway({ locale, copy }: { locale: Locale; copy: HomeCopy }
   );
 
   return (
-    <div className={s.world} data-open={open ?? undefined}>
+    <div className={s.world} data-open={open ?? undefined} onKeyDown={closeOnEscape}>
       <div className={s.wings} aria-hidden="true" />
       <div className={s.bay} aria-hidden="true" />
 
@@ -197,7 +208,7 @@ export function HomeDoorway({ locale, copy }: { locale: Locale; copy: HomeCopy }
               key={key}
               href={stepHrefs[key]}
               className={s.step}
-              aria-expanded={open === null ? false : open === key}
+              aria-expanded={open === key}
               aria-controls={open === key ? panelId : undefined}
               onClick={(event) => openFrom(key, event)}
             >
@@ -206,10 +217,12 @@ export function HomeDoorway({ locale, copy }: { locale: Locale; copy: HomeCopy }
                 <Glyph step={key} />
                 <span className={s.cue}>{home.steps[key].cue}</span>
               </span>
-              <span className={s.lbl}>{home.steps[key].label}</span>
-              <span className={s.short} aria-hidden="true">
-                {home.steps[key].short}
-              </span>
+              {/* The visible label is the accessible name, so voice control can use what it shows. */}
+              {tabs ? (
+                <span className={s.short}>{home.steps[key].short}</span>
+              ) : (
+                <span className={s.lbl}>{home.steps[key].label}</span>
+              )}
             </Link>
           ))}
         </nav>
