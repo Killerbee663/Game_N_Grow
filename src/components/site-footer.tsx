@@ -22,7 +22,7 @@ const link =
 export function SiteFooter({ locale, copy }: { locale: Locale; copy: FooterCopy }) {
   const { nav, footer, routes } = copy;
   const explore = (['services', 'about', 'faq', 'contact', 'book'] as const satisfies readonly RouteKey[]).map(
-    (key) => ({ key, href: routeHref(key, locale), label: nav[key] }),
+    (key) => ({ key, href: routeHref(key, locale), label: nav[key], PageLink: key === 'book' ? BookLink : Link }),
   );
   const legal = (['privacy', 'terms', 'crisis'] as const satisfies readonly RouteKey[]).map((key) => ({
     key,
@@ -52,16 +52,13 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: FooterCopy 
             {footer.explore}
           </h2>
           <ul>
-            {explore.map(({ key, href, label }) => {
-              const PageLink = key === 'book' ? BookLink : Link;
-              return (
-                <li key={key}>
-                  <PageLink href={href} className={link}>
-                    {label}
-                  </PageLink>
-                </li>
-              );
-            })}
+            {explore.map(({ key, href, label, PageLink }) => (
+              <li key={key}>
+                <PageLink href={href} className={link}>
+                  {label}
+                </PageLink>
+              </li>
+            ))}
           </ul>
         </nav>
         <nav aria-labelledby={legalId}>

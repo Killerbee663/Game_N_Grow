@@ -9,7 +9,7 @@ import { howItWorksId, routeHref } from '../lib/routes';
 import controllerSprout from '../assets/home/controller-sprout.webp';
 import { DoorwayPanel, usePicker, type PanelKey } from './doorway-panels';
 import { useDoorwayWalk } from './doorway-walk';
-import { isPlainClick } from './portal';
+import { isPlainClick } from './motion';
 import s from './home-doorway.module.css';
 
 type HomeCopy = Pick<Dictionary, 'home' | 'brand' | 'formats' | 'ageBands' | 'price'>;
@@ -81,14 +81,15 @@ export function HomeDoorway({ locale, copy }: { locale: Locale; copy: HomeCopy }
   const worldRef = useRef<HTMLDivElement>(null);
   useDoorwayWalk({ world: worldRef, panelOpen: open !== null, wide });
 
-  // The arch glow loops, so it pauses while the scene is scrolled out of view.
+  // The arch glow loops, so it pauses while the doorway is scrolled out of view.
   useEffect(() => {
     const world = worldRef.current;
-    if (!world) return;
+    const door = world?.querySelector(`.${s.door}`);
+    if (!world || !door) return;
     const observer = new IntersectionObserver(([entry]) => {
       world.toggleAttribute('data-offscreen', !entry?.isIntersecting);
     });
-    observer.observe(world);
+    observer.observe(door);
     return () => observer.disconnect();
   }, []);
 

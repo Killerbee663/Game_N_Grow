@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
+import { prefersReducedMotion } from './motion';
 
 /**
  * Fades sections marked `data-reveal` in once as they scroll into view. Only sections that start below
@@ -13,7 +14,7 @@ export function ScrollReveal() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion()) return;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -22,7 +23,6 @@ export function ScrollReveal() {
           observer.unobserve(entry.target);
         }
       },
-      { rootMargin: '0px 0px -8% 0px' },
     );
     for (const section of document.querySelectorAll('[data-reveal]:not([data-reveal="shown"])')) {
       const below = section.getBoundingClientRect().top > window.innerHeight;

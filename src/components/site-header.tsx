@@ -158,7 +158,7 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy 
             aria-controls={drawerId}
             aria-label={open ? a11y.closeMenu : a11y.openMenu}
             onClick={() => (open ? setOpen(false) : openDrawer())}
-            className="group flex size-11 cursor-pointer flex-col justify-between rounded-lg border-[1.5px] border-deep/25 bg-white px-2.5 py-[11px] text-deep"
+            className={`group flex size-11 cursor-pointer flex-col justify-between rounded-lg border-[1.5px] border-deep/25 bg-white px-2.5 py-[11px] text-deep transition-[translate] ${press}`}
           >
             <span className="h-[2.5px] w-full rounded-sm bg-current transition-transform group-aria-expanded:translate-y-[7.5px] group-aria-expanded:rotate-45" />
             <span className="h-[2.5px] w-full rounded-sm bg-current transition-opacity group-aria-expanded:opacity-0" />

@@ -41,8 +41,9 @@
   color-scheme: dark;
   scroll-padding-block-start: calc(var(--bar-h) + 10px);
 
-  /* Motion tokens. Every animation takes its curve and duration from here. The portal walk reads the
-     curves at run time; its choreography timings live in `components/portal.tsx`. */
+  /* Motion tokens: the shared easing curves and interaction durations. The doorway walk reads the curves at
+     run time. Its choreography timings live in `components/doorway-walk.ts`, and the Home opening's
+     one-off keyframe timings in `components/home-doorway.module.css`. */
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-push: cubic-bezier(0.6, 0, 0.85, 0.3);
   --ease-part: cubic-bezier(0.5, 0, 0.75, 0);
@@ -104,8 +105,22 @@
     translate: 0 1.25rem;
   }
 
-  /* Page changes cross-fade the main content. The header and footer stay put. */
+  /* Page changes cross-fade the main content. The header has its own snapshot, held still and above the
+     page's, so a page scrolled under the sticky header never covers it. */
+  body > header {
+    view-transition-name: site-header;
+  }
   ::view-transition-group(.page) {
+    animation: none;
+  }
+  ::view-transition-group(site-header) {
+    z-index: 1;
+    animation: none;
+  }
+  ::view-transition-old(site-header) {
+    display: none;
+  }
+  ::view-transition-new(site-header) {
     animation: none;
   }
   ::view-transition-old(.page) {

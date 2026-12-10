@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useLayoutEffect, useRef, type ComponentProps, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ComponentProps } from 'react';
+import { cssVar, isPlainClick, prefersReducedMotion } from './motion';
 
 /**
  * Starts the doorway walk toward `href`, or returns false when it can't run, so the link navigates as
@@ -10,8 +11,7 @@ import { useEffect, useLayoutEffect, useRef, type ComponentProps, type MouseEven
  */
 type WalkStarter = (trigger: HTMLAnchorElement, href: string) => boolean;
 
-/** The walk's layers, which sit outside the header, main and footer so the walk can make those inert. */
-export interface PortalLayers {
+interface PortalLayers {
   light: HTMLDivElement;
   dim: HTMLDivElement;
   skip: HTMLButtonElement;
@@ -23,18 +23,24 @@ const portal: {
   start: WalkStarter | null;
   skip: (() => void) | null;
   layers: PortalLayers | null;
-  /** Set as the walk navigates. The next page lands with focus on its heading, and a light fade after a full walk. */
-  arrival: { flash: boolean } | null;
+  /** Set as the walk navigates: the page it expects, and whether a full walk ends in a light fade. */
+  arrival: { pathname: string; flash: boolean } | null;
 } = { start: null, skip: null, layers: null, arrival: null };
 
 /** Called by the walk as it navigates to the Booking page. */
-export function expectArrival(flash: boolean) {
-  portal.arrival = { flash };
+export function expectArrival(pathname: string, flash: boolean) {
+  portal.arrival = { pathname, flash };
+}
+
+/** The walk's layers, once the root layout has mounted them. */
+export function portalLayers() {
+  return portal.layers;
 }
 
 /**
- * The doorway walk's layers and the Booking page's arrival. It sits in the root layout after the
- * footer, so it outlasts the Home page the walk starts on.
+ * The doorway walk's light, dim and Skip layers, and the Booking page's arrival. It sits in the root
+ * layout after the footer, outside the content the walk makes inert, and outlasts the Home page the walk
+ * starts on.
  */
 export function PortalLayer({ skipLabel }: { skipLabel: string }) {
   const light = useRef<HTMLDivElement>(null);
@@ -52,17 +58,29 @@ export function PortalLayer({ skipLabel }: { skipLabel: string }) {
   }, []);
 
   // Runs before paint in the commit that shows the Booking page, the same commit that hides the walk's
-  // light, so the light never blinks off between the two pages.
+  // light, so the light never blinks off between the two pages. When the page's content arrives after its
+  // address, the heading is awaited. Any other page clears the arrival.
   useLayoutEffect(() => {
     const arrival = portal.arrival;
-    if (!arrival) return;
     portal.arrival = null;
-    (document.querySelector<HTMLElement>('main h1[tabindex]') ?? document.getElementById('main'))?.focus({
-      preventScroll: true,
-    });
-    if (arrival.flash) {
-      flash.current?.animate([{ opacity: 0.52 }, { opacity: 0 }], { duration: 240, easing: cssVar('--ease-glide') });
-    }
+    const main = document.getElementById('main');
+    if (arrival?.pathname !== pathname || !main) return;
+    const land = () => {
+      const heading = main.querySelector('h1');
+      if (!heading) return false;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      const layer = flash.current;
+      if (!arrival.flash || !layer || prefersReducedMotion()) return true;
+      layer.hidden = false;
+      const fade = layer.animate([{ opacity: 0.52 }, { opacity: 0 }], { duration: 240, easing: cssVar('--ease-glide') });
+      fade.finished.finally(() => (layer.hidden = true)).catch(() => {});
+      return true;
+    };
+    if (land()) return;
+    const observer = new MutationObserver(() => land() && observer.disconnect());
+    observer.observe(main, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [pathname]);
 
   return (
@@ -81,6 +99,7 @@ export function PortalLayer({ skipLabel }: { skipLabel: string }) {
       />
       <div
         ref={flash}
+        hidden
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[97] bg-(image:--door-light) opacity-0"
       />
@@ -99,21 +118,9 @@ export function PortalLayer({ skipLabel }: { skipLabel: string }) {
   );
 }
 
-/** Reads a motion token, such as an easing curve, for the Web Animations API. */
-export function cssVar(name: string) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-
-/** The walk's layers, once the root layout has mounted them. */
-export function portalLayers() {
-  return portal.layers;
-}
-
-/**
- * Registers the page's walk while it is mounted. `start` and `skip` may change on every render; the
- * latest ones run.
- */
+/** Registers the page's walk while it is mounted. The latest `start` and `skip` always run. */
 export function useWalk(start: WalkStarter, skip: () => void) {
+  // A ref, not an effect event: `BookLink` calls `start` from a click handler.
   const latest = useRef({ start, skip });
   useEffect(() => {
     latest.current = { start, skip };
@@ -128,11 +135,6 @@ export function useWalk(start: WalkStarter, skip: () => void) {
       if (portal.skip === skipNow) portal.skip = null;
     };
   }, []);
-}
-
-/** A plain left click. Modified and middle clicks follow the link, so a new tab still works. */
-export function isPlainClick(event: MouseEvent) {
-  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
 /**
