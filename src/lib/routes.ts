@@ -1,3 +1,4 @@
+import type { Format } from './booking-rules';
 import { localizePath, type Locale } from './locale';
 
 /**
@@ -34,8 +35,17 @@ export function routeHref(key: RouteKey, locale: Locale): string {
   return localizePath(englishPath(key), locale);
 }
 
-/** The id of the "How it works" section on the Services overview, where the first Home step lands. */
+/** The id of the "How it works" section on the Services overview. */
 export const howItWorksId = 'how-it-works';
+
+/** The query parameter that carries a picked Format to the Booking page. */
+export const formatParam = 'format';
+
+/** The Booking page, with the picked Format when there is one: `/book/?format=social-club`. */
+export function bookingHref(locale: Locale, format: Format | null = null): string {
+  const href = routeHref('book', locale);
+  return format ? `${href}?${formatParam}=${format}` : href;
+}
 
 /** Every English path, for the sitemap. */
 export const englishPaths: readonly string[] = ['/', ...pageKeys.map(englishPath)];
