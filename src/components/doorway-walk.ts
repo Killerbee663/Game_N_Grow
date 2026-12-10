@@ -147,13 +147,7 @@ export function useDoorwayWalk({
     w.skipButton.hidden = true;
     expectArrival(new URL(w.href, location.href).pathname, fullWalk);
     router.push(w.href, { transitionTypes: [portalTransition] });
-    w.stallTimer = window.setTimeout(() => {
-      if (walk.current !== w) return;
-      // The light is gone, so the late arrival focuses the heading without a fade.
-      expectArrival(new URL(w.href, location.href).pathname, false);
-      endWalk();
-      returnFocus(w);
-    }, STALL_MS);
+    w.stallTimer = window.setTimeout(() => walk.current === w && release(w), STALL_MS);
   };
 
   // Ends the walk at once and opens the Booking page with no light, for a walk that can't continue.
@@ -174,20 +168,27 @@ export function useDoorwayWalk({
     openBooking(w, false);
   };
 
-  // A resize makes the light's shape stale, and reduced motion asks for no movement. Once the Booking
-  // page is on its way, the walk ends and that navigation finishes without the light fade.
-  const cancel = () => {
-    const w = walk.current;
-    if (!w) return;
-    if (!w.leaving) return leaveWithoutLight(w);
+  // Ends the walk once the Booking page is on its way. That navigation still lands, with heading focus
+  // and no light fade.
+  const release = (w: Walk) => {
     expectArrival(new URL(w.href, location.href).pathname, false);
     endWalk();
     returnFocus(w);
   };
 
+  // A resize makes the light's shape stale, and reduced motion asks for no movement.
+  const cancel = () => {
+    const w = walk.current;
+    if (!w) return;
+    if (w.leaving) release(w);
+    else leaveWithoutLight(w);
+  };
+
+  // Escape backs out to the link. Once the Booking page is requested, it releases the page instead.
   const backOut = () => {
     const w = walk.current;
-    if (!w || w.leaving) return;
+    if (!w) return;
+    if (w.leaving) return release(w);
     endWalk();
     returnFocus(w);
   };
