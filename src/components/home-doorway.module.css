@@ -912,16 +912,6 @@
 .step[aria-expanded='true'] .lbl::after {
   transform: scaleX(1);
 }
-/* The open panel's heading names the screen, so the title steps aside. It stays for screen readers. */
-.world[data-open] .title {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
 @media (width >= 1200px) {
   /* The open doorway steps closer on short laptop screens, and the tagline makes room for the panel. */
@@ -934,6 +924,14 @@
   .world[data-open] .tagline {
     opacity: 0;
   }
+  /* The wider open arch narrows the title columns. Without the rem floor each half stays on one line,
+     even with enlarged text; the title stops growing with the text setting only while a panel is open. */
+  .world[data-open] .titleWord {
+    font-size: min(16.4cqi, 7rem);
+  }
+  .world[data-open] .titleWord:lang(ar) {
+    font-size: min(13cqi, 5.25rem);
+  }
 }
 
 /* Under the wide breakpoint the panel opens under the stones: the arch shrinks to its crown and the
@@ -943,6 +941,16 @@
     --crown-h: clamp(120px, 43vw, 194px);
     --aw: min(94vw, 458px);
     justify-content: flex-start;
+  }
+  /* The panel's heading names the screen, so the stacked title steps aside. It stays for screen readers. */
+  .world[data-open] .title {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .world[data-open] .rubble {
     display: none;

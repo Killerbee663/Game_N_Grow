@@ -82,7 +82,7 @@ export const en = {
      */
     steps: {
       how: { cue: 'Start', label: 'Learn how it works', short: 'How it works' },
-      formats: { cue: 'Next', label: 'Pick a session type', short: 'Session types' },
+      formats: { cue: 'Next', label: 'Pick a format', short: 'Formats' },
       book: { cue: 'Go', label: 'Book a Session', short: 'Booking' },
     },
     /** The panels the stones open inside the doorway. */
@@ -92,7 +92,7 @@ export const en = {
         title: 'How it works',
         points: [
           {
-            title: 'Pick a session type, or start with a 25-minute intro',
+            title: 'Pick a format, or start with a 25-minute intro',
             body: 'Choose one-on-one coaching, a structured group, the Sunday social club or a paid intro consultation.',
           },
           {
@@ -104,26 +104,26 @@ export const en = {
             body: 'Your booking is confirmed when your Wise transfer arrives. Coach Ali G runs each session live on Google Meet.',
           },
         ],
-        next: 'Pick a session type',
+        next: 'Pick a format',
       },
       formats: {
-        title: 'Pick a session type',
+        title: 'Pick a format',
         country: 'Country of residence',
         /** The last country option, for every country without its own prices. */
         otherCountry: 'Another country',
         ageBand: "Player's age band",
         anyAge: 'Any age band',
-        legend: 'Session types',
-        allShown: 'Choose an age band to see only the session types it can book.',
-        cleared: 'That session type is not offered for this age band. Choose another one.',
+        legend: 'Formats',
+        allShown: 'Choose an age band to see only the formats it can book.',
+        cleared: 'That format is not offered for this age band. Choose another one.',
         next: 'Read the booking rules',
       },
       book: {
         title: 'Before you book',
-        picked: 'Your session type',
-        none: 'No session type chosen yet.',
+        picked: 'Your format',
+        none: 'No format chosen yet.',
         change: 'Change',
-        choose: 'Pick a session type',
+        choose: 'Pick a format',
         rules: [
           {
             title: 'Parents book for under-18s',
@@ -189,7 +189,7 @@ export const en = {
     },
     book: {
       title: 'Book a Session',
-      lead: 'Pick a session type and a time in your own time zone. Parents and guardians book for under-18s.',
+      lead: 'Pick a format and a time in your own time zone. Parents and guardians book for under-18s.',
     },
     privacy: {
       title: 'Privacy Policy',
