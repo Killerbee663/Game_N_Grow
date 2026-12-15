@@ -4,7 +4,7 @@ const steps = ['how', 'formats', 'book'] as const;
 type Step = typeof steps[number];
 type Garden = ReturnType<typeof motion>;
 
-export function setupGuide(world: HTMLElement, garden: Garden, still: () => boolean, book: (from: HTMLElement, keyboard: boolean) => void) {
+export function setupGuide(world: HTMLElement, garden: Garden, still: () => boolean, book: (from: HTMLElement, event: MouseEvent) => void) {
   const one = (selector: string) => world.querySelector<HTMLElement>(selector)!;
   const all = (selector: string) => [...world.querySelectorAll<HTMLElement>(selector)];
   const compact = matchMedia('(max-width: 939px)');
@@ -108,6 +108,9 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     const action = current || !pending ? label : pending === 'how'
       ? world.dataset.startLabel! : panels[steps.indexOf(pending)].dataset.title;
     start.ariaLabel = `${start.textContent}: ${action}`;
+    const booking = !current && !pending;
+    start.ariaHasPopup = booking ? 'dialog' : null;
+    start.setAttribute('aria-controls', booking ? 'room' : 'chamber');
   }
   function position(animate = false) {
     const reading = compact.matches && !!current;
@@ -190,6 +193,7 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
   }
   function show(step: Step | undefined, keyboard: boolean, trigger?: HTMLElement, focus?: HTMLElement) {
     cancel();
+    chamber.classList.remove('covered');
     garden.settle(true);
     if (trigger) from = trigger;
     if (scrollY) scrollTo(0, 0);
@@ -221,7 +225,7 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     lastStart = e.timeStamp;
     if (current) show(undefined, !e.detail, start);
     else if (next()) show(next(), !e.detail, start);
-    else book(start, !e.detail);
+    else book(start, e);
   });
   trail.addEventListener('keydown', e => {
     const index = keys.findIndex(key => key === e.target);
@@ -233,7 +237,7 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     keys[(index + delta + keys.length) % keys.length].focus();
   });
   document.addEventListener('keydown', e => {
-    if (e.defaultPrevented || world.inert) return;
+    if (e.defaultPrevented || world.hasAttribute('aria-hidden') || (e.target instanceof Element && e.target.closest('dialog'))) return;
     if (e.key === 'Tab') finish();
     if (e.key === 'Escape' && current) show(undefined, true);
   });

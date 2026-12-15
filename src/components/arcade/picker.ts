@@ -2,7 +2,7 @@ import { ageBands, currencyFor, formats, formatPrice, guessCountry, offersFor, p
 import type { Locale } from '../../lib/locale';
 import { bookingHref } from '../../lib/routes';
 
-/** All selections are local to the guide. Only the Format goes to the Booking page. */
+/** Only the Format travels in a shared link. The room can also use the local country. */
 export function setupPicker(locale: Locale) {
   const country = document.querySelector<HTMLSelectElement>('#country')!;
   const age = document.querySelector<HTMLSelectElement>('#age-band')!;
@@ -11,7 +11,7 @@ export function setupPicker(locale: Locale) {
   const edit = document.querySelector<HTMLElement>('[data-edit]')!;
   const intro = document.querySelector<HTMLElement>('[data-intro]')!;
   const choices = formats.map(format => {
-    const input = document.querySelector<HTMLInputElement>(`input[value="${format}"]`)!;
+    const input = document.querySelector<HTMLInputElement>(`input[name=format][value="${format}"]`)!;
     const label = input.closest('label')!;
     return { format, input, label, price: label.querySelector('bdi')! };
   });
@@ -63,5 +63,5 @@ export function setupPicker(locale: Locale) {
   age.addEventListener('change', eligibility);
   for (const { input } of choices) input.addEventListener('change', eligibility);
   intro.addEventListener('click', () => select('consultation'));
-  return () => bookingHref(locale, selectedFormat());
+  return () => ({ format: selectedFormat() ?? undefined, country: country.value });
 }

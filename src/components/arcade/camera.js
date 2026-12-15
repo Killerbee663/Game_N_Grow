@@ -123,7 +123,8 @@ export function camera({ $, world, inactive, toy }) {
     const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
     return {
       origin: `${cx-area.left}px ${cy-area.top}px`, x: w/2 - cx, y: h/2 - cy,
-      offstage: rect.top > h || rect.bottom < $('.topbar').getBoundingClientRect().bottom,
+      offstage: !rect.width || !rect.height || rect.right <= 0 || rect.left >= w ||
+        rect.top >= h || rect.bottom <= $('.topbar').getBoundingClientRect().bottom,
       small: rect.width < 100, scrolled: scrollY > 0,
       guide: chamber.hasAttribute('aria-hidden') ? $('.title') : chamber,
     };
@@ -153,7 +154,6 @@ export function camera({ $, world, inactive, toy }) {
       clips.push(node.animate(frames, {duration:length*1100, delay:start*1100, easing, fill:'forwards'}));
     };
     function stride() {
-      if (shot.offstage) return crossing.classList.add('short','walking');
       if (shot.small) thumbnail ??= tracks(10);
       else normal ??= tracks(3);
       station.classList.add('departing');

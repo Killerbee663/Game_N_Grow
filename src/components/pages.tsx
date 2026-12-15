@@ -7,6 +7,8 @@ import { pageMetadata } from '../lib/seo';
 import { WhatsAppLinks } from './site-footer';
 import { Services } from './services';
 import { CrisisSupport } from './crisis-support';
+import { BookingForm, RoomSide } from './booking-form';
+import { BookingPageControls } from './booking-page';
 import './arcade/inner.css';
 
 export function pageStaticParams() {
@@ -26,12 +28,7 @@ export function pageKeyOrNotFound(page: string) {
 
 export function InnerPage({ title, children }: { title: string; children: ReactNode }) {
   return <div className="room-page">
-    <div className="room-side" aria-hidden="true">
-      <div className="seal" data-stage="2">
-        <i className="well"/><i className="lintel"/><i className="insignia"/>
-        <div className="jewels" data-stage="0"><i/><i/><i/></div>
-      </div>
-    </div>
+    <RoomSide />
     <article className="room-inner">
       <h1 tabIndex={-1}>{title}</h1>
       {children}
@@ -73,6 +70,6 @@ function Body({ locale, routeKey }: PageProps) {
     case 'privacy':
     case 'terms': return legal[routeKey].length ? legal[routeKey].map((text, i) => <p key={i}>{text}</p>) : <p>{lead}</p>;
     case 'crisis': return <CrisisSupport locale={locale} copy={crisis} />;
-    case 'book': return <><p>{lead}</p><a className="text-btn" href={routeHref('services', locale)}>{services.prices}</a></>;
+    case 'book': return <><p>{lead}</p><BookingForm locale={locale} /><BookingPageControls locale={locale} /></>;
   }
 }

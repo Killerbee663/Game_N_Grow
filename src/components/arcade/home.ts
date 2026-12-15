@@ -1,4 +1,6 @@
 import { setupMenu } from '../menu';
+import { setupBooking } from '../booking';
+import { bookingHref } from '../../lib/routes';
 import { setupPicker } from './picker';
 import { motion } from './motion';
 import { setupGuide } from './guide';
@@ -12,77 +14,160 @@ const drawer = document.getElementById('drawer')!;
 const chamber = document.getElementById('chamber')!;
 const crossing = document.querySelector<HTMLElement>('.crossing')!;
 const skip = crossing.querySelector('button')!;
+const room = document.querySelector<HTMLDialogElement>('#room')!;
+const heading = document.getElementById('room-title')!;
+heading.autofocus = true;
 const storageKey = 'gamengrow.home.motion';
 let paused = false;
 try { paused = localStorage.getItem(storageKey) === 'paused'; } catch { /* Per-visit preference. */ }
 const still = () => reduce.matches || paused;
-const walking = () => !crossing.hidden;
+const walking = () => !crossing.hidden || room.open;
 const idle = (run: () => void) => typeof requestIdleCallback === 'function' ? requestIdleCallback(run) : setTimeout(run, 0);
 
 if (process.env.NODE_ENV === 'production') setupMenu();
-const booking = setupPicker(locale);
+const selection = setupPicker(locale);
+const booking = setupBooking(locale);
 const garden = motion({ world, still, walking, idle, messages: JSON.parse(world.dataset.signs!),
   atHome: () => chamber.hasAttribute('aria-hidden') && drawer.hidden && !walking() });
-const guide = setupGuide(world, garden, still, (trigger, keyboard) => {
-  if (keyboard || !walk(trigger, booking())) location.assign(booking());
-});
+const guide = setupGuide(world, garden, still, enter);
 
-// Keep the current Booking destination until the booking room is ready.
-let departure: { trigger: HTMLElement; href: string; timer: number } | undefined;
+let trigger: HTMLElement | undefined;
+let timer: number;
 const background = document.querySelectorAll<HTMLElement>('body > a, .topbar, #drawer, .world, .foot');
-function reset() {
-  if (!departure) return;
-  const { trigger, timer } = departure;
-  departure = undefined;
+let paint = 0;
+const scenery = [world, ...world.querySelectorAll<HTMLElement>('.sky,.ground,.scene,.title,.arch,.steps')];
+const details = [...document.querySelectorAll<HTMLElement>('.nav-desktop,.sundial,.pad,.depth,.shoots,.trellis,.swarm,.brood')];
+const header = document.querySelector<HTMLElement>('.topbar')!;
+const footer = document.querySelector<HTMLElement>('.foot')!;
+const scene = world.querySelector<HTMLElement>('.scene')!;
+const side = room.querySelector<HTMLElement>('.room-side')!;
+const jewels = room.querySelectorAll<HTMLElement>('[data-stage]');
+const moss = world.querySelector<HTMLElement>('.moss')!;
+const night = world.querySelector('.lunar')!;
+const panel = room.querySelector<HTMLElement>('.room-page')!;
+// Native modal focus changes inertness throughout the document. Skip the
+// covered scene during that layout, then prepare one branch per frame.
+function reveal(layers: HTMLElement[], index = 0) {
+  if (index === layers.length) {
+    if (!room.open) garden.refresh(true);
+    return;
+  }
+  paint = requestAnimationFrame(() => {
+    layers[index].classList.remove('covered');
+    reveal(layers, index + 1);
+  });
+}
+function endWalk() {
+  if (crossing.hidden) return;
   clearTimeout(timer);
   crossing.hidden = true;
-  crossing.classList.remove('walking', 'filled');
+  crossing.classList.remove('walking');
   garden.camera.finish();
-  for (const node of background) node.inert = false;
-  trigger.focus({ preventScroll: true });
+  for (const node of background) node.removeAttribute('aria-hidden');
+}
+function leave() {
+  cancelAnimationFrame(paint);
+  endWalk();
+  const wasOpen = room.open;
+  if (wasOpen) {
+    panel.hidden = true;
+    room.classList.remove('framed', 'ready');
+    if (!scene.contains(trigger ?? null)) scene.classList.add('covered');
+    if (!world.contains(trigger ?? null)) world.classList.add('covered');
+    for (const layer of scenery) if (layer.contains(trigger ?? null)) layer.classList.remove('covered');
+    if (chamber.contains(trigger ?? null)) chamber.classList.remove('covered');
+    header.classList.remove('covered');
+    room.close();
+    booking.reset();
+    idle(() => { panel.hidden = false; });
+  }
+  trigger?.focus({ preventScroll: true });
+  for (const layer of scenery) layer.classList.remove('covered');
+  trigger = undefined;
+  if (!chamber.hasAttribute('aria-hidden')) chamber.classList.remove('covered');
+  if (still() || !wasOpen) {
+    for (const layer of [...details, chamber, footer]) layer.classList.remove('covered');
+    garden.refresh(true);
+  } else paint = requestAnimationFrame(() => reveal([...details, chamber, footer]));
+}
+function restoreBehindRoom() {
+  endWalk();
+  garden.settle();
   garden.refresh(true);
+  for (const layer of [...scenery, ...details, chamber]) layer.classList.add('covered');
+  header.classList.remove('covered');
+  reveal(scenery);
+}
+function frameRoom() {
+  side.dataset.lightMode = night.ariaPressed === 'true' ? 'night' : 'day';
+  for (const node of jewels) node.dataset.stage = moss.dataset.stage;
+  room.classList.add('framed');
+  paint = requestAnimationFrame(restoreBehindRoom);
 }
 function arrive() {
-  if (!departure || crossing.classList.contains('filled')) return;
-  const { href } = departure;
-  clearTimeout(departure.timer);
+  if (!trigger || room.open) return;
+  if (!footer.contains(trigger) && !scrollY) footer.classList.add('covered');
+  world.classList.add('covered');
+  header.classList.add('covered');
   garden.camera.halt();
-  crossing.classList.remove('walking');
-  crossing.classList.add('filled');
-  departure.timer = window.setTimeout(reset, 1200);
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Home ships without the client router.
-  location.assign(href);
+  panel.hidden = false;
+  room.showModal();
+  if (document.activeElement !== heading) heading.focus({ preventScroll: true });
+  const { format, country } = selection();
+  booking.start(format, country);
+  room.classList.add('ready');
+  paint = requestAnimationFrame(() => {
+    paint = requestAnimationFrame(frameRoom);
+  });
 }
-function walk(trigger: HTMLElement, href: string) {
-  if (still() || walking()) return false;
+function enter(from: HTMLElement, event: MouseEvent) {
+  if (walking()) return;
+  if (!room.showModal) {
+    location.assign(bookingHref(locale, selection().format));
+    return;
+  }
+  trigger = from;
+  cancelAnimationFrame(paint);
+  for (const layer of [...details, chamber, footer]) layer.classList.remove('covered');
   guide.settleGate();
-  const shot = garden.camera.frame();
-  if (!shot || shot.offstage) return false;
-  garden.settle();
+  const plain = event.detail && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
+  const shot = plain && !still() && garden.camera.frame();
+  if (!shot || shot.offstage) return arrive();
+  garden.settle(true);
   crossing.hidden = false;
-  departure = { trigger, href, timer: window.setTimeout(arrive, 1500) };
+  timer = window.setTimeout(arrive, 1500);
   skip.focus({ preventScroll: true });
-  for (const node of background) node.inert = true;
+  for (const node of background) node.setAttribute('aria-hidden', 'true');
   garden.refresh(true);
   garden.camera.walk(shot, arrive);
-  return true;
 }
-crossing.addEventListener('animationend', e => { if (e.animationName === 'spill') arrive(); });
-crossing.addEventListener('click', arrive);
+room.addEventListener('cancel', event => { event.preventDefault(); leave(); });
+for (const button of room.querySelectorAll('[data-close]')) button.addEventListener('click', leave);
+function finishWalk() {
+  clearTimeout(timer);
+  timer = window.setTimeout(arrive, 0);
+}
+crossing.addEventListener('animationend', e => { if (e.animationName === 'spill') finishWalk(); });
+crossing.addEventListener('click', finishWalk);
 document.addEventListener('keydown', e => {
-  if (!walking()) return;
+  if (crossing.hidden || room.open) return;
   if (e.key === 'Tab' || e.key === 'Escape') e.preventDefault();
-  if (e.key === 'Escape') reset();
+  if (e.key === 'Escape') leave();
 });
-document.addEventListener('click', e => {
-  if (e.defaultPrevented || !e.detail || e.button || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-  const link = e.target instanceof Element && e.target.closest('a');
-  if (!link || link.target || !link.hasAttribute('data-book')) return;
-  if (walk(link, link.href)) e.preventDefault();
-});
-window.addEventListener('pagehide', reset);
+for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-book]')) {
+  link.setAttribute('aria-haspopup', 'dialog');
+  link.setAttribute('aria-controls', room.id);
+  link.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || link.target) return;
+    event.preventDefault();
+    enter(link, event);
+  });
+}
+// A cached document retains the open room and review when the booker returns.
+window.addEventListener('pagehide', () => { if (!crossing.hidden && !room.open) leave(); });
 window.addEventListener('resize', arrive);
 
+const layers = [...world.querySelectorAll('[data-light-mode], .sun, .harvest')];
 function syncMotion() {
   pause.hidden = reduce.matches;
   pause.setAttribute('aria-pressed', String(paused));
@@ -92,7 +177,7 @@ function syncMotion() {
     guide.settleGate();
     garden.settle();
   }
-  for (const layer of world.querySelectorAll('[data-light-mode], .sun, .harvest')) layer.classList.toggle('still', still());
+  for (const layer of layers) layer.classList.toggle('still', still());
   garden.refresh(true);
 }
 pause.addEventListener('click', () => {

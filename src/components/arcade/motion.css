@@ -154,13 +154,9 @@ summary:active::after { background: var(--leaf); }
 .far-door::after { content: ''; position: absolute; inset: 66.7% 9% 5%; background: linear-gradient(#fffce3,#ffdc8b85 41%,transparent); clip-path: polygon(33% 0,67% 0,100% 100%,0 100%); }
 .crossing, .wash { position: absolute; inset: 0; overflow: clip; }
 .crossing { position: fixed; z-index: 130; touch-action: none; overflow: auto; overscroll-behavior: contain; }
-.crossing.filled .wash { opacity: 1; }
 .skip-entry { z-index: 1; }
 .wash { background: radial-gradient(ellipse at 50% 50%, #fffef0 13%, #fff4c1 52%, #97efc8); opacity: 0; will-change: opacity; }
 @media (prefers-reduced-motion: no-preference) {
   [data-motion=on] .walking .wash { animation: spill .418s .682s linear both; }
-  [data-motion=on] .walking.short .wash { animation: spill .39s ease-in-out both; }
-  [data-motion=on] .crossing.leaving { animation: uncover .33s ease-out both; }
 }
 @keyframes spill { from { opacity: 0; } to { opacity: 1; } }
-@keyframes uncover { from { opacity: 1; } to { opacity: 0; } }

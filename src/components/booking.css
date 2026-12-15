@@ -1,0 +1,66 @@
+.room {
+  contain: strict;
+  position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; border: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--paper); color: var(--ink); scroll-padding-block: 88px 24px;
+}
+.covered, .room:not(.framed) .room-side, .room:not(.ready) #booking { content-visibility: hidden; }
+.room:not(.ready) :is(.room-head,.return) { content-visibility: hidden; contain-intrinsic-block-size: 44px; }
+.room:not(.ready) .room-inner { contain: layout style; }
+.foot.covered { contain-intrinsic-block-size: auto 320px; }
+.topbar.covered { contain-intrinsic-block-size: var(--bar-h, var(--bar)); }
+.room:not([open]) { display: block; visibility: hidden; }
+.room::backdrop { background: var(--paper); }
+.room .room-page { min-height: 100%; }
+.room .room-side { top: 0; height: 100dvh; }
+.room .room-inner { padding-block: clamp(15px, 2.6svh, 35px) 26px; font-size: 1rem; }
+.room-head {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+  position: sticky; top: 0; z-index: 3; background: var(--paper); box-shadow: 0 7px 0 var(--paper);
+}
+.room-head button { min-height: 44px; gap: 9px; font-size: .9rem; font-weight: 800; }
+.room-head .icon { box-sizing: border-box; padding: 10px; width: 40px; height: 40px; border-radius: 50%; background: #e2eee7; }
+.room-head button:is(:hover,:focus-visible) .icon { background: var(--leaf); }
+.room .room-intro h2 { margin: 0; font-size: clamp(2rem, 2.9vw, 3rem); }
+.room .room-intro p { margin-top: .25rem; }
+.room .return { margin-top: 14px; }
+#booking { margin-top: 1.25rem; }
+#booking legend, #booking h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: .7rem; }
+.booking-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.booking-fields label { display: grid; align-content: end; gap: 5px; min-width: 0; font-size: .94rem; font-weight: 800; }
+.booking-fields :is(select,input) {
+  contain: size layout style; min-width: 0; width: 100%; height: max(48px,3rem); padding: 6px 11px; font-size: 1rem; font-weight: 650;
+  border: 1px solid #81a594; border-radius: 11px; background: white; box-shadow: 0 2px 0 #dae4d8;
+}
+#booking .formats, #booking .formats + .booking-fields, #booking .solid, .agreements { margin-top: 1.1rem; }
+.agreements label { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding-block: .55rem; cursor: pointer; }
+.agreements input { accent-color: var(--ivy); width: 20px; height: 20px; flex: none; margin-top: .18em; }
+.agreements a { color: var(--ivy); text-decoration: underline; text-underline-offset: .2em; font-weight: 750; }
+#booking-error:empty { display: none; }
+#booking-error { color: #942810; font-weight: 750; }
+#booking [aria-invalid] { outline: 2px solid #942810; outline-offset: 2px; }
+.receipt { display: grid; gap: 6px; background: #e7f3dc; padding: 1rem; border-radius: 14px; }
+.receipt strong, .receipt .fm-cost { font-size: 1.2rem; }
+.receipt .fm-cost { white-space: normal; justify-self: start; }
+@media (max-width: 939px) {
+  .room .room-page { --head: 60px; --crest: clamp(96px, 31vw, 134px); }
+  .room .room-inner { padding-top: 0; }
+  .room .room-side { top: var(--head); height: var(--band); }
+  .room-head { height: var(--head); margin: 0 calc(-1 * var(--margin)); padding-inline: var(--margin); box-shadow: 0 2px 4px #082f2c14; }
+  .room-head img { width: min(44%, 160px); }
+  .room-intro { min-height: var(--band); display: flex; flex-direction: column; justify-content: center; padding-block: 10px 37px; padding-inline-end: calc(var(--crest) + max(10px, 45vw - 240px)); }
+  .room .room-intro h2 { font-size: clamp(1.45rem, 7vw, 2.2rem); }
+  .room .room-intro p { font-size: .94rem; line-height: 1.45; color: var(--ink); }
+  .room-side[data-light-mode=night] + .room-inner .room-intro :is(h2,p) { color: var(--paper); outline-color: var(--gold); }
+}
+@media (max-width: 574px) {
+  .booking-fields { grid-template-columns: minmax(0,1fr); }
+  #booking .solid { width: 100%; }
+  #booking .format-choice .fm-cost { grid-row: 1/3; grid-column: 2; flex-direction: column; align-items: flex-end; line-height: 1.3; }
+  #booking .fm-unit { grid-column: 1; padding-inline-start: 23px; }
+  #booking .fm-desc { display: none; }
+}
+@media (max-width: 350px) {
+  .room .room-intro { margin-top: calc(var(--band) + 12px); padding: 0; min-height: auto; }
+  .room .room-side[data-light-mode=night] + .room-inner .room-intro :is(h2,p) { color: var(--ink); }
+}

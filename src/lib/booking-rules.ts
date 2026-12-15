@@ -157,6 +157,28 @@ export interface AgeRange {
   to: number | null;
 }
 
+export type Booker = 'adult' | 'parent';
+
+/** The earliest session is seven calendar days away. Compare month and day
+ * directly so a leap day birthday advances on March 1 in other years. */
+export function bookingBand(birth: string, today: Date, booker: Booker) {
+  const date = new Date(`${birth}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || !Number.isFinite(date.getTime()) ||
+      !date.getUTCFullYear() || date.toISOString().slice(0, 10) !== birth) return 'invalid';
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const day = today.getDate();
+  if (date.getTime() > Date.UTC(year, month, day)) return 'invalid';
+  const earliest = new Date(year, month, day + 7);
+  const beforeBirthday = earliest.getMonth() < date.getUTCMonth() ||
+    (earliest.getMonth() === date.getUTCMonth() && earliest.getDate() < date.getUTCDate());
+  const age = earliest.getFullYear() - date.getUTCFullYear() - Number(beforeBirthday);
+  if (age < 7) return 'tooYoung';
+  if (age < 18 && booker === 'adult') return 'needsParent';
+  if (age >= 18 && booker === 'parent') return 'needsAdult';
+  return ageBands.find(band => age <= (ageBandRanges[band].to ?? Infinity))!;
+}
+
 /** Program slugs, the same in both route trees. */
 export const programs = ['gaming-screen-time', 'emotional-regulation', 'healthy-gaming'] as const;
 
@@ -202,6 +224,41 @@ export function offersFor(band: AgeBand): Offer {
     programs: bandPrograms,
     socialClubs,
   };
+}
+
+export type Session =
+  | { format: 'one-on-one' | 'structured-group'; program: Program }
+  | { format: 'social-club'; club: SocialClub }
+  | { format: 'consultation' };
+
+// Replace these provisional slugs when the coach connects the calendar.
+const events = {
+  'one-on-one': 'one-on-one',
+  consultation: 'consultation',
+  'social-club': {
+    '10-11': 'club-10-11', '12-14': 'club-12-14', '15-17': 'club-15-17',
+    '18-25': 'club-18-25', 'open-18+': 'club-open',
+  } satisfies Record<SocialClub, string>,
+  'structured-group': {
+    '7-9': { 'healthy-gaming': 'healthy-7-9' },
+    '10-11': { 'healthy-gaming': 'healthy-10-11', 'gaming-screen-time': 'screen-10-11', 'emotional-regulation': 'emotions-10-11' },
+    '12-14': { 'healthy-gaming': 'healthy-12-14', 'gaming-screen-time': 'screen-12-14', 'emotional-regulation': 'emotions-12-14' },
+    '15-17': { 'healthy-gaming': 'healthy-15-17', 'gaming-screen-time': 'screen-15-17', 'emotional-regulation': 'emotions-15-17' },
+    '18-25': { 'healthy-gaming': 'healthy-18-25', 'gaming-screen-time': 'screen-18-25' },
+    'open-18+': {},
+  } satisfies { [B in AgeBand]: Record<typeof offerTable[B]['programs'][number], string> },
+};
+
+export function eventSlug(band: AgeBand, session: Session): string | undefined {
+  const offer = offersFor(band);
+  if (session.format === 'social-club') {
+    return offer.socialClubs.includes(session.club) ? events['social-club'][session.club] : undefined;
+  }
+  if (session.format === 'consultation') return events.consultation;
+  if (!offer.programs.includes(session.program)) return undefined;
+  if (session.format === 'one-on-one') return events['one-on-one'];
+  const groups: Partial<Record<Program, string>> = events['structured-group'][band];
+  return groups[session.program];
 }
 
 /** The ages a Program covers, derived from the bands that offer it, such as 10 to 17. */
