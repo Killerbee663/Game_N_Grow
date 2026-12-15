@@ -113,21 +113,27 @@ export function Artwork({ home, brand, locale, children }: Pick<Dictionary, 'hom
             <span className="cap"><svg className="icon" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg></span>
             <span className="check"></span>
           </span>
-        <span className="detail">{home.steps.how.first} <br />{home.steps.how.second}</span></button>
+          <span className="detail">{home.steps.how.first} <span>{home.steps.how.second}</span></span>
+          <span className="short-label" aria-hidden="true">{home.steps.how.first} {home.steps.how.second}</span>
+        </button>
         <button className="step" data-step="formats" data-zone="" aria-controls="chamber">
           <span className="socket loop" aria-hidden="true">
             <span className="order">2</span>
             <span className="cap"><svg className="icon" viewBox="0 0 24 24"><path d="M12 7.5a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0M2 20v-1a6.5 6.5 0 0 1 13 0v1m0-16a3.5 3.5 0 0 1 0 7m2 2q5 1 5 7"/></svg></span>
             <span className="check"></span>
           </span>
-        <span className="detail">{home.steps.formats.first} <br />{home.steps.formats.second}</span></button>
+          <span className="detail">{home.steps.formats.first} <span>{home.steps.formats.second}</span></span>
+          <span className="short-label" aria-hidden="true">{home.steps.formats.first} {home.steps.formats.second}</span>
+        </button>
         <button className="step" data-step="book" data-zone="" aria-controls="chamber">
           <span className="socket loop" aria-hidden="true">
             <span className="order">3</span>
             <span className="cap"><svg className="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></svg></span>
             <span className="check"></span>
           </span>
-        <span className="detail">{home.steps.book.first} <br />{home.steps.book.second}</span></button>
+          <span className="detail">{home.steps.book.first} <span>{home.steps.book.second}</span></span>
+          <span className="short-label" aria-hidden="true">{home.steps.book.first} {home.steps.book.second}</span>
+        </button>
       </nav>
       </div></div>
     </div>

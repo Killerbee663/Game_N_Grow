@@ -140,6 +140,7 @@
 .step[data-step=formats] { --shine: #b7ffff; --tone: #47c2ff; --lip: #1465be; }
 .step[data-step=book] { --shine: #e5ff9e; --tone: #93e43b; --lip: #388526; }
 .step > span { pointer-events: none; }
+.detail > span { display: block; }
 .step:focus-visible { outline: 3px solid #fffcaf; outline-offset: -6px; box-shadow: none; }
 .socket {
   position: relative; flex: none; width: var(--diameter); height: var(--diameter); border-radius: 50%;
@@ -158,7 +159,7 @@
 }
 .cap::before { content: ''; position: absolute; top: 5%; left: 17%; width: 54%; height: 23%; border-radius: 50%; transform: rotate(-13deg); background: linear-gradient(#fffc, transparent); }
 .cap .icon { width: 53%; height: 53%; stroke-width: 2.2; }
-.step:is(.is-next,[aria-current]) .detail { color: #ffe58b; }
+.step:is(.is-next,[aria-current]) :is(.detail, .short-label) { color: #ffe58b; }
 @media (min-width: 940px) {
   .step:is(.is-next,[aria-current]) .socket::before {
     content: ''; position: absolute; inset-inline-start: -18%; top: 40%; width: 10%; height: 20%; background: var(--gold);
@@ -187,12 +188,19 @@
   /* Reuse all three buttons beside the small arch in the guide. */
   .steps.shelved {
     inset-inline: calc(7% + var(--thumb)) 3%; bottom: auto; top: 8px; height: 144px; width: auto;
-    --diameter: 32px; grid-template-columns: 1fr; grid-template-rows: repeat(3,1fr);
-    font-size: clamp(14px, 4vw, 17px); padding: 3px 6px;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3,minmax(0,1fr));
+    padding: 3px 6px;
   }
   .shelved.steps::before { inset: 0; transform: none; border-radius: 1.2em; background: linear-gradient(#154458, #0b203b); box-shadow: inset 0 2px 2px #77d4cd, 0 4px 5px #102e3540; }
-  .shelved.steps::after, .shelved .detail br, .shelved .order { display: none; }
-  .shelved .step { flex-direction: row; justify-content: start; gap: .8em; padding-inline: .86em; border-radius: .86em; }
+  .shelved.steps::after, .shelved .order { display: none; }
+  .shelved .step { flex-direction: row; justify-content: start; gap: 12px; padding-inline: 13px; border-radius: 14px; }
+  /* Keep the small caption pre-shaped. Changing the console shouldn't reflow Arabic text. */
+  .step .short-label { position: absolute; opacity: 0; font-size: clamp(14px, 4vw, 17px); }
+  .shelved .short-label { position: static; opacity: 1; }
+  .shelved .detail { position: absolute; opacity: 0; }
+  /* Size the socket directly so every child doesn't inherit a new diameter and font size. */
+  .shelved .socket { width: 32px; height: 32px; }
+  .shelved .cap { box-shadow: inset 0 2px 2px #ffffffe6, inset 0 -2px 3px #fff7, 0 2px 1px var(--lip); }
   .shelved .step:focus-visible { outline-offset: -3px; }
   .shelved .check { min-width: 15px; }
   /* Fade just the lettering as the arch becomes a thumbnail. */
@@ -202,6 +210,7 @@
   [data-key=l] { left: 37%; }
   [data-key=r] { left: 63.4%; }
 }
+@media (min-width: 940px) { .short-label { display: none; } }
 @media (max-width: 360px), (max-width: 939px) and (max-height: 660px) {
   .start { width: 31%; height: 14%; font-size: 9px; }
   [dir=rtl] .start { font-size: 10px; }
@@ -223,7 +232,7 @@
   .press::before, .press::after { width: .98em; background: var(--ivy); }
 }
 @media (hover:hover) and (pointer:fine) {
-  .step:hover .detail { text-decoration: underline; text-underline-offset: .17em; }
+  .step:hover :is(.detail, .short-label) { text-decoration: underline; text-underline-offset: .17em; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .lamp i { animation-name: breathe; animation-duration: 6.5s; }

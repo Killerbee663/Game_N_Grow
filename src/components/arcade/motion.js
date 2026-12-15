@@ -156,7 +156,9 @@ export function motion({ still, world, atHome, idle, messages, walking }) {
       }
       if (changes.length) pending = requestAnimationFrame(apply);
     }
-    apply();
+    // Keep the pointer event separate from the style work for the first group.
+    if (split && changes.length && !document.hidden) pending = requestAnimationFrame(apply);
+    else apply();
     camera.track(play && actors.get(float));
     visitor.refresh();
   }
