@@ -1,0 +1,154 @@
+/* The view back into the garden is still, including the pool and the flies.
+   The page, rather than the dialog, owns scrolling and sticky controls. */
+.room-side {
+  position: relative; isolation: isolate; overflow: hidden; pointer-events: none;
+  background: radial-gradient(ellipse 90% 57% at 50% 34%, #fffad1, #ffdb86 33%, #8dc686 66%, transparent),
+    linear-gradient(170deg, #48aaa0, #0d644f 58%, #0b3a31 83%);
+}
+.room-side[data-light-mode=night] { background: radial-gradient(ellipse 99% 57% at 50% 34%, #68b1b7, #125565 53%, #092e3f 90%); }
+.room-side::before, .room-side::after { content: ''; position: absolute; inset: 0; }
+.room-side::before {
+  background: linear-gradient(121deg, transparent 25%, #fff4ab79 35%, transparent 35.5% 41%, #fffcd455 42%, transparent 58%),
+    var(--pattern) center calc(50% + 97.5px) / 195px; opacity: .28;
+}
+.room-side::after {
+  background: linear-gradient(transparent 87%, #052c2bc2), url(/arcade/blades.webp) 20% bottom / auto 22% repeat-x,
+    url(/arcade/foliage.webp) -21% 96% / 61% no-repeat, url(/arcade/blades.webp) 49% bottom / auto 37% repeat-x,
+    linear-gradient(transparent 59%, #07382f8a 73%, #0d5947ba), url(/arcade/garden.webp) 85% 98% / auto 28% no-repeat;
+}
+.seal {
+  position: absolute; width: min(63%, 38svh, 322px); aspect-ratio: 882/1034; left: 50%; top: 46%; transform: translate(-50%,-50%);
+  border-radius: 50% 50% 2% 2% / 42% 42% 2% 2%; background: #185849;
+  box-shadow: 0 14px 20px #04333088, 0 0 0 3px #fffad994, 0 0 42px 13px #fff8b77d;
+}
+.seal::before, .seal::after, .insignia, .lintel, .lintel::before, .well::before { content: ''; position: absolute; inset: 0; }
+.seal::before { background: url(/arcade/gate.webp) center / 100% 100% no-repeat; }
+.lintel { background: url(/arcade/growth-seed.webp) center / 100% 100% no-repeat; clip-path: inset(64% 0 0); }
+.seal[data-stage='1'] .lintel, .seal[data-stage='2'] .lintel {
+  background-image: url(/arcade/growth-seed.webp), url(/arcade/growth-sprout.webp); clip-path: inset(48% 0 0);
+}
+.seal[data-stage='2'] .lintel { clip-path: inset(29% 0 0); }
+.seal[data-stage='3'] .lintel {
+  background-image: url(/arcade/growth-seed.webp), url(/arcade/growth-sprout.webp), url(/arcade/growth-plant.webp); clip-path: none;
+}
+.well::before {
+  background: url(/arcade/pool.webp) center 114% / 112% 42% no-repeat, url(/arcade/sun.webp) 20% -3% / 78% auto no-repeat,
+    url(/arcade/motes.webp) center 50% / 100% 80% no-repeat, url(/arcade/shafts.webp) center / 115% 96% no-repeat,
+    radial-gradient(ellipse, #0a3344df, #10745d9c 54%, transparent), var(--pattern) center / 44%;
+}
+.insignia {
+  inset: 19% 17% 15%; background: url(/arcade/controller.webp) center / 100% auto no-repeat;
+}
+.insignia::before { content: ''; position: absolute; width: 56%; aspect-ratio: 1.56; left: 22%; top: 20%; background: url(/arcade/tips.webp) center / contain no-repeat; transform: scale(.84); transform-origin: 50% 100%; }
+.seal[data-stage='1'] .insignia::before { transform: scale(.94); }
+.seal[data-stage='2'] .insignia::before { transform: scale(1.01); }
+.seal[data-stage='3'] .insignia::before { transform: scale(1.12); }
+.seal::after {
+  inset: 98% -8% -9%; border-radius: 5% / 36%; border: 2px solid #06192a;
+  --bolt: 8px;
+  background: var(--stud) 3.4% 13% / var(--bolt) var(--bolt) no-repeat, var(--stud) 96.6% 13% / var(--bolt) var(--bolt) no-repeat,
+    radial-gradient(circle at 35% 50%, #ffbd36 2.6%, #06152c 3.6%, transparent 4%),
+    radial-gradient(circle at 50% 50%, #47c2ff 3.4%, #06152c 4.6%, transparent 5%),
+    radial-gradient(circle at 65% 50%, #93e43b 2.6%, #06152c 3.6%, transparent 4%),
+    var(--casing);
+  box-shadow: inset 0 2px 1px #b5ffed, inset 0 -3px 1px #061632, 0 3px 1px #07172c, 0 8px 10px #04292891;
+}
+@media (min-width: 940px) {
+  .room-page { display: grid; grid-template-columns: minmax(30%, 1fr) clamp(620px, 64vw, 1200px); }
+  .room-side { position: sticky; top: var(--bar-h, var(--bar)); height: calc(100dvh - var(--bar-h, var(--bar))); }
+  .room-side::after { box-shadow: inset -9px 0 19px -12px #093b42a8; }
+  .seal .lintel::before { inset: -14% -37%; background: url(/arcade/motes.webp) center / 100% auto no-repeat; }
+  .room-side .jewels::before, .room-side .jewels::after {
+    content: ''; position: absolute; background: url(/arcade/foliage.webp) center / contain no-repeat; width: 340%; aspect-ratio: 1.56; top: calc(-36svh + 60%);
+  }
+  .room-side .jewels::before { right: 246%; transform: rotate(136deg); }
+  .room-side .jewels::after { left: 291%; transform: rotate(-148deg); }
+}
+@media (max-width: 939px) {
+  /* The view through the gate runs behind the title, never the prices. */
+  .room-page {
+    --crest: clamp(74px, 26vw, 134px); --band: calc(var(--crest)*1.29 + 21px); --head: 0px;
+    --margin: min(5vw, 46px); --end: right; --gate: 80%;
+  }
+  [dir=rtl] .room-page { --end: left; --gate: 20%; }
+  .room-side {
+    position: absolute; inset-inline: 0; top: var(--head); height: var(--band);
+    background: radial-gradient(ellipse 42% 85% at var(--gate) 40%, #ffdc86, transparent 80%),
+      linear-gradient(to var(--end), #fffadf, #e1f3c7 52%, #56b4a5);
+  }
+  .room-side::before { background: var(--pattern) center calc(50% + 61.25px) / 122.5px; mask-image: linear-gradient(to var(--end), #0002 38%, black 83%); opacity: .47; }
+  .room-side::after {
+    background: url(/arcade/blades.webp) center bottom / auto 29% repeat-x, url(/arcade/blades.webp) 83% bottom / auto 45% repeat-x,
+      linear-gradient(transparent 64%, #86bc4d 93%, #25573b);
+    mask-image: linear-gradient(to var(--end), #0009 43%, black 73%);
+    transform-origin: bottom; transform: skewY(calc(-3deg * var(--sign))); bottom: -2.7vw;
+  }
+  .seal { z-index: 1; width: var(--crest); left: auto; inset-inline-end: max(6vw, 50% - 255px); top: 14px; transform: none; box-shadow: 0 7px 11px #07342b72, 0 0 25px 5px #ffdf7d97; }
+  .seal::after { --bolt: 5px; }
+  .seal .jewels i { min-width: 3px; }
+  .seal .jewels { width: 39%; left: 30.5%; }
+  .seal .jewels i { width: 13.5%; box-shadow: 0 0 0 1.5px #123b35; }
+  .seal .jewels i:nth-child(2) { width: 19%; }
+}
+
+.room-page { position: relative; background: var(--paper); color: var(--ink); min-height: calc(100svh - var(--bar)); }
+.room-inner {
+  width: 100%; max-width: 860px; min-width: 0; padding: clamp(36px, 6vw, 100px) clamp(32px, 5vw, 80px);
+  margin-inline: auto; font-size: clamp(1rem, 1.18vw, 1.2rem); line-height: 1.65; overflow-wrap: anywhere;
+}
+.room-inner h1 { font: var(--fw) clamp(2rem, 4.1vw, 4.5rem)/1.12 var(--face); text-wrap: balance; color: var(--deep); }
+.room-inner h2 { font-size: 1.55em; margin-block: 1.35em .6em; }
+.room-inner h3 { font-size: 1.1em; }
+[dir=rtl] .room-inner :is(h1,h2,h3) { line-height: 1.42; }
+.room-inner p { color: var(--subtle); max-width: 65ch; text-wrap: pretty; margin-top: 1em; white-space: pre-line; }
+.room-inner .solid, .room-inner .whatsapp, .faq-list { margin-top: 1.6em; }
+.room-inner .text-btn, .room-inner .solid { font-size: 1em; }
+.room-inner .whatsapp li > * { background: var(--deep); color: var(--paper); padding: .65em 1.2em; border-radius: 18px; }
+.room-inner .whatsapp li > span { background: #edf4e8; border-color: #739887; }
+.room-inner .whatsapp span span { color: var(--ink); font-size: 1em; }
+.room-inner .whatsapp span span + span { color: var(--subtle); font-size: .85em; }
+.programs a, .rates li { display: grid; align-items: center; gap: .35em 1em; border-top: 1px solid var(--line); padding-block: .85em; }
+.programs a { grid-template-columns: 1fr auto auto; font-weight: 800; }
+.programs a:hover { color: var(--ivy); text-decoration: underline; text-underline-offset: .2em; }
+.programs .icon { color: var(--ivy); }
+.ages, .amount { color: var(--ivy); font-weight: 800; }
+.room-inner > .ages { display: block; margin-top: .75em; }
+.bands { display: flex; flex-wrap: wrap; gap: .4em 1.3em; }
+.rates select { background: white; border: 1px solid #81a594; color: var(--deep); max-width: 100%; padding: 7px; }
+.rates ul { margin-top: 1.4em; }
+.rates li { grid-template-columns: 1fr auto; }
+.rates li p, .rates select + p { margin-top: 0; font-size: .94em; }
+.rates li a, .amount { justify-self: end; }
+.room-inner figure { border-top: 1px solid var(--line); padding-block: 1em; }
+.room-inner figcaption { color: var(--subtle); }
+.country-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4em 1em; margin-top: 1.4em; }
+.country-tools label { width: 100%; font-weight: 800; }
+.country-tools select { max-width: 100%; min-height: 48px; border: 1px solid #81a594; border-radius: 9px; padding: .4em .6em; background: white; }
+.country-tools button:disabled { cursor: wait; color: var(--subtle); }
+.support [role=status] { margin-top: .4em; font-size: .9em; }
+.support h2 { margin-block: .85em .3em; }
+.support dl > div { display: flex; flex-wrap: wrap; align-items: center; gap: .2em 1em; border-top: 1px solid var(--line); padding-block: .6em; }
+.support dt { flex: 1 1 10em; }
+.support dt a { text-decoration: underline; text-underline-offset: .2em; }
+.support dd a { display: inline-block; font-weight: 800; color: var(--ivy); min-height: 44px; padding-block: .35em; font-variant-numeric: tabular-nums; }
+.support > .text-btn { text-align: start; }
+@media (max-width: 939px) {
+  .room-inner { position: relative; max-width: 650px; padding: 0 var(--margin) 3rem; }
+  .room-inner h1 {
+    display: flex; align-items: center; min-height: var(--band); padding-block: 12px 32px;
+    padding-inline-end: calc(var(--crest) + 8%); font-size: clamp(1.55rem, 6.8vw, 2.7rem);
+  }
+  .room-inner > .ages { margin-top: 1em; }
+}
+@media (max-width: 42rem), (min-width: 940px) and (max-width: 68rem) {
+  .programs a { grid-template-columns: minmax(0, 1fr) auto; gap: 0 .4em; }
+  .programs .icon { grid-area: 1 / 2 / 3; }
+  .rates li { grid-template-columns: minmax(0, 1fr); }
+  .rates li a, .amount { justify-self: start; }
+}
+/* At large text sizes the title gets the full line below the illustrated band. */
+@media (max-width: 350px) {
+  .room-inner { padding-top: calc(var(--band) + 10px); }
+  .room-inner h1 { padding: 0; min-height: auto; font-size: 1.35rem; }
+  .seal { inset-inline-end: calc(50% - var(--crest)/2); }
+}

@@ -1,22 +1,22 @@
 import {
-  PlaceholderPage,
+  ContentPage,
   pageKeyOrNotFound,
-  placeholderMetadata,
-  placeholderStaticParams,
-} from '../../../components/placeholder-page';
+  routeMetadata,
+  pageStaticParams,
+} from '../../../components/pages';
 import { PageTransition } from '../../../components/page-transition';
 
 export const dynamicParams = false;
-export const generateStaticParams = placeholderStaticParams;
+export const generateStaticParams = pageStaticParams;
 
 export async function generateMetadata({ params }: PageProps<'/[page]'>) {
-  return placeholderMetadata('en', pageKeyOrNotFound((await params).page));
+  return routeMetadata('en', pageKeyOrNotFound((await params).page));
 }
 
 export default async function Page({ params }: PageProps<'/[page]'>) {
   return (
     <PageTransition>
-      <PlaceholderPage locale="en" routeKey={pageKeyOrNotFound((await params).page)} />
+      <ContentPage locale="en" routeKey={pageKeyOrNotFound((await params).page)} />
     </PageTransition>
   );
 }

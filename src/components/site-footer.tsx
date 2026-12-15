@@ -1,9 +1,7 @@
-import Link from 'next/link';
 import type { Dictionary } from '../content/en';
 import { whatsappHref, whatsappNumbers } from '../lib/contact';
 import type { Locale } from '../lib/locale';
 import { routeHref, type RouteKey } from '../lib/routes';
-import { BookLink } from './portal';
 
 type FooterCopy = Pick<Dictionary, 'nav' | 'footer' | 'routes'>;
 
@@ -12,7 +10,7 @@ const legalId = 'footer-legal';
 
 const heading = 'mb-2.5 text-xs font-bold tracking-[.14em] text-leaf-hi uppercase ar:text-[13px] ar:tracking-normal';
 const link =
-  'inline-flex min-h-11 items-center text-foam underline decoration-foam/45 underline-offset-[.22em] transition-colors hover:text-white hover:decoration-white nav:min-h-9';
+  'inline-flex min-h-11 items-center text-foam underline decoration-foam/45 underline-offset-[.22em] hover:text-white hover:decoration-white nav:min-h-9';
 
 /**
  * The dark footer on every page: the page links, the legal pages and crisis information, and the two
@@ -22,20 +20,16 @@ const link =
 export function SiteFooter({ locale, copy }: { locale: Locale; copy: FooterCopy }) {
   const { nav, footer, routes } = copy;
   const explore = (['services', 'about', 'faq', 'contact', 'book'] as const satisfies readonly RouteKey[]).map(
-    (key) => ({ key, href: routeHref(key, locale), label: nav[key], PageLink: key === 'book' ? BookLink : Link }),
+    (key) => ({ key, href: routeHref(key, locale), label: nav[key] }),
   );
   const legal = (['privacy', 'terms', 'crisis'] as const satisfies readonly RouteKey[]).map((key) => ({
     key,
     href: routeHref(key, locale),
     label: routes[key].title,
   }));
-  const whatsapp = [
-    { key: 'australia', label: footer.whatsappAustralia, href: whatsappHref(whatsappNumbers.australia) },
-    { key: 'jordan', label: footer.whatsappJordan, href: whatsappHref(whatsappNumbers.jordan) },
-  ];
 
   return (
-    <footer className="@container border-t border-teal/30 bg-abyss px-[clamp(16px,5vw,64px)] pt-10 pb-8 text-sm text-[#b4d4cf]">
+    <footer className="foot @container border-t border-teal/30 bg-abyss px-[clamp(16px,5vw,64px)] pt-10 pb-8 text-sm text-[#b4d4cf]">
       {/* The four columns depend on the footer's width in rem, so enlarged text keeps one column until the
           WhatsApp labels fit. At the default size they appear at about the header's 900px breakpoint. */}
       <div
@@ -52,11 +46,11 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: FooterCopy 
             {footer.explore}
           </h2>
           <ul>
-            {explore.map(({ key, href, label, PageLink }) => (
+            {explore.map(({ key, href, label }) => (
               <li key={key}>
-                <PageLink href={href} className={link}>
+                <a href={href} className={link}>
                   {label}
-                </PageLink>
+                </a>
               </li>
             ))}
           </ul>
@@ -68,9 +62,9 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: FooterCopy 
           <ul>
             {legal.map(({ key, href, label }) => (
               <li key={key}>
-                <Link href={href} className={link}>
+                <a href={href} className={link}>
                   {label}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
@@ -78,7 +72,19 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: FooterCopy 
 
         <section>
           <h2 className={heading}>{footer.contact}</h2>
-          <ul className="flex flex-col gap-2">
+          <WhatsAppLinks footer={footer} />
+        </section>
+      </div>
+    </footer>
+  );
+}
+
+export function WhatsAppLinks({ footer }: Pick<FooterCopy, 'footer'>) {
+  const whatsapp = [
+    { key: 'australia', label: footer.whatsappAustralia, href: whatsappHref(whatsappNumbers.australia) },
+    { key: 'jordan', label: footer.whatsappJordan, href: whatsappHref(whatsappNumbers.jordan) },
+  ];
+  return <ul className="whatsapp flex flex-col gap-2">
             {whatsapp.map(({ key, label, href }) => (
               <li key={key}>
                 {href ? (
@@ -86,7 +92,7 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: FooterCopy 
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-leaf/60 px-4 font-bold text-mist transition-[background-color,border-color,scale] hover:border-leaf hover:bg-leaf/10 motion-safe:active:scale-[.97]"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-leaf/60 px-4 font-bold text-mist hover:border-leaf hover:bg-leaf/10"
                   >
                     {label}
                   </a>
@@ -98,9 +104,5 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: FooterCopy 
                 )}
               </li>
             ))}
-          </ul>
-        </section>
-      </div>
-    </footer>
-  );
+          </ul>;
 }

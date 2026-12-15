@@ -1,0 +1,384 @@
+/* The path runs from the near bank to the gate. Only the scenery mirrors:
+   the controller, the headline and the curved inscription always read upright. */
+
+/* Resolve the gate size once. Its leaves and lights share the computed length. */
+@property --aw { syntax: '<length>'; inherits: true; initial-value: 320px; }
+@property --view { syntax: '<length>'; inherits: true; initial-value: 536px; }
+@property --rise { syntax: '<length>'; inherits: true; initial-value: 48px; }
+@property --foot { syntax: '<length>'; inherits: true; initial-value: 19px; }
+@property --bank { syntax: '<length>'; inherits: true; initial-value: 158px; }
+@property --span { syntax: '<length>'; inherits: true; initial-value: 440px; }
+.world {
+  --view: max(536px, 100svh - var(--bar-h, var(--bar)));
+  --aw: min(568px, 31.5vw, var(--view)*.56);
+  --heart: 72.5%;
+  --rise: clamp(48px, var(--view)*.081, 88px);
+  --foot: clamp(19px, var(--view)*.045, 52px);
+  --span: min(44vw, var(--aw)*1.42, 780px);
+  --bank: calc(3 * var(--rise) + var(--foot) - 5px);
+  --gate-x: calc(var(--heart) - var(--aw)*.5);
+  --gate-y: calc(var(--view) - var(--bank) - var(--aw)*1.172);
+  --tile: clamp(170px, 16.5vw, 305px);
+  min-height: var(--view); overflow: clip; position: relative; contain: layout style; isolation: isolate; background: var(--deep);
+}
+.foot { position: relative; z-index: 1; }
+.scene { position: relative; min-height: var(--view); width: min(100%, 1780px); margin: auto; }
+.title {
+  position: absolute; z-index: 2; inset-inline-start: 8%; width: 43%; top: 38%; transform: translateY(-50%);
+  color: var(--deep); font-size: clamp(17px, min(1.62vw, 2.84svh), 28px); will-change: opacity;
+}
+/* Move the cached title out of reach without changing pointer-events on
+   every line and icon. The world clips this layer in both directions. */
+.title[aria-hidden] { opacity: 0; transform: translate(200vw, -50%); }
+.title-words {
+  font: var(--fw) clamp(50px, min(6.42vw, 10.45svh), 112px)/1.04 var(--face); letter-spacing: -.036em;
+  white-space: nowrap; color: var(--deep);
+}
+.second { display: block; position: relative; width: max-content; color: #19664a; font-size: 1.29em; }
+.second::after {
+  content: ''; position: absolute; inset-inline-start: 100%; top: 10%; width: .62em; aspect-ratio: 1.56;
+  background: url(/arcade/foliage.webp) center / contain no-repeat; transform: rotate(28deg);
+}
+.lead { font-weight: 560; line-height: 1.42; text-wrap: balance; max-width: 21em; margin-top: clamp(15px, 3.1svh, 36px); }
+.parents { display: flex; align-items: center; gap: .43em; font-weight: 780; line-height: 1.4; margin-top: clamp(6px, 1.36svh, 18px); }
+.parents .icon { color: var(--ivy); width: 1.15em; height: 1.15em; }
+.prices { min-height: clamp(50px, 6.6svh, 66px); margin-top: clamp(18px, 3.4svh, 35px); padding-inline: 1.54em; gap: 1.08em; font-size: clamp(17px, 1.34vw, 22px); }
+.prices .icon { width: 1.4em; height: 1.4em; }
+[dir=rtl] .title-words { font-size: clamp(56px, min(7.65vw, 12.8svh), 134px); letter-spacing: normal; line-height: 1.17; }
+[dir=rtl] .second { font-size: .714em; line-height: 1.37; }
+[dir=rtl] .second::after { top: 18%; inset-inline-start: 102%; transform: rotate(-26deg) scaleX(-1); }
+[dir=rtl] .lead { line-height: 1.6; margin-top: clamp(9px, 1.8svh, 20px); }
+[dir=rtl] .parents { margin-top: 8px; }
+.title[data-light-mode=night], .title[data-light-mode=night] .title-words { color: #fff9e3; }
+.title[data-light-mode=night] .second, .title[data-light-mode=night] .icon { color: var(--leaf); }
+.title[data-light-mode=night] .second::after { background-image: url(/arcade/tips.webp); }
+.title[data-light-mode=night] .prices { background: var(--leaf); color: var(--deep); }
+.title[data-light-mode=night] .prices .icon { color: var(--deep); }
+.title[data-light-mode=night] .prices::before { background: #f1ffcb; }
+
+/* Sun through the lattice. The automatic cycle always leaves a readable sky.
+   The moon has its own sky, ground shadow and light inside the opening. */
+.sky, .ground { position: absolute; inset: 0; pointer-events: none; direction: ltr; z-index: -2; contain: strict; will-change: transform; }
+[dir=rtl] .sky, [dir=rtl] .ground, [dir=rtl] .swarm { transform: scaleX(-1); }
+.sky {
+  --sun-x: 53.7%; --sun-y: 26%;
+  contain: size layout style;
+}
+/* The bar slides off an already painted strip of the same sky during a walk. */
+.sky::before, .sky .sunbeams, .sky .moonlight, .sky .lattice { top: calc(-1 * var(--bar-h, var(--bar))); }
+.sky::before {
+  position: absolute; content: ''; inset-inline: 0; bottom: 0;
+  background: radial-gradient(ellipse 63% 68% at 25% 37%, #fffcec, #ebf9d9 42%, transparent 84%),
+    linear-gradient(171deg, #4bb8a7 0%, #62c1ae 19%, #c1e79d 53%, #71ae54 76%, #104e39);
+}
+/* The disk sits in front of the moving light, lattice and harvest glow. */
+.sun {
+  position: absolute; left: var(--sun-x); top: var(--sun-y); transform: translate(-50%, -50%);
+  width: min(6vw, 9.6svh); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(closest-side, #fffbe1 60%, #fff2ad 86%, #ffc041 96%);
+  box-shadow: 0 0 17px 5px #ffcf54bc, 0 0 55px 33px #ffe39c7a;
+}
+.moonlight[data-light-mode=night] ~ .sun { opacity: 0; }
+.sunbeams, .moonlight, .lattice, .harvest, .trellis { position: absolute; inset: 0; }
+.sunbeams {
+  background: linear-gradient(119deg, transparent 40%, #ffffdd54 45%, #fffdea85 48%, transparent 48.2% 51%, #fffac55e 51.4%, #fffbbe1a 59%, transparent 60%),
+    radial-gradient(ellipse 63% 77% at 57% 31%, #ffd075 10%, #ffe49ac9 39%, transparent 71%),
+    linear-gradient(154deg, #fff3bc 8%, #fffada94 43%, #d7db71a6 62%, transparent 87%);
+}
+.moonlight {
+  background: radial-gradient(circle at var(--sun-x) var(--sun-y), #e7ffff 0 2.8%, #7de7f4ad 3%, #74aff745 8%, transparent 21%),
+    radial-gradient(ellipse 46% 65% at 75% 40%, #48879c, #195368 50%, transparent 97%),
+    linear-gradient(165deg, #112348, #102e4b 43%, #065356 84%, #083932);
+}
+.lattice { background: url(/arcade/lattice.webp) center 0; background-size: var(--tile); opacity: .67; mask-image: radial-gradient(ellipse 58% 88% at 29% 40%, #0001, #0002 42%, #0009 74%, #0008); }
+.sweep { position: absolute; width: 38%; height: 96%; left: 25%; top: 0; background: linear-gradient(107deg, transparent 23%, #fffac920 49.5%, #fffcd537 50%, transparent 56%); }
+.harvest {
+  opacity: 0; background: linear-gradient(117deg, transparent 34%, #ffee9e6b 42%, transparent 43% 48%, #ffea7296 49%, transparent 61%),
+    radial-gradient(ellipse 57% 72% at 74% 50%, #fff7a2 15%, #ffb63d91 53%, transparent 86%),
+    radial-gradient(ellipse at top left, #fac86f94, transparent 58%);
+}
+.harvest.grown { opacity: 1; }
+.moonlight[data-light-mode=night] ~ .harvest.grown[data-light-mode=night] ~ .harvest { opacity: .34; }
+
+/* The hanging clusters use two sun exposures of the leaves on the supplied logo. */
+.trellis, .shoots { contain: layout style; }
+.trellis::before, .trellis::after, .trellis i, .hedge i, .hedge i::before, .curb::before, .curb::after, .shoots i {
+  position: absolute; width: 100%; aspect-ratio: 1.56; background: url(/arcade/foliage.webp) center / contain no-repeat;
+}
+.trellis::before { content: ''; width: min(19vw, 33svh); top: max(-4.8vw, -8svh); left: -8.6%; transform: rotate(136deg); }
+.trellis::after { content: ''; width: 22%; top: -8%; right: -8%; transform: rotate(-148deg); }
+.trellis i { transform-origin: 49% 96%; }
+/* Do not hide and then repaint the entire canopy on a language switch. */
+[data-bloom='1']:not(.grown),
+[data-bloom='2']:not(.grown),
+[data-bloom='3']:not(.curb,.grown),
+.curb:not(.grown)::before, .curb:not(.grown)::after {
+  visibility: hidden; opacity: 0; transform: scale(.66);
+}
+/* The upper leaves have a second, brighter exposure. Keep their geometry
+   but let the idle nursery fetch those pixels on a fresh visit. */
+[data-bloom]:not(.grown)::after,
+.curb:not(.grown)::before { background-image: none; }
+.trellis i::before, .trellis i::after, .shoots i::after {
+  content: ''; position: absolute; inset: 0; background: inherit; transform: translate(52%, 6%) rotate(46deg) scale(.79);
+}
+.trellis i:first-child { rotate: 153deg; width: min(21vw, 34svh); left: 9%; bottom: calc(100% + min(8.2vw, 13.3svh)); }
+.trellis i:nth-child(2) { rotate: 83deg; width: 17%; left: -14%; bottom: 30%; }
+.trellis i:nth-child(3) { rotate: -81deg; width: 29%; right: -16%; bottom: 41%; }
+.trellis i:nth-child(4) { rotate: -161deg; width: min(25vw, 40svh); right: 15%; bottom: 105%; }
+.trellis i::after, .shoots i::after {
+  background-image: url(/arcade/tips.webp); transform: translate(-22%, 37%) rotate(-32deg) scale(.58);
+}
+
+/* Five independent patches let a finger part the grass locally. The long blades
+   rise as a bank, the short foreground and the fallen stones stay in place. */
+.ground { z-index: -1; top: auto; height: 54%; background: linear-gradient(transparent 21%, #92bd575e 41%, #548e45 65%, #0d533f); }
+.ground::before { content: ''; position: absolute; inset: 32% 0 auto; height: 44%; background: url(/arcade/blades.webp) left bottom / auto 100% repeat-x; opacity: .61; mask-image: linear-gradient(black 68%, transparent); }
+.ruins, .evening { position: absolute; inset: 0; }
+.ruins::before, .ruins::after { position: absolute; content: ''; bottom: 7%; width: min(43vw, 68svh); aspect-ratio: 489/234; background: url(/arcade/garden.webp) bottom/100% no-repeat; }
+.ruins::before { left: -13%; transform: scale(-1, .9); }
+.ruins::after { right: -7%; }
+.meadow {
+  position: absolute; bottom: 0; left: -4%; width: 108%; height: min(46svh, 31vw, 600px); transform: translateY(21%);
+  transform-origin: bottom; will-change: transform;
+}
+.meadow[data-stage='1'] { transform: translateY(14%); }
+.meadow[data-stage='2'] { transform: translateY(6%); }
+.meadow[data-stage='3'] { transform: translateY(-3%); }
+/* Alternating tufts share two wind layers. A touch can still bend any one. */
+.breeze { position: absolute; inset: 0; transform-origin: bottom; }
+.tuft {
+  position: absolute; left: 0; width: 25%; bottom: 0; height: 100%; transform-origin: bottom;
+  background: url(/arcade/blades.webp) 2% bottom / auto 100% repeat-x;
+  mask-image: linear-gradient(90deg, transparent, black 14% 86%, transparent), linear-gradient(black 69%, transparent);
+  mask-composite: intersect;
+}
+.breeze:last-child .tuft:first-child { left: 20%; height: 92%; background-position-x: 31%; }
+.breeze:first-child .tuft:nth-child(2) { left: 39%; background-position-x: 62%; }
+.breeze:last-child .tuft:last-child { left: 57%; height: 83%; background-position-x: 88%; }
+.breeze:first-child .tuft:last-child { left: 76%; height: 107%; background-position-x: 100%; }
+.ground::after {
+  position: absolute; content: ''; inset: auto 0 0; height: 48%;
+  background: linear-gradient(transparent 29%, #053a32c9 93%, #082f2c), url(/arcade/blades.webp) bottom center / auto 95% repeat-x;
+}
+.meadow::before, .meadow::after {
+  content: ''; position: absolute; bottom: 14%; left: -8%; z-index: 1; width: min(25vw, 38svh); aspect-ratio: 1.56;
+  background: url(/arcade/foliage.webp) center / contain no-repeat; transform: rotate(13deg);
+}
+.meadow::after { left: auto; right: -4%; width: min(27vw, 42svh); transform: rotate(-32deg); }
+.evening { background: linear-gradient(transparent 1%, #1328535e 43%, #061b42ae 87%); }
+
+/* The coronet grows behind the curved text. The moss window travels in the
+   opposite direction from its picture so it never slips off the blocks. */
+.portal-set, .station, .flight { position: absolute; inset: 0; }
+.station, .flight { contain: layout style; pointer-events: none; }
+/* Bare stone and grass pass taps to the meadow. The toy and guide buttons
+   remain direct targets, including when the arch is a thumbnail. */
+.controller { pointer-events: auto; }
+.arch { position: absolute; inset-inline-start: var(--gate-x); top: var(--gate-y); width: var(--aw); aspect-ratio: 882/1034; contain: layout style; isolation: isolate; will-change: transform; }
+.radiance, .masonry, .moss, .patch, .shoots, .swarm, .tagline, .hedge, .curb, .moonshade { position: absolute; inset: 0; pointer-events: none; }
+.radiance { z-index: -2; inset: -15% -39% -13%; background: radial-gradient(closest-side, #fff9bb 20%, #fff6b65e 56%, #fce38447 75%, transparent); }
+.hedge { z-index: -1; }
+.hedge i { width: 45%; bottom: 4%; left: -25%; transform: rotate(-31deg); }
+.hedge i + i { left: auto; right: -25%; bottom: 9%; width: 38%; transform: rotate(24deg); }
+.hedge i::before { content: ''; left: 34%; bottom: 62%; transform: scale(.7) rotate(18deg); }
+.masonry { width: 100%; height: 100%; z-index: 2; }
+.moss { z-index: 3; overflow: hidden; transform: translateY(66%); mask-image: linear-gradient(transparent, black 6%); }
+.patch { transform: translateY(-66%); background: url(/arcade/growth-seed.webp) center / 100% 100% no-repeat; opacity: .93; }
+.moss[data-stage='1'] { transform: translateY(49%); }
+.moss[data-stage='1'] .patch { transform: translateY(-49%); }
+.moss[data-stage='2'] { transform: translateY(29%); }
+.moss[data-stage='2'] .patch { transform: translateY(-29%); }
+.moss:is([data-stage='1'], [data-stage='2']) .patch { background-image: url(/arcade/growth-seed.webp), url(/arcade/growth-sprout.webp); }
+.moss[data-stage='3'], .moss[data-stage='3'] .patch { transform: translateY(0); }
+.moss[data-stage='3'] .patch { background-image: url(/arcade/growth-seed.webp), url(/arcade/growth-sprout.webp), url(/arcade/growth-plant.webp); }
+.shoots, .curb { z-index: 4; }
+.shoots i { width: 27%; transform-origin: 50% 91%; }
+.shoots i:first-child { left: -10%; bottom: 38%; rotate: -43deg; }
+.shoots i:nth-child(2) { left: 82%; bottom: 48%; rotate: 48deg; }
+.shoots i:nth-child(3) { width: 22%; left: 9%; bottom: 87%; rotate: -31deg; }
+.shoots i:nth-child(4) { width: 17%; right: 13%; bottom: 90%; rotate: 26deg; }
+/* Give the rotated tips room on both sides of the grass mask. */
+.curb { inset: auto -45% -7%; height: 46%; background: url(/arcade/blades.webp) 17.5% bottom / 33.8% 44% no-repeat, url(/arcade/blades.webp) 82% bottom / 35.4% 50% no-repeat; mask-image: linear-gradient(black 89%, transparent); }
+.curb::before, .curb::after { content: ''; background-image: url(/arcade/tips.webp); width: 27%; bottom: 6%; left: 10.8%; transform-origin: bottom; rotate: -28deg; }
+.curb::after { right: 11.6%; left: auto; rotate: 33deg; transform: scale(.85); }
+.moonshade { z-index: 4; inset: -12% -27%; background: radial-gradient(ellipse at center, transparent 22%, #091e587a 57%, transparent 72%); }
+.tagline { width: 100%; bottom: auto; z-index: 5; overflow: visible; }
+.tagline text { font: var(--fw) 52px var(--face); letter-spacing: .1px; fill: #fff9df; stroke: #283625; stroke-width: 9px; stroke-linejoin: round; paint-order: stroke fill; }
+[dir=rtl] .tagline text { font-size: 52px; letter-spacing: normal; }
+/* Logo parts use the registration points of the client's 420 by 391 artwork. */
+.sprout { position: absolute; left: 23%; top: 13%; width: 57%; aspect-ratio: 238/154; transform-origin: 48.75% 98%; }
+.sprout::before { content: ''; position: absolute; inset: -15%; background: radial-gradient(ellipse, #1c80386b, transparent 71%); }
+.sprout i { position: absolute; background-image: url(/arcade/sprout.webp); background-repeat: no-repeat; }
+.stem { left: 36.55%; top: 64.94%; width: 26.47%; height: 35.06%; background-size: 509.52% 192.59%; }
+.west { left: 0; top: 26.62%; width: 43.7%; height: 62.99%; transform-origin: 96.15% 95.88%; background-size: 308.65% 107.22%; background-position-x: 29.03%; }
+.crown { left: 39.5%; top: 0; width: 26.05%; height: 67.53%; transform-origin: 27.42% 98.08%; background-size: 517.74% 100%; background-position-x: 64.48%; }
+.east { left: 61.34%; top: 33.77%; width: 38.66%; height: 47.4%; transform-origin: 1.09% 89.04%; background-size: 348.91% 142.47%; background-position-x: 100%; }
+.leaf { transform: scale(.8); }
+.leaf.grown { transform: scale(1.16); }
+.leaf::after { content: ''; position: absolute; inset: 30% 40% 50% 39%; background: #f5ffd1; box-shadow: 0 0 7px 5px #deff75cc; border-radius: 100%; opacity: 0; }
+
+/* Small fixed bank of controls, away from the inscription and the console. */
+.sundial { position: absolute; display: flex; flex-direction: column; align-items: center; top: 35%; transform: translateY(-50%); inset-inline-end: 3.3%; z-index: 11;
+  --rim: 4px; padding: var(--rim); will-change: transform; pointer-events: none; }
+.sundial::before { content: ''; position: absolute; inset: 0; background: var(--deep); border-radius: 38px; box-shadow: 0 5px 14px #0c513544; }
+.sundial button { pointer-events: auto; contain: size layout style; }
+.orb, .motion-toggle { width: clamp(44px, 3.45vw, 56px); height: clamp(44px, 3.45vw, 56px); position: relative; font-size: clamp(19px, 1.54vw, 26px); border-radius: 50%; color: var(--lamp); }
+.solar { --lamp: var(--gold); }
+.lunar { --lamp: #bdeaff; }
+.motion-toggle { --lamp: var(--leaf); }
+.orb[aria-pressed=true] { background: var(--lamp); color: var(--deep); }
+.sundial button:focus-visible { outline-offset: -2px; box-shadow: none; }
+.sundial button::after { content: attr(aria-label); pointer-events: none; opacity: 0; position: absolute; inset-inline-end: calc(100% + 11px); padding: 7px 12px; width: max-content; background: var(--paper); color: var(--deep); font: 800 14px/1.5 var(--body); border-radius: 10px; box-shadow: 0 4px 13px #082f2c40; }
+.motion-icon { width: 4px; height: 13px; border-inline: 3px solid currentColor; box-sizing: content-box; }
+.motion-toggle[aria-pressed=true] .motion-icon { width: 0; height: 0; border: 7px solid transparent; border-inline-end: 0; border-inline-start: 10px solid currentColor; }
+
+/* Fireflies: distance lives on the insect, independent of frame rate. */
+.swarm { z-index: 6; overflow: visible; direction: ltr; opacity: .78; font-size: var(--aw); }
+.swarm[data-light-mode=night] { opacity: 1; }
+.fly, .scatter i {
+  position: absolute; width: 6px; height: 6px; border-radius: 50%; color: #ffcf3e; background: #ffffdc;
+  box-shadow: 0 0 4px 2px currentColor, 0 0 12px 5px #ffea558f, 0 0 26px 8px #fcff7c47;
+}
+.fly { left: 61%; top: 81%; font-size: 79%; transform: translate(22px, -51px); }
+.fly:nth-child(2) { left: 28%; top: 67%; transform: translate(-16px, -30px); }
+.fly:nth-child(3) { left: 39%; top: 86%; font-size: 118%; transform: translate(-53px, -8px); }
+.fly:nth-child(4) { left: 73%; top: 42%; font-size: 55%; transform: translate(12px, -7px); }
+.fly:nth-child(even) { width: 4px; height: 4px; color: #e9ff7e; }
+/* Small companions share a drift instead of each needing a moving layer. */
+.swarm .fly:nth-child(2)::after, .swarm .fly:nth-child(3)::after, .brood .fly:not(:first-child)::after {
+  content: ''; position: absolute; left: -.19em; top: .16em; width: 4px; height: 4px; border-radius: 50%; background: #fffbc4;
+  box-shadow: 0 0 4px 2px #ffdf60, 0 0 13px 4px #ffdd348f;
+}
+.swarm .fly:nth-child(3)::after { left: .21em; top: -.11em; }
+.brood { position: absolute; inset: 0; z-index: 2; }
+.brood .fly { top: 82%; font-size: min(18vw, 236px); }
+.brood .fly:first-child { left: 3%; }
+.brood .fly:nth-child(2) { left: 24%; top: 63%; }
+.brood .fly:last-child { left: 72%; top: 76%; }
+.brood .fly::after { left: .87em; }
+.scatter { position: absolute; pointer-events: none; z-index: 6; inset: 0 auto auto 0; transform-origin: 0 0; }
+.scatter i { opacity: 0; left: 0; top: 0; }
+.scatter i:nth-child(even) { width: 8px; height: 8px; color: #daff58; }
+.scatter i:not(:last-child)::after {
+  content: ''; position: absolute; left: 27px; top: -13px; width: 4px; height: 4px;
+  border-radius: 50%; background: #fffbc4; box-shadow: 0 0 4px 2px #ffdf60, 0 0 13px 4px #ffdd348f;
+}
+.scatter i:nth-child(even)::after { left: -22px; top: 28px; }
+
+/* Small laptops need more room for the parent line than a wide monitor does. */
+@media (min-width: 940px) and (max-width: 1160px) {
+  .title { inset-inline-start: 6%; width: 46%; }
+}
+@media (min-width: 940px) and (max-height: 680px) {
+  .title { top: 37%; }
+  .trellis i:first-child { bottom: calc(100% + 16.4svh); }
+  .trellis::before { left: -9.8%; }
+  .sundial { inset-inline-end: 4%; }
+}
+
+/* The small gate leaves room for the sundial and the grass on its sunny side. */
+@media (max-width: 939px) {
+  .world {
+    --view: max(514px, 100svh - var(--bar-h, var(--bar)));
+    --tile: clamp(101px, 33vw, 204px);
+    --shelf: 163px; --thumb: min(23vw, 110px);
+    --rise: clamp(46px, 7.2svh, 70px); --foot: clamp(12px, 2.4svh, 30px);
+    --caption: clamp(246px, 35.8svh, 332px);
+    --aw: min(63vw, 100vw - 130px, 365px, (var(--view) - var(--bank) - var(--caption)) / 1.172);
+    /* A percentage in translate() would refer to the arch rather than the scene. */
+    --heart: min(53vw, 360.4px); --span: min(94vw, 508px);
+  }
+  .sky { --sun-x: 12%; --sun-y: 46%; }
+  .sky::before {
+    background: linear-gradient(157deg, #edf8eb 4%, #e2f5d7 29%, #70bfa2 50%, #a1cb70 66%, #25573b 92%);
+  }
+  .sun { width: min(9vw, 5svh); }
+  .sunbeams { background: linear-gradient(146deg, #fff1ce, #fff8d8 20%, #ffde84a1 39%, transparent 52% 55%, #ffeba86e 58%, transparent 72%); }
+  .lattice { mask-image: linear-gradient(#0002, #0003 26%, #000a 55%, #0004 71%); }
+  .harvest { background: radial-gradient(ellipse 96% 47% at 63% 49%, #fffcb4, #ffb82c85 63%, transparent); }
+  .trellis::before { display: none; }
+  .trellis::after { width: min(34vw, 171px); right: -18%; top: -3vw; }
+  .trellis i:first-child { left: -14.2%; bottom: calc(100% - 14vw); width: 16%; rotate: 88deg; }
+  .trellis i:nth-child(2) { width: 43%; left: -24%; bottom: calc(100% - var(--gate-y) - var(--aw)*.72); }
+  .trellis i:nth-child(3) { width: 43%; right: -23%; bottom: calc(100% - var(--gate-y) - var(--aw)*.41); }
+  .trellis i:nth-child(4) { width: min(27vw, 134px); right: -8%; bottom: 100%; rotate: -151deg; }
+  .trellis i:nth-child(4)::before { display: none; }
+  .scene { max-width: 680px; }
+  .title { inset-inline-start: 6%; width: 89%; top: calc(var(--gate-y)*.49); font-size: clamp(15px, 4.16vw, 20px); }
+  .title-words { font-size: min(12.5vw, 6.23svh, 72px); letter-spacing: -.035em; line-height: 1.05; }
+  .second { font-size: 1.14em; }
+  [dir=rtl] .title-words { font-size: min(13.8vw, 7.3svh, 82px); line-height: 1.15; }
+  [dir=rtl] .second { font-size: .76em; line-height: 1.36; }
+  .lead, [dir=rtl] .lead { line-height: 1.37; margin-top: clamp(7px, 1.7svh, 21px); text-wrap: pretty; }
+  [dir=rtl] .lead { margin-top: 6px; line-height: 1.55; }
+  .parents, [dir=rtl] .parents { margin-top: 6px; font-size: .96em; }
+  .prices { min-height: 46px; margin-top: clamp(11px, 1.76svh, 20px); font-size: clamp(15px, 3.9vw, 18px); padding-inline: 1.32em; }
+  .ground { height: 61%; }
+  .ground::before { inset: 19% 0 auto; height: 47%; }
+  .ruins::before, .ruins::after { width: min(94vw, 58svh); bottom: 32%; }
+  .ruins::before { left: -45%; }
+  .ruins::after { right: -48%; }
+  .meadow { height: 88%; transform: translateY(12%); }
+  .meadow[data-stage='1'] { transform: translateY(5%); }
+  .meadow[data-stage='2'] { transform: translateY(-3%); }
+  .meadow[data-stage='3'] { transform: translateY(-11%); }
+  .tuft { background-size: auto 68%; background-position-y: 0; mask-image: linear-gradient(90deg, transparent, black 14% 86%, transparent), linear-gradient(black 49%, transparent 68%); }
+  .meadow::before, .meadow::after { width: 55%; bottom: 22%; }
+  .meadow::before { left: -10%; }
+  .meadow::after { right: -12%; bottom: 12%; }
+  .ground::after { height: 58%; background-size: auto, auto 100%; }
+  .arch { transform-origin: 0 0; }
+  [dir=rtl] .arch { transform-origin: 100% 0; }
+  .sundial { --rim: 3px; top: 0; inset-inline-end: clamp(5px, 1.7vw, 18px); transform: translateY(calc(var(--gate-y) + var(--aw)*.5 - 50%)); }
+  .sundial button::after { display: none; }
+  .swarm .fly:nth-child(3) { font-size: 60%; }
+  .fly { width: 4px; height: 4px; }
+
+  /* Only transform the live arch. The original buttons are still the guide's
+     index, so reading and returning do not lose a keyboard or screen reader. */
+  .reading .arch { transform: translate(calc((min(5vw, 29px) - var(--gate-x))*var(--sign)), calc(78px - var(--thumb)*.586 - var(--gate-y))) scale(.4); }
+  @supports (transform: scale(tan(atan2(1px, 2px)))) {
+    .reading .arch { transform: translate(calc((min(5vw, 29px) - var(--gate-x))*var(--sign)), calc(78px - var(--thumb)*.586 - var(--gate-y))) scale(tan(atan2(var(--thumb),var(--aw)))); }
+  }
+  .reading .tagline, .reading .press { opacity: 0; pointer-events: none; }
+  .reading .emblem:focus-visible { outline-width: 9px; }
+  /* Keep both 44px orbs in the layout. The pause control goes in the guide header. */
+  .sundial.indexed { transform: translate(calc(-2vw * var(--sign)), calc(var(--shelf) - 80px - var(--rim))); }
+  .sundial.indexed .orb, .sundial.indexed::before { visibility: hidden; }
+  .indexed .motion-toggle { color: var(--ivy); }
+  .motion-toggle::before { content: ''; position: absolute; z-index: -1; inset: 5px; border-radius: 50%; background: #e1f0df; opacity: 0; }
+  .indexed .motion-toggle::before { opacity: 1; }
+  .indexed .motion-toggle:focus-visible { outline: 2px solid var(--ivy); outline-offset: -1px; }
+  @media (prefers-reduced-motion: no-preference) { .guide-head { padding-inline-end: 49px; } }
+}
+@media (max-width: 939px) and (max-height: 752px) {
+  .world { --caption: clamp(165px, 29.5svh, 224px); }
+  .title-words, [dir=rtl] .title-words { font-size: min(8.26vw, 5.33svh, 47px); line-height: 1.3; }
+  .second, [dir=rtl] .second { display: inline; font-size: 1em; }
+  .second::after { display: none; }
+  .title { inset-inline-start: 5%; width: 92%; font-size: clamp(14px, 2.1svh, 16px); }
+  .lead, [dir=rtl] .lead { margin-top: 5px; line-height: 1.35; max-width: 25em; }
+  .parents, [dir=rtl] .parents { margin-top: 3px; }
+  .prices { margin-top: 9px; min-height: 44px; padding-block: 4px; font-size: 14px; }
+  .trellis::after { top: -8vw; right: -25%; }
+  .trellis i:first-child { left: -15.2%; bottom: calc(100% - 6vw); }
+  .trellis i:nth-child(4) { right: -19%; }
+  .trellis i:nth-child(3) { right: -27%; }
+  .trellis i:nth-child(2), .trellis i:nth-child(3) { width: min(43vw, 195px); }
+  .trellis i:nth-child(3)::before { transform: translate(19%, 8%) rotate(48deg) scale(.63); }
+  .tagline text, [dir=rtl] .tagline text { font-size: 59px; }
+  .sundial { --rim: 2px; }
+  .sundial button { font-size: 17px; }
+}
+@media (max-width: 360px) and (max-height: 620px) {
+  .sky { --sun-x: 11%; --sun-y: 39%; }
+  .tagline { display: none; }
+  .sundial { --rim: 1px; }
+}
+@media (min-width: 576px) and (max-width: 939px) {
+  .title { inset-inline-start: 7%; }
+  .trellis i:nth-child(3) { right: -33%; }
+  .sundial { inset-inline-end: 4%; }
+  .trellis::after { right: -7%; }
+}

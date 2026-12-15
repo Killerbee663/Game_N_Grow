@@ -1,0 +1,262 @@
+/* Sunlight falls across the stone. Pool light catches the inside bevel. */
+.jewels { position: absolute; z-index: 5; top: -2.4%; left: 39%; width: 22%; height: 5%; display: flex; align-items: center; justify-content: space-evenly; pointer-events: none; }
+.jewels i {
+  width: 10.5%; aspect-ratio: 1; transform: rotate(45deg); border: 1px solid #fff1be; background: linear-gradient(135deg, #70ccb2, #064c47 45%);
+  box-shadow: 0 0 0 2px #123b35, 1px 2px 6px 2px #16342d95;
+}
+.jewels i:nth-child(2) { width: 16.5%; margin-bottom: 6%; }
+.jewels:not([data-stage='0']) i:first-child, .jewels:is([data-stage='2'],[data-stage='3']) i:nth-child(2), .jewels[data-stage='3'] i {
+  background: linear-gradient(135deg, #fff, #fff6ad 45%, #ffb028); border-color: #ffe386;
+  box-shadow: 0 0 0 2px #674213, 0 0 6px 3px #fff9ad, 0 0 15px 8px #ffae27cf;
+}
+.door, .well {
+  position: absolute; inset: 11.65% 13.4% 0 13.2%; border-radius: 50% 50% 0 0 / 33.7% 33.7% 0 0;
+  overflow: hidden; contain: strict; background: radial-gradient(ellipse 62% 71% at 50% 55%, #073444 15%, #0a5556 54%, #0ba285 77%, #9cffc6);
+}
+/* Light may cross the inner edge. Keep the aperture out of RTL scrolling:
+   moving a shaft must not change the scroll origin of the stonework. */
+.door { z-index: 3; isolation: isolate; overflow: clip; direction: ltr; box-shadow: 0 0 calc(var(--aw)*.024) calc(var(--aw)*.007) #81ffde; }
+[dir=rtl] .controller, [dir=rtl] .start { direction: rtl; }
+.depth, .beyond, .far-door, .sunwell, .moongate, .galleries, .shafts, .motes, .pulse, .lamp, .door::after, .well::after {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.beyond {
+  inset: -14%; background: radial-gradient(ellipse 33% 40% at 50% 51%, #082a42, #042e3ca1 52%, transparent),
+    radial-gradient(ellipse 33% 23% at 50% 29%, #77f9c5aa, transparent), radial-gradient(ellipse 46% 29% at 50% 68%, #21cea18c, transparent);
+}
+.beyond::before { content: ''; position: absolute; inset: 0; background: var(--pattern) center / 36.5%; opacity: .27; }
+.sunwell { background: radial-gradient(ellipse 58% 65% at 50% 8%, #ffda7570, transparent 87%); }
+.moongate { background: radial-gradient(ellipse at 50% 5%, #84d7e380, #0b315e95 46%, #06264ec4); }
+.galleries i {
+  position: absolute; inset: 4.3% 5.7% 8%; border: 1px solid #8effdcb5; border-bottom: none;
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0; box-shadow: 0 0 9px #75ffe478, inset 0 0 16px 2px #24e2bd50;
+}
+.galleries i:nth-child(2) { inset: 10% 12% 14%; border-color: #ccffab92; box-shadow: 0 0 6px #5fffd079; }
+.galleries i:nth-child(3) { inset: 16% 19% 18%; border-color: #ffdf8cb3; box-shadow: 0 0 7px #efff825e; }
+.galleries.grown i { border-color: #fff6a7; box-shadow: 0 0 10px #ffcf59c9, inset 0 0 16px 3px #ffe99640; }
+.shafts { inset: -2% -14% 8%; transform-origin: 50% 0; background: url(/arcade/shafts.webp) center / 100% 100% no-repeat; }
+.motes { top: 7%; bottom: 15%; background: url(/arcade/motes.webp) center / 100% 100% no-repeat; }
+.pool { position: absolute; left: -6%; width: 112%; height: 42%; bottom: -8%; background: url(/arcade/pool.webp) center / 100% 100% no-repeat; }
+.pool i { position: absolute; inset: 46% 22% 43%; border-radius: 50%; border: 1.5px solid #fff9bfde; box-shadow: 0 0 8px #ffed9087, inset 0 0 7px #ffffaa80; }
+.pulse { background: radial-gradient(ellipse at 50% 64%, #fffceb 7%, #ffe7729e 53%, transparent 82%); opacity: 0; }
+.lamp { transform: translate3d(-9%,0,0); z-index: 2; }
+.lamp i { position: absolute; inset: -9% 15% auto; aspect-ratio: 1; background: url(/arcade/sun.webp) center / contain no-repeat; }
+.door::after, .well::after {
+  content: ''; border-radius: inherit;
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, transparent 73%, #00dfc536 84%, #00dfc5a8 93%, #5affe0 97%, #e9fff2 100%) top / 100% 33.8% no-repeat,
+    linear-gradient(90deg,#e9fff2,#5affe0 1.5%,#03deb2a8 3.5%,#00dfce36 8%,transparent 13.5% 86.5%,#00dfce36 92%,#03deb2a8 96.5%,#5affe0 98.5%,#e9fff2) bottom / 100% 66.3% no-repeat,
+    linear-gradient(0deg,#cdffe0b0,transparent 14%);
+}
+
+/* PLAY coordinates. Keep the buttons registered to the floating, tilting shell. */
+.controller { position: absolute; z-index: 1; inset: 5% 3% 8%; border-radius: 48% 48% 9% 9% / 36% 36% 6% 6%; user-select: none; touch-action: manipulation; contain: size layout style; }
+.cradle { position: absolute; top: 1.2%; left: 0; width: 100%; aspect-ratio: 420/391; direction: ltr; }
+.float, .tilt, .rig, .pad, .caps, .shell { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.rig { transform-origin: 50% 68%; }
+.pad::before { content: ''; position: absolute; inset: 31% 0 -8%; background: radial-gradient(closest-side, #061932 31%, #0c1f3f66 78%, transparent); }
+.shell { height: 105.115%; pointer-events: none; }
+.sprout, .key, .stick, .start, .press { cursor: pointer; }
+.sprout { z-index: 1; }
+.sprout i, .press span, .start span, .caps { pointer-events: none; }
+.caps { z-index: 2; }
+.key, .stick, .start {
+  position: absolute; translate: -50% -50%; z-index: 2; pointer-events: auto;
+  box-shadow: inset 0 1px 1px #fff8, 0 2px 2px #0009;
+}
+.key { --led: #71eeff; width: 4.6%; aspect-ratio: 1; background: linear-gradient(#9cffff, #24b2ff 37%, #0774cb); border-radius: 15%; }
+.key::after, .stick::before, .start::before { content: ''; position: absolute; inset: -2%; border-radius: inherit; background: #ffffd8; box-shadow: 0 0 7px 4px var(--led), 0 0 22px var(--led); opacity: 0; pointer-events: none; }
+.key.lit::after, .stick.lit::before, .start.lit::before { opacity: .91; }
+[data-key=up] { left: 28.6%; top: 54.9%; }
+[data-key=right] { left: 33.3%; top: 59.9%; rotate: 90deg; }
+[data-key=left] { left: 23.9%; top: 59.9%; rotate: -90deg; }
+[data-key=down] { left: 28.6%; top: 64.9%; rotate: 180deg; }
+.key:not(.face)::before { content: ''; position: absolute; inset: 18% 23% 42%; background: #064487; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.face { width: 5.15%; border-radius: 50%; background: radial-gradient(circle at 35% 22%, white, var(--led) 30%, var(--base) 70%); box-shadow: inset 0 1px 1px #fff9, 0 2px 1px #0008, 0 0 7px var(--base); }
+[data-key=y] { left: 71.9%; top: 54.7%; --led: #ffeb69; --base: #ee9319; }
+[data-key=x] { left: 67.1%; top: 59.8%; --led: #51eaff; --base: #188eff; }
+[data-key=b] { left: 76.7%; top: 59.8%; --led: #ff9070; --base: #ff3667; }
+[data-key=a] { left: 71.9%; top: 65%; --led: #c5ff5a; --base: #45c65b; }
+.stick { --led: #45f6ff; top: 77.2%; width: 10.3%; border-radius: 50%; aspect-ratio: 1; background: radial-gradient(circle at 40% 30%, #53e4ff, #146ac3 66%); box-shadow: inset 0 1px 1px #9aedff, inset 0 -2px 1px #10549c, 0 2px 0 1px #0c204a, 0 0 0 2px #051437; }
+.stick::after { content: ''; position: absolute; inset: 16%; border-radius: 50%; border: 1px solid #16367685; box-shadow: inset 0 -1px 2px #faffff94, inset 0 2px 4px #064e9dc2; }
+[data-key=l] { left: 39.9%; }
+[data-key=r] { left: 60.5%; }
+.start {
+  --led: var(--leaf); left: 50%; top: 64.8%; width: 26%; height: 12%; display: grid; place-items: center;
+  color: #152c40; background: linear-gradient(#f7ffb4, #cbff4f 45%, #9be947); border-radius: 60px;
+  box-shadow: inset 0 2px 0 #ffffffe0, 0 2px 0 #62982a, 0 0 0 3px #071936, 0 0 14px #cfff5659;
+  font: 400 clamp(10px, var(--aw)*.037, 22px)/1 Arcade, Impact, sans-serif; letter-spacing: .08em;
+}
+.start::before { background: transparent; border: 1px solid white; }
+.press {
+  display: inline-flex; gap: .5em; justify-content: center; align-items: center; position: absolute; top: 90%; left: 50%; translate: -50% -50%;
+  width: max-content; height: max(32px, var(--aw)*.102); font: 400 clamp(14px, var(--aw)*.058, 32px)/1.12 Arcade, Impact, sans-serif;
+  text-transform: uppercase; letter-spacing: .075em; color: #fffee1; white-space: nowrap; border-radius: 6px;
+  -webkit-text-stroke: .14em #062e2e; paint-order: stroke fill; text-shadow: 0 .11em #071725, 0 .14em #031820, 0 0 .45em #ffed759c;
+}
+.press::before, .press::after {
+  content: ''; width: 1.15em; height: .76em; background: var(--gold);
+  clip-path: polygon(0 0,22% 0,50% 50%,22% 100%,0 100%,28% 50%,0 0,50% 0,72% 0,100% 50%,72% 100%,50% 100%,78% 50%,50% 0);
+}
+.press::after { transform: scaleX(-1); }
+[dir=rtl] .press::before { transform: scaleX(-1); }
+[dir=rtl] .press::after { transform: none; }
+[dir=rtl] .start { font: 850 max(11px, var(--aw)*.044)/1 var(--body); letter-spacing: normal; }
+[dir=rtl] .press { font: 850 max(13px, var(--aw)*.056)/1.55 var(--body); letter-spacing: normal; }
+.start:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+/* One arcade console. Tilt the casing toward the player, keeping the caps,
+   labels and full-column hit areas on the same plane as the controller. */
+.steps {
+  position: absolute; inset-inline-start: calc(var(--heart) - var(--span)*.5); bottom: var(--foot); width: var(--span);
+  --diameter: min(1.39*var(--rise), .185*var(--span), 112px);
+  height: calc(3*var(--rise)); padding: 2px calc(.061*var(--span)) 8px; contain: size layout style;
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: 1fr;
+  pointer-events: none; isolation: isolate; transform-origin: 50% 0;
+  font: var(--fw) clamp(16px, min(1.55vw, 2.53svh), 26px)/1.26 var(--body);
+}
+.steps::before, .seal::after {
+  --stud: radial-gradient(circle at 47% 40%, #d3ffea 4%, #5e9095 36%, #081c32 48% 60%, #76b2b5 68%, transparent 72%);
+  --casing: radial-gradient(ellipse 53% 98% at 50% -22%, #62ffd38c, transparent), linear-gradient(#1a5266, #142f52 54%, #0b203b);
+}
+.steps::before {
+  content: ''; position: absolute; inset: 0 5% 9%; z-index: -1; transform-origin: top;
+  transform: perspective(calc(5 * var(--rise))) rotateX(10deg);
+  border-radius: 1.46em; border: 3px solid #06192a;
+  background: var(--stud) 3.4% 13% / .48em .48em no-repeat, var(--stud) 96.6% 13% / .48em .48em no-repeat,
+    var(--stud) 3.4% 86% / .48em .48em no-repeat, var(--stud) 96.6% 86% / .48em .48em no-repeat, var(--casing);
+  box-shadow: inset 0 2px 1px #b5ffed, inset 0 6px 7px #51c9bc8a, inset 0 -5px 2px #061632,
+    inset 0 -7px 1px #34546e, 0 .33em 1px #07172c, 0 .65em .75em #03201ce8;
+}
+.steps::after {
+  content: ''; position: absolute; z-index: 1; inset: auto -13% -23%; height: 65%;
+  background: url(/arcade/blades.webp) left bottom / 26% auto no-repeat, url(/arcade/blades.webp) right bottom / 25% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 7% 10%, transparent 18% 82%, black 90% 93%, transparent);
+}
+.step {
+  position: relative; flex-direction: column; gap: .56em; contain: size layout style; pointer-events: auto;
+  border-radius: 1.2em; white-space: nowrap; color: #fffde9; text-shadow: 0 2px 3px #041325;
+  --shine: #fff6a6; --tone: #ffbd36; --lip: #b7600b;
+}
+.step[data-step=formats] { --shine: #b7ffff; --tone: #47c2ff; --lip: #1465be; }
+.step[data-step=book] { --shine: #e5ff9e; --tone: #93e43b; --lip: #388526; }
+.step > span { pointer-events: none; }
+.step:focus-visible { outline: 3px solid #fffcaf; outline-offset: -6px; box-shadow: none; }
+.socket {
+  position: relative; flex: none; width: var(--diameter); height: var(--diameter); border-radius: 50%;
+  background: #06152c; box-shadow: inset 0 3px 3px #020d1a, 0 2px 1px #79b7bbad, 0 6px 8px #06132880;
+}
+/* Engrave the order beside the fixed socket, opposite the check. */
+.order {
+  position: absolute; inset-inline-end: 94%; width: 22%; top: 92%; transform: translateY(-50%);
+  font-size: clamp(12px, .76em, 18px); line-height: 1; color: #8ab8bf;
+  text-shadow: 0 -1px 1px #020d1a, 0 1px #77e3e433;
+}
+.cap {
+  position: absolute; display: grid; place-items: center; inset: 7% 9% 14%; border-radius: inherit; color: #071e39;
+  background: linear-gradient(var(--shine), var(--tone) 82%);
+  box-shadow: inset 0 2px 2px #ffffffe6, inset 0 -2px 3px #fff7, 0 calc(var(--diameter)*.06) 1px var(--lip);
+}
+.cap::before { content: ''; position: absolute; top: 5%; left: 17%; width: 54%; height: 23%; border-radius: 50%; transform: rotate(-13deg); background: linear-gradient(#fffc, transparent); }
+.cap .icon { width: 53%; height: 53%; stroke-width: 2.2; }
+.step:is(.is-next,[aria-current]) .detail { color: #ffe58b; }
+@media (min-width: 940px) {
+  .step:is(.is-next,[aria-current]) .socket::before {
+    content: ''; position: absolute; inset-inline-start: -18%; top: 40%; width: 10%; height: 20%; background: var(--gold);
+    clip-path: polygon(0 0, 100% 50%, 0 100%); transform: scaleX(var(--sign));
+  }
+}
+.step:is(.is-next,[aria-current]) .socket::after {
+  content: ''; position: absolute; inset: -4%; border-radius: inherit; border: 2px solid #ffed99;
+  box-shadow: 0 0 5px #ffe26a, 0 0 14px 3px #ffbd3c66;
+}
+.step[aria-current] .cap { transform: translateY(4%); }
+.step:active .cap { transform: translateY(8%) scale(.97); }
+.step[aria-describedby=visited-step] .check {
+  position: absolute; inset-inline-end: -5%; bottom: -1%; width: 36%; aspect-ratio: 1;
+  display: grid; place-items: center; background: var(--leaf); border: 2px solid #092338; border-radius: 50%;
+}
+.check::before { content: ''; width: 65%; height: 65%; background: var(--deep); clip-path: polygon(0 52%, 14% 38%, 38% 61%, 86% 8%, 100% 21%, 39% 92%); }
+
+@media (max-width: 939px) {
+  .steps {
+    --diameter: min(1.39*var(--rise), .21*var(--span), 112px);
+    inset-inline-start: calc(50% - .5*var(--span)); padding-inline: calc(.034*var(--span)); font-size: clamp(14px, min(4.24vw, 2.57svh), 21px);
+  }
+  .steps::before { inset-inline: 3%; border-width: 2px; }
+  .step { border-radius: 1.46em; }
+  /* Reuse all three buttons beside the small arch in the guide. */
+  .steps.shelved {
+    inset-inline: calc(7% + var(--thumb)) 3%; bottom: auto; top: 8px; height: 144px; width: auto;
+    --diameter: 32px; grid-template-columns: 1fr; grid-template-rows: repeat(3,1fr);
+    font-size: clamp(14px, 4vw, 17px); padding: 3px 6px;
+  }
+  .shelved.steps::before { inset: 0; transform: none; border-radius: 1.2em; background: linear-gradient(#154458, #0b203b); box-shadow: inset 0 2px 2px #77d4cd, 0 4px 5px #102e3540; }
+  .shelved.steps::after, .shelved .detail br, .shelved .order { display: none; }
+  .shelved .step { flex-direction: row; justify-content: start; gap: .8em; padding-inline: .86em; border-radius: .86em; }
+  .shelved .step:focus-visible { outline-offset: -3px; }
+  .shelved .check { min-width: 15px; }
+  /* Fade just the lettering as the arch becomes a thumbnail. */
+  .tagline, .steps { will-change: opacity; }
+  .start { width: 29%; height: 13%; top: 64%; }
+  .stick { top: 79%; }
+  [data-key=l] { left: 37%; }
+  [data-key=r] { left: 63.4%; }
+}
+@media (max-width: 360px), (max-width: 939px) and (max-height: 660px) {
+  .start { width: 31%; height: 14%; font-size: 9px; }
+  [dir=rtl] .start { font-size: 10px; }
+  [data-key=l] { left: 35.4%; }
+  [data-key=r] { left: 65.2%; }
+  .press, [dir=rtl] .press { font-size: max(11px, var(--aw)*.061); gap: .35em; }
+}
+/* Keep the large touch plate inside the opening, below the floating grips.
+   Its painted border is the hit area. The lime key still moves with the pad. */
+@media (max-width: 939px), (any-pointer: coarse) {
+  .cradle { top: min(1.2%, 100% - var(--aw)*.645 - 55px); }
+  .press {
+    top: min(89%, 100% - 25px); height: clamp(46px, var(--aw)*.15, 60px); min-width: 86%; max-width: 97%;
+    padding-inline: .52em; border: 2px solid #14352f; border-radius: .72em;
+    color: var(--deep); -webkit-text-stroke: 0; text-shadow: 0 1px #fffee8;
+    background: linear-gradient(#fffac2, #ffdc75 49%, #ffbf47);
+    box-shadow: inset 0 0 0 1px #fffdcc, inset 0 -3px #e7a03c, 0 2px 0 #694622, 0 5px 9px #102e3559, 0 0 11px #ffe88c85;
+  }
+  .press::before, .press::after { width: .98em; background: var(--ivy); }
+}
+@media (hover:hover) and (pointer:fine) {
+  .step:hover .detail { text-decoration: underline; text-underline-offset: .17em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lamp i { animation-name: breathe; animation-duration: 6.5s; }
+  .pool i { animation-name: pool; animation-duration: 4.2s; animation-delay: -1.7s; }
+  .motes { animation-name: twinkle; animation-duration: 7s; animation-delay: -1.5s; }
+  .is-next .socket::after { animation: beckon 3.6s ease-in-out infinite; animation-play-state: inherit; }
+  [data-motion=on] .step .cap { transition: transform var(--key-lift) var(--ease); }
+  [data-motion=on] .step:active .cap { transition-duration: var(--key-down); }
+  [data-motion=on] .stride { animation: pass .48s ease-out forwards; }
+  [data-motion=on] .key::after, [data-motion=on] .stick::before, [data-motion=on] .start::before { transition: opacity .15s; }
+  [data-motion=on] .recentring { transition: transform .26s var(--ease); }
+  [data-motion=on] .tilt.recentring { transition: transform .24s var(--ease); }
+  [data-motion=on] .caps.recentring, [data-motion=on] .start, [data-motion=on] .rig, [data-motion=on] .press { transition: transform .14s var(--ease); }
+  [data-motion=on] .held .rig { transform: translateY(3px) scale(.96); }
+  [data-motion=on] .held .start { transform: translateY(2px) scale(.88); }
+  [data-motion=on] .start.struck { animation: keystroke .27s ease-out; }
+  [data-motion=on] .held .press { transform: translateY(3px) scale(.96); }
+  [data-motion=on] .sprout.twirl { animation: twirl .62s ease-in-out; }
+  [data-motion=on] .key[data-flash=a]::after, [data-motion=on] .stick[data-flash=a]::before, [data-motion=on] .start[data-flash=a]::before { animation: flash .55s var(--ease); }
+  [data-motion=on] .key[data-flash=b]::after, [data-motion=on] .stick[data-flash=b]::before, [data-motion=on] .start[data-flash=b]::before { animation: flash-again .55s var(--ease); }
+  @media (hover:hover) and (pointer:fine) {
+    [data-motion=on] .controller:not(.held) .press.near { transform: translateY(-1px) scale(1.05); }
+  }
+  .lamp, .shafts, .galleries, .tilt, .caps { will-change: transform; }
+  .shafts, .galleries { transform: translate3d(0,0,0); }
+  .tilt { transform: perspective(760px) rotateX(0deg) rotateY(0deg); }
+}
+@keyframes breathe { 50% { transform: scale(1.08) translate3d(3%,-2%,0); opacity:.8; } }
+@keyframes twirl { 50% { transform: rotate(180deg) scale(1.12); } to { transform: rotate(360deg); } }
+@keyframes keystroke { 0% { transform: translateY(4px) scale(.88); } 50% { transform: scale(1.12); } 100% { transform: none; } }
+@keyframes flash { 0%,24% { opacity: 1; transform: scale(1.22); } }
+@keyframes flash-again { 0%,24% { opacity: 1; transform: scale(1.22); } }
+@keyframes twinkle { 0%,100% { opacity: 1; } 48% { transform: translateY(-4%); opacity: .52; } 69% { opacity: .96; } 78% { opacity: .72; } }
+@keyframes pool { from { opacity:0; transform:scale(.64); } 22% { opacity:.87; } 100% { opacity:0; transform:scale(1.67); } }
+@keyframes beckon { 50% { transform: scale(1.05); opacity: .64; } }
+@keyframes pass { 0%, 34% { opacity:1; } 100% { opacity:0; } }

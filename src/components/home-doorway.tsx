@@ -1,250 +1,109 @@
-'use client';
-
-import Image from 'next/image';
-import Link from 'next/link';
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent } from 'react';
-import type { Dictionary } from '../content/en';
+import { getDictionary } from '../content';
 import type { Locale } from '../lib/locale';
-import { howItWorksId, routeHref } from '../lib/routes';
-import controllerSprout from '../assets/home/controller-sprout.webp';
-import { DoorwayPanel, usePicker, type PanelKey } from './doorway-panels';
-import { useDoorwayWalk } from './doorway-walk';
-import { isPlainClick } from './motion';
-import s from './home-doorway.module.css';
+import { ageBands, formatDetails, formats, listedCountries } from '../lib/booking-rules';
+import { bookingHref, howItWorksId, routeHref } from '../lib/routes';
+import { Artwork } from './arcade/artwork';
+import './arcade/garden.css';
+import './arcade/visitor.css';
 
-type HomeCopy = Pick<Dictionary, 'home' | 'brand' | 'formats' | 'ageBands' | 'price'>;
+const ruleIcons = [
+  'M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 20v-2a6 6 0 0 1 12 0v2m2-16a3 3 0 0 1 0 6m1 3q3 1 3 5v2',
+  'M6.5 5h11a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4',
+  'M2.5 4.5h19v15h-19zM3 7l9 6 9-6',
+  'M3 4v6h6M4 9a9 9 0 1 1 0 7m8-9v6l4 2',
+];
 
-/** The stones from the top of the stair, next to the doorway, down to the widest stone at the front. */
-const stepKeys = ['how', 'formats', 'book'] as const satisfies readonly PanelKey[];
-
-/** From this width the open panel fills the lit doorway. Below it, the panel sits under the stones. */
-const wideQuery = '(width >= 1200px)';
-
-function subscribeWide(onChange: () => void) {
-  const query = window.matchMedia(wideQuery);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
+function Arrow({ back = false }) {
+  return <svg className={`icon ${back ? 'backward' : 'forward'}`} aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>;
 }
 
-/** Growth glyphs engraved on the stones: a seed, a sprout, then the three-leaf sprout from the logo. */
-function Glyph({ step }: { step: PanelKey }) {
-  return (
-    <svg className={s.glyph} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path className={s.soil} d="M4 20.5h16" />
-      {step === 'how' && (
-        <path className={s.leaf} d="M12 18c-2.7 0-4.2-2-4.2-4.4 0-2.9 2.5-5.4 4.2-6.6 1.7 1.2 4.2 3.7 4.2 6.6 0 2.4-1.5 4.4-4.2 4.4z" />
-      )}
-      {step === 'formats' && (
-        <>
-          <path d="M12 20.5v-8.5" />
-          <path className={s.leaf} d="M12 15.2c-.9-3.2-3.6-4.9-6.8-4.5 0 3.2 2.8 5.3 6.8 4.5z" />
-          <path className={s.leaf} d="M12 13.2c.9-3.2 3.6-4.9 6.8-4.5 0 3.2-2.8 5.3-6.8 4.5z" />
-        </>
-      )}
-      {step === 'book' && (
-        <>
-          <path d="M12 20.5V9.5" />
-          <path className={s.leaf} d="M12 9.5c-2.1-2.1-2.1-5.3 0-7.5 2.1 2.2 2.1 5.4 0 7.5z" />
-          <path className={s.leaf} d="M12 16c-1-3.3-3.9-5-7.4-4.6 0 3.4 3.1 5.5 7.4 4.6z" />
-          <path className={s.leaf} d="M12 13.6c1-3.3 3.9-5 7.4-4.6 0 3.4-3.1 5.5-7.4 4.6z" />
-        </>
-      )}
-    </svg>
-  );
-}
+export function HomeDoorway({ locale }: { locale: Locale }) {
+  const copy = getDictionary(locale);
+  const { home, brand, nav } = copy;
+  const { how, formats: picker, book } = home.panels;
+  const regions = new Intl.DisplayNames(locale, { type: 'region' });
+  const duration = new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
+  const services = routeHref('services', locale);
+  const enter = <a className="solid" data-enter="" href={bookingHref(locale)}>{nav.book}<Arrow /></a>;
 
-/**
- * The Home page scene from the H15 design: the client's stone arch on the teal lattice, the title split
- * across it on wide screens, the curved tagline, the controller mark in the lit doorway and three stone
- * steps. The steps and the controller mark open the booking preview panels. They stay real links, so
- * the static page and modified clicks still reach the Services and Booking pages. A Book a Session link
- * clicked while the doorway is on screen walks through it into the Booking page (`doorway-walk.ts`);
- * the Book stone itself opens the booking rules first.
- */
-export function HomeDoorway({ locale, copy }: { locale: Locale; copy: HomeCopy }) {
-  const { home, brand } = copy;
-  const howHref = `${routeHref('services', locale)}#${howItWorksId}`;
-  const stepHrefs = {
-    how: howHref,
-    formats: routeHref('services', locale),
-    book: routeHref('book', locale),
-  } satisfies Record<PanelKey, string>;
-
-  const panelId = useId();
-  const picker = usePicker();
-  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(wideQuery).matches, () => false);
-  const [open, setOpen] = useState<PanelKey | null>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  // The control that opened the panels, which gets focus back when they close.
-  const trigger = useRef<HTMLElement | null>(null);
-  const worldRef = useRef<HTMLDivElement>(null);
-  useDoorwayWalk({ world: worldRef, panelOpen: open !== null, wide });
-
-  // The arch glow loops, so it pauses while the doorway is scrolled out of view.
-  useEffect(() => {
-    const world = worldRef.current;
-    const door = world?.querySelector(`.${s.door}`);
-    if (!world || !door) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      world.toggleAttribute('data-offscreen', !entry?.isIntersecting);
-    });
-    observer.observe(door);
-    return () => observer.disconnect();
-  }, []);
-
-  // A newly shown panel takes focus at its heading. The panel moves between the doorway and the room
-  // when the screen crosses the wide breakpoint, so that move refocuses the heading too.
-  useEffect(() => {
-    if (open === null) {
-      trigger.current?.focus();
-      trigger.current = null;
-      return;
-    }
-    headingRef.current?.focus({ preventScroll: true });
-    // Wide screens bring as much of the doorway into view as fits, and the heading always.
-    if (wide) panelRef.current?.scrollIntoView({ block: 'nearest' });
-    headingRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [open, wide]);
-
-  const openFrom = (panel: PanelKey, event: MouseEvent<HTMLAnchorElement>) => {
-    if (!isPlainClick(event)) return;
-    event.preventDefault();
-    trigger.current = event.currentTarget;
-    if (panel === open) headingRef.current?.focus();
-    else setOpen(panel);
-  };
-
-  // Escape closes the panel from anywhere in the scene, including the stones. An open select
-  // handles its own Escape first.
-  const closeOnEscape = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape' || open === null) return;
-    event.preventDefault();
-    setOpen(null);
-  };
-
-  // Under the wide breakpoint an open panel turns the stones into tabs that show their short labels.
-  const tabs = !wide && open !== null;
-
-  const panel = open && (
-    <div ref={panelRef} className={wide ? s.doorPanel : s.room}>
-      <DoorwayPanel
-        id={panelId}
-        panel={open}
-        placement={wide ? 'door' : 'room'}
-        locale={locale}
-        copy={copy}
-        picker={picker}
-        headingRef={headingRef}
-        onOpen={setOpen}
-        onClose={() => setOpen(null)}
-      />
-    </div>
-  );
-
-  return (
-    <div ref={worldRef} className={s.world} data-open={open ?? undefined} onKeyDown={closeOnEscape}>
-      <div className={s.wings} aria-hidden="true" />
-      <div className={s.bay} aria-hidden="true" />
-
-      {/* On wide screens the title splits across the arch, one half on each side of the doorway. */}
-      <div className={s.title}>
-        <h1 className={s.titleWords}>
-          <span className={`${s.titleHalf} ${s.titleA}`}>
-            <span className={s.titleWord}>{home.titleFirst}</span>
-          </span>{' '}
-          <span className={`${s.titleHalf} ${s.titleB}`}>
-            <span className={s.titleWord}>{home.titleSecond}</span>
-          </span>
-        </h1>
-        <p className={`${s.titleNote} ${s.noteA}`}>{home.lead}</p>
-        <p className={`${s.titleNote} ${s.noteB}`}>{home.policy}</p>
-      </div>
-
-      <div className={`${s.rubble} ${s.rubbleLeft}`} aria-hidden="true" />
-      <div className={`${s.rubble} ${s.rubbleRight}`} aria-hidden="true" />
-
-      <div className={s.center}>
-        {/* Under the wide breakpoint an open panel crops the arch to its crown. */}
-        <div className={s.archFrame}>
-          <div className={s.arch}>
-            {/* The client's arch artwork. Only the pillar block repeats, so the arch never stretches the stones. */}
-            <div className={`${s.layer} ${s.stoneBase}`} aria-hidden="true" />
-            <div className={`${s.layer} ${s.stoneLit}`} aria-hidden="true" />
-            <svg className={s.tagline} viewBox="0 0 882 655" role="img" aria-label={brand.tagline}>
-              <defs>
-                <path id="tagline-curve" d="M 88,430 A 353,335 0 0,1 794,430" />
-              </defs>
-              <text>
-                <textPath href="#tagline-curve" startOffset="50%" textAnchor="middle">
-                  {brand.tagline}
-                </textPath>
-              </text>
-            </svg>
-
-            <div className={s.door}>
-              <div className={s.aura} aria-hidden="true" />
-              {/* Two drawings, so each ring set turns as a whole element, which the compositor can move. */}
-              <svg className={`${s.geo} ${s.geoOuter}`} viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-                <circle cx="200" cy="200" r="168" className={s.geoA} strokeDasharray="6 9" />
-                <circle cx="200" cy="200" r="154" className={s.geoB} />
-              </svg>
-              <svg className={`${s.geo} ${s.geoInner}`} viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-                <rect x="108" y="108" width="184" height="184" className={s.geoC} />
-                <rect x="108" y="108" width="184" height="184" className={s.geoD} transform="rotate(45 200 200)" />
-                <circle cx="200" cy="200" r="118" className={s.geoE} strokeDasharray="2 8" />
-              </svg>
-
-              {/* The light on the far side, which floods the doorway as the walk starts. */}
-              <div className={s.core} aria-hidden="true" />
-
-              {/* Hidden rather than removed while a panel is open, so focus can return to it. */}
-              <div className={s.idle} hidden={open !== null}>
-                {/* The logo's own START button is the cue. */}
-                <Link href={howHref} className={s.emblem} aria-label={home.pressLabel} onClick={(event) => openFrom('how', event)}>
-                  <span className={s.halo} aria-hidden="true" />
-                  <span className={s.pad}>
-                    <Image src={controllerSprout} alt="" preload />
-                    <span className={s.startRing} aria-hidden="true" />
-                  </span>
-                  <span className={s.press}>{home.press}</span>
-                </Link>
-              </div>
-
-              {wide && panel}
+  return <>
+    <div className="world" data-signs={JSON.stringify(home.signs)} data-press={home.press} data-start-label={home.pressLabel}>
+      <Artwork home={home} brand={brand} locale={locale}>
+        <section className="chamber" id="chamber" aria-labelledby="chamber-title" aria-hidden="true">
+          <header className="chamber-head">
+            <div className="guide-head">
+              <button className="return" data-return="" tabIndex={-1}><Arrow back />{home.panels.back}</button>
+              <span className="track" id="step-count" data-count={home.count} />
             </div>
-          </div>
-        </div>
-
-        <nav className={s.steps} aria-label={home.stepsLabel}>
-          {stepKeys.map((key) => (
-            <Link
-              key={key}
-              href={stepHrefs[key]}
-              className={s.step}
-              aria-expanded={open === key}
-              aria-controls={open === key ? panelId : undefined}
-              onClick={(event) => openFrom(key, event)}
-            >
-              <span className={s.tread} aria-hidden="true" />
-              <span className={s.mark} aria-hidden="true">
-                <Glyph step={key} />
-                <span className={s.cue}>{home.steps[key].cue}</span>
-              </span>
-              {/* The visible label is the accessible name, so voice control can use what it shows. */}
-              {tabs ? (
-                <span className={s.short}>{home.steps[key].short}</span>
-              ) : (
-                <span className={s.lbl}>{home.steps[key].label}</span>
-              )}
-            </Link>
-          ))}
-        </nav>
-
-        <div className={s.grass} aria-hidden="true" />
-
-        {!wide && panel}
-      </div>
+            <h2 id="chamber-title" tabIndex={-1} aria-live="polite" aria-describedby="step-count">{how.title}</h2>
+          </header>
+            <div className="panel pages" data-panel="how" data-title={how.title} tabIndex={0} role="region" aria-labelledby="chamber-title" inert>
+              <ol className="thread how-list">
+                {how.points.map(point => <li key={point.title}><strong>{point.title}</strong><span>{point.body}</span></li>)}
+              </ol>
+              <div className="actions">
+                <button className="solid" data-goto="formats">{how.next}<Arrow /></button>
+                <a className="text-btn" href={`${services}#${howItWorksId}`}>{nav.services}</a>
+              </div>
+            </div>
+            <div className="panel pages" data-panel="formats" data-title={picker.title} tabIndex={0} role="region" aria-labelledby="chamber-title" inert>
+              <div data-panel-picker="">
+                <div className="filters">
+                  <label>{picker.country} <bdi className="currency" /><select id="country" data-country="">
+                    {listedCountries.map(code => <option key={code} value={code}>{regions.of(code)}</option>)}
+                    <option value="other">{picker.otherCountry}</option>
+                  </select><Arrow /></label>
+                  <label>{picker.ageBand}<select id="age-band" data-age-band="" aria-describedby="age-guidance">
+                    <option value="">{picker.anyAge}</option>
+                    {ageBands.map(band => <option key={band} value={band}>{copy.ageBands[band]}</option>)}
+                  </select><Arrow /></label>
+                </div>
+                <p className="age-guidance" id="age-guidance" aria-live="polite" data-young={picker.young} data-clubs={picker.clubs}
+                  data-open={picker.open} data-all={picker.allShown} data-parent={home.policy} data-cleared={picker.cleared} />
+                <fieldset className="formats">
+                  <legend className="sr-only">{picker.legend}</legend>
+                  <div className="format-options">
+                    {formats.map(format => <label key={format} className="format-choice">
+                      <input type="radio" name="format" value={format} />
+                      <span className="fm-name">{copy.formats[format].name}</span>
+                      <span className="fm-cost"><bdi className="fm-price" /> {duration.format(formatDetails[format].minutes)}</span>
+                      {formatDetails[format].perPerson && <span className="fm-unit">{copy.price.perPerson}</span>}
+                      <span className="fm-desc">{copy.formats[format].summary}</span>
+                      <span className="fm-unavailable">{picker.unavailable}</span>
+                    </label>)}
+                  </div>
+                </fieldset>
+                <p className="fine">{copy.price.taxNote}</p>
+              </div>
+              <div className="actions">{enter}<button className="text-btn" data-goto="book">{picker.next}</button>
+                <a className="text-btn" href={services}>{copy.services.overview}</a>
+              </div>
+            </div>
+            <div className="panel pages" data-panel="book" data-title={book.title} tabIndex={0} role="region" aria-labelledby="chamber-title" inert>
+              <div className="pick-line">
+                <span data-pick-line="" data-empty={book.none}>{book.none}</span>
+                <button className="text-btn" data-goto="formats" data-edit={book.change} data-choose={book.choose}>{book.choose}</button>
+                <button className="text-btn" data-intro="">{book.intro}</button>
+              </div>
+              <ul className="thread rules">
+                {book.rules.map((rule,i) => <li key={rule.title}>
+                  <svg className="icon" aria-hidden="true" viewBox="0 0 24 24"><path d={ruleIcons[i]} /></svg>
+                  <strong>{rule.title}</strong><span>{rule.body}</span>
+                </li>)}
+              </ul>
+              <div className="actions">{enter}</div>
+            </div>
+        </section>
+      </Artwork>
+      <span className="scatter" aria-hidden="true"><i/><i/><i/><i/><i/></span>
+      <span id="visited-step" hidden>{home.visited}</span>
+      <span id="next-step" hidden>{home.next}</span>
+      <span id="play-keys" hidden>{home.playKeys}</span>
     </div>
-  );
+    <div className="crossing" hidden>
+      <div className="wash" aria-hidden="true" />
+      <button className="skip-entry">{copy.a11y.skipWalk}</button>
+    </div>
+    <script defer src="/arcade.js" />
+  </>;
 }

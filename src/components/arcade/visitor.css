@@ -1,0 +1,81 @@
+/* The sign and the three poses share the same 144 by 156 coordinate box.
+   Opacity switches the poses without moving a background across the sheet. */
+.burrow {
+  --size: clamp(100px, 16svh, 144px); --jump: min(8svh, 80px); --travel: min(19vw, 285px); --entry: 0px;
+  --out: calc(var(--sign)*var(--travel)); --in: calc(var(--sign)*var(--entry));
+  position: absolute; inset-inline-start: max(15%, 50% - 623px); bottom: 3%; width: calc(var(--size) + var(--travel)); height: calc(var(--size)*1.1 + var(--jump));
+  /* The hedge sits behind the board. The fringe still crosses the paws. */
+  z-index: 1; pointer-events: none; user-select: none;
+}
+.rabbit {
+  position: absolute; bottom: 0; inset-inline-start: 0; width: var(--size); aspect-ratio: 144/156;
+  transform-origin: 50% 95%; text-align: center;
+}
+.rabbit i { position: absolute; inset: 0; background: url(/arcade/rabbit.webp) var(--pose,0%) 0 / 300% 100% no-repeat; }
+.rabbit .leap { --pose: 50%; }
+.rabbit .land { --pose: 100%; }
+/* A static colour grade on the three small poses leaves the ink alone. */
+.burrow[data-light-mode=night] .rabbit i { filter: url(#moonlit); }
+.sign { position: absolute; inset: 67.6% 9% 18%; line-height: 1.1; font-size: calc(var(--size)*.098); font-weight: 850; color: #3e2a19; display: grid; place-items: center; rotate: -3deg; white-space: nowrap; }
+[dir=rtl] .sign { font-size: calc(var(--size)*.108); line-height: 1.35; }
+.fringe { position: absolute; inset: auto -12% -28%; height: 42%; transform-origin: bottom; background: url(/arcade/blades.webp) bottom / auto 100% repeat-x; mask-image: radial-gradient(ellipse 49% 46% at 50% 35%, black 50%, transparent); opacity: 0; }
+@media (min-width: 940px) and (max-height: 680px) {
+  .burrow { --size: 100px; --jump: min(6svh, 46px); bottom: 2.4%; }
+}
+@media (max-width: 939px) {
+  /* The lane ends at the outside face of the arch, above the console. */
+  .burrow {
+    --lane: calc(max(0px, 50vw - 340px) + var(--gate-x));
+    --size: min(128px, var(--lane) - 3px); --travel: min(165px, var(--lane) - var(--size) + 1px);
+    --entry: min(0px, var(--travel) - 47px); --jump: clamp(48px, 8.8svh, 87px);
+    inset-inline-start: 0; bottom: calc(var(--bank) + 13px);
+  }
+  .fringe { bottom: -14%; height: 26%; inset-inline: -18% -5%; }
+  .sign { font-size: max(10px, var(--size)*.099); }
+  [dir=rtl] .sign { font-size: max(10.5px, var(--size)*.11); }
+}
+@media (max-width: 574px) {
+  /* Start at the grass edge with the crouch tucked in. Keep the full
+     board inside the lane on landing, and make the arc wider than tall. */
+  .burrow {
+    --size: clamp(58px, var(--lane)*.69, 76px);
+    --travel: min(72px, var(--lane) - var(--size) + 1px);
+    --entry: calc(var(--size)*-.19);
+    --jump: clamp(16px, var(--travel)*.65, 40px);
+    --peek: 7%;
+  }
+  .rabbit .low { transform: translateX(calc(var(--in)*.32)) scale(.87); transform-origin: bottom; }
+  .sign { font-size: min(10px, var(--size)*.15); grid-template-columns: 100%; scale: .91 1; }
+  [dir=rtl] .sign { font-size: min(10.5px, var(--size)*.16); line-height: 1; scale: .78 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion=on] .rabbit { animation: hop 3.55s linear both; }
+  [data-motion=on] .rabbit:not([hidden]) + .fringe { animation: part 3.55s ease-in-out; }
+  [data-motion=on] .rabbit .low { animation: crouch 3.55s steps(1) both; }
+  [data-motion=on] .rabbit .leap { animation: leap 3.55s steps(1) both; }
+  [data-motion=on] .rabbit .land { animation: land 3.55s steps(1) both; }
+  [data-motion=on] .rabbit .sign { animation: lettering 3.55s steps(1) both; }
+  .rabbit.wink :is(.leap,.low) { opacity: 0 !important; }
+  .rabbit.wink .land, .rabbit.wink .sign { opacity: 1 !important; }
+  .rabbit.wink .sign { transform: translateY(54%) !important; }
+}
+@keyframes part { 0%,100% { opacity:0; } 11%,85% { opacity:1; } }
+@keyframes hop {
+  0% { transform: translate(var(--in),var(--peek,38%)) scale(.58); opacity: 0; animation-timing-function: var(--ease); }
+  11% { transform: translate(calc(var(--in)*.67),1%) scale(.75); opacity: 1; }
+  17% { transform: translate(calc(var(--in)*.59),5%) scale(.82,.68); }
+  23% { transform: translate(calc(var(--in)*.23 + var(--out)*.13),calc(-.48*var(--jump))) rotate(-5deg) scale(.77); }
+  30% { transform: translate(calc(var(--in)*.16 + var(--out)*.3),calc(-.84*var(--jump))) rotate(-3deg) scale(.92); }
+  36% { transform: translate(calc(var(--in)*.11 + var(--out)*.44),calc(-.98*var(--jump))) rotate(-1deg); }
+  40% { transform: translate(calc(var(--in)*.09 + var(--out)*.53),calc(-1*var(--jump))) rotate(1deg); }
+  46% { transform: translate(calc(var(--in)*.05 + var(--out)*.67),calc(-.9*var(--jump))) rotate(3deg); }
+  53% { transform: translate(calc(var(--out)*.83),calc(-.6*var(--jump))) rotate(5deg) scale(.98); }
+  61% { transform: translate(var(--out),3%) scale(1.02,.85); animation-timing-function: var(--ease); }
+  70% { transform: translate(var(--out),-2%); }
+  85% { transform: translate(var(--out),0); opacity: 1; animation-timing-function: ease-in-out; }
+  100% { transform: translate(var(--out),5%) scale(.62); opacity: 0; }
+}
+@keyframes crouch { 0%,89% { opacity:1; } 23%,63% { opacity:0; } }
+@keyframes leap { 0%,60% { opacity:0; } 23% { opacity:1; } }
+@keyframes land { 0%,89% { opacity:0; } 60% { opacity:1; } }
+@keyframes lettering { 0%,89% { opacity:0; } 23% { opacity:1; transform:none; } 60% { opacity:1; transform:translateY(54%); } }
