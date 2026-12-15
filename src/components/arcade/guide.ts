@@ -167,13 +167,14 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     const number = count.dataset.count!.replace('{n}', String(index + 1));
     if (count.textContent !== number) count.textContent = number;
     function place() {
-      panel.scrollTop = 0;
       if (keyboard || focus) (focus ?? heading).focus({ preventScroll: true });
       position(animate);
       if (animate) later(() => grow(true));
       else grow(false);
     }
     function reveal() {
+      // Reset the stored scroll position before the panel changes layout.
+      panel.scrollTop = 0;
       back.tabIndex = 0;
       chamber.removeAttribute('aria-hidden');
       chamber.classList.toggle('reveal', animate);
@@ -209,6 +210,10 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
         title.setAttribute('aria-hidden', 'true');
         later(() => { trail.classList.add('shelved'); later(select); });
       });
+    } else if (!step) {
+      // A quick return can still be painting the guide. Let that frame
+      // finish before updating the checks and changing the key layout.
+      later(() => later(select));
     } else later(select);
   }
   keys.forEach((key, i) => key.addEventListener('click', e => show(steps[i], !e.detail, key)));

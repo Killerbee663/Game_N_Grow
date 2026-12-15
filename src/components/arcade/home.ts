@@ -40,6 +40,7 @@ const details = [...document.querySelectorAll<HTMLElement>('.nav-desktop,.sundia
 const header = document.querySelector<HTMLElement>('.topbar')!;
 const footer = document.querySelector<HTMLElement>('.foot')!;
 const scene = world.querySelector<HTMLElement>('.scene')!;
+const keys = world.querySelector<HTMLElement>('.steps')!;
 const side = room.querySelector<HTMLElement>('.room-side')!;
 const jewels = room.querySelectorAll<HTMLElement>('[data-stage]');
 const moss = world.querySelector<HTMLElement>('.moss')!;
@@ -73,7 +74,7 @@ function leave() {
     panel.hidden = true;
     room.classList.remove('framed', 'ready');
     if (!scene.contains(trigger ?? null)) scene.classList.add('covered');
-    if (!world.contains(trigger ?? null)) world.classList.add('covered');
+    keys.classList.add('covered');
     for (const layer of scenery) if (layer.contains(trigger ?? null)) layer.classList.remove('covered');
     if (chamber.contains(trigger ?? null)) chamber.classList.remove('covered');
     header.classList.remove('covered');
@@ -82,13 +83,13 @@ function leave() {
     idle(() => { panel.hidden = false; });
   }
   trigger?.focus({ preventScroll: true });
-  for (const layer of scenery) layer.classList.remove('covered');
+  for (const layer of scenery) if (layer !== keys) layer.classList.remove('covered');
   trigger = undefined;
   if (!chamber.hasAttribute('aria-hidden')) chamber.classList.remove('covered');
   if (still() || !wasOpen) {
-    for (const layer of [...details, chamber, footer]) layer.classList.remove('covered');
+    for (const layer of [keys, ...details, chamber, footer]) layer.classList.remove('covered');
     garden.refresh(true);
-  } else paint = requestAnimationFrame(() => reveal([...details, chamber, footer]));
+  } else paint = requestAnimationFrame(() => reveal([keys, ...details, chamber, footer]));
 }
 function restoreBehindRoom() {
   endWalk();
@@ -139,7 +140,7 @@ function enter(from: HTMLElement, event: MouseEvent) {
   timer = window.setTimeout(startWalk, 0);
 }
 function startWalk() {
-  for (const layer of [...details, chamber, footer]) layer.classList.remove('covered');
+  for (const layer of [keys, ...details, chamber, footer]) layer.classList.remove('covered');
   guide.settleGate();
   const shot = garden.camera.frame();
   if (!shot || shot.offstage || still()) return arrive();
