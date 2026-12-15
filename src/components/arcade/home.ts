@@ -32,7 +32,8 @@ const garden = motion({ world, still, walking, idle, messages: JSON.parse(world.
 const guide = setupGuide(world, garden, still, enter);
 
 let trigger: HTMLElement | undefined;
-let timer: number;
+let walkTimer: number;
+let readyTimer: number;
 const background = document.querySelectorAll<HTMLElement>('body > a, .topbar, #drawer, .world, .foot');
 let paint = 0;
 const scenery = [world, ...world.querySelectorAll<HTMLElement>('.sky,.ground,.scene,.title,.arch,.steps')];
@@ -59,7 +60,7 @@ function reveal(layers: HTMLElement[], index = 0) {
   });
 }
 function endWalk() {
-  clearTimeout(timer);
+  clearTimeout(walkTimer);
   if (crossing.hidden) return;
   crossing.hidden = true;
   crossing.classList.remove('walking');
@@ -68,6 +69,7 @@ function endWalk() {
 }
 function leave() {
   cancelAnimationFrame(paint);
+  clearTimeout(readyTimer);
   endWalk();
   const wasOpen = room.open;
   if (wasOpen) {
@@ -107,7 +109,7 @@ function frameRoom() {
 }
 function arrive() {
   if (!trigger || room.open) return;
-  clearTimeout(timer);
+  clearTimeout(walkTimer);
   if (!footer.contains(trigger) && !scrollY) footer.classList.add('covered');
   world.classList.add('covered');
   header.classList.add('covered');
@@ -117,8 +119,8 @@ function arrive() {
   if (document.activeElement !== heading) heading.focus({ preventScroll: true });
   const { format, country } = selection();
   booking.start(format, country);
-  // Focus stays in the activating event. Lay out the form in a separate task.
-  timer = window.setTimeout(() => room.classList.add('ready'), 0);
+  // Keep focus synchronous. Walk cleanup must not cancel the form's layout.
+  readyTimer = window.setTimeout(() => room.classList.add('ready'), 0);
   paint = requestAnimationFrame(() => {
     paint = requestAnimationFrame(frameRoom);
   });
@@ -143,7 +145,7 @@ function enter(from: HTMLElement, event: MouseEvent) {
   }
   // A first tap can include hit testing, hover and native focus in one task.
   // Leave the camera setup and Skip focus to the next task, before the walk.
-  timer = window.setTimeout(startWalk, 0);
+  walkTimer = window.setTimeout(startWalk, 0);
 }
 function startWalk() {
   guide.settleGate();
@@ -153,7 +155,7 @@ function startWalk() {
   if (!shot || shot.offstage) return arrive();
   garden.settle(true);
   crossing.hidden = false;
-  timer = window.setTimeout(arrive, 1500);
+  walkTimer = window.setTimeout(arrive, 1500);
   skip.focus({ preventScroll: true });
   for (const node of background) node.setAttribute('aria-hidden', 'true');
   garden.refresh(true);
@@ -162,8 +164,9 @@ function startWalk() {
 room.addEventListener('cancel', event => { event.preventDefault(); leave(); });
 for (const button of room.querySelectorAll('[data-close]')) button.addEventListener('click', leave);
 function finishWalk() {
-  clearTimeout(timer);
-  timer = window.setTimeout(arrive, 0);
+  if (room.open || crossing.hidden) return;
+  clearTimeout(walkTimer);
+  walkTimer = window.setTimeout(arrive, 0);
 }
 crossing.addEventListener('animationend', e => { if (e.animationName === 'spill') finishWalk(); });
 crossing.addEventListener('click', finishWalk);
