@@ -89,7 +89,7 @@ export const en = {
     /** The label under the controller mark inside the doorway. */
     press: 'Press Start',
     /** The accessible name of the controller link. It starts with the visible label. */
-    pressLabel: 'Press Start to learn how coaching sessions work',
+    pressLabel: 'Learn how coaching sessions work',
     stepsLabel: 'GameNGrow guide',
     steps: {
       how: { first: 'Learn how', second: 'it works' },

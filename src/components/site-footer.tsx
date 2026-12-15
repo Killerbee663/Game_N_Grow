@@ -48,7 +48,7 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: FooterCopy 
           <ul>
             {explore.map(({ key, href, label }) => (
               <li key={key}>
-                <a href={href} className={link}>
+                <a href={href} className={link} data-book={key === 'book' ? '' : undefined}>
                   {label}
                 </a>
               </li>

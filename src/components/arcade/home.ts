@@ -55,7 +55,7 @@ function arrive() {
 }
 function walk(trigger: HTMLElement, href: string) {
   if (still() || walking()) return false;
-  guide.finish();
+  guide.settleGate();
   const shot = garden.camera.frame();
   if (!shot || shot.offstage) return false;
   garden.settle();
@@ -77,7 +77,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', e => {
   if (e.defaultPrevented || !e.detail || e.button || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
   const link = e.target instanceof Element && e.target.closest('a');
-  if (!link || link.target || link.pathname !== document.querySelector<HTMLAnchorElement>('[data-book]')!.pathname) return;
+  if (!link || link.target || !link.hasAttribute('data-book')) return;
   if (walk(link, link.href)) e.preventDefault();
 });
 window.addEventListener('pagehide', reset);
@@ -89,9 +89,10 @@ function syncMotion() {
   pause.setAttribute('aria-label', (paused ? pause.dataset.resume : pause.dataset.pause)!);
   if (still()) {
     arrive();
-    guide.finish();
+    guide.settleGate();
     garden.settle();
   }
+  for (const layer of world.querySelectorAll('[data-light-mode], .sun, .harvest')) layer.classList.toggle('still', still());
   garden.refresh(true);
 }
 pause.addEventListener('click', () => {

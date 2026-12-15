@@ -72,7 +72,7 @@ export const ar: Dictionary = {
     count: 'الخطوة {n} من 3',
     policy: 'يحجز ولي الأمر لمن هم دون 18 عامًا.',
     press: 'اضغط للبدء',
-    pressLabel: 'اضغط للبدء وتعرّف على طريقة جلسات التدريب',
+    pressLabel: 'تعرّف على طريقة جلسات التدريب',
     stepsLabel: 'دليل GameNGrow',
     steps: {
       how: { first: 'تعرّف', second: 'كيف نعمل' },

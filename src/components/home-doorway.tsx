@@ -24,7 +24,7 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
   const regions = new Intl.DisplayNames(locale, { type: 'region' });
   const duration = new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
   const services = routeHref('services', locale);
-  const enter = <a className="solid" data-enter="" href={bookingHref(locale)}>{nav.book}<Arrow /></a>;
+  const enter = <a className="solid" data-book="" href={bookingHref(locale)}>{nav.book}<Arrow /></a>;
 
   return <>
     <div className="world" data-signs={JSON.stringify(home.signs)} data-press={home.press} data-start-label={home.pressLabel}>

@@ -30,6 +30,7 @@ summary:active::after { background: var(--leaf); }
   [data-motion=on] .sun, [data-motion=on] .sunbeams, [data-motion=on] .sunwell,
   [data-motion=on] .moonlight, [data-motion=on] .moongate, [data-motion=on] .evening,
   [data-motion=on] .moonshade, [data-motion=on] .swarm { transition: opacity .44s ease-in-out; }
+  [data-motion=on] .world .still { transition: none; }
 }
 @keyframes daylight { 0%, 100% { opacity: 1; } 54% { opacity: .42; } }
 @keyframes dapple { from { transform: translateX(-102%); } to { transform: translateX(158%); } }
@@ -77,6 +78,7 @@ summary:active::after { background: var(--leaf); }
   [data-motion=on] .step.key-press[aria-current] .cap { animation: key-press var(--key-press) var(--ease); }
   [data-motion=on] .glide .arch { transition: transform .44s var(--inout); }
   [data-motion=on] .glide .tagline { transition: opacity .19s; }
+  .portal-set:not(.glide) .arch { transition: none; }
 }
 @keyframes guide-in { from { opacity: 0; } }
 @keyframes frond { from { transform: scale(.66); opacity: 0; } 38% { opacity: 1; } }

@@ -158,7 +158,7 @@ h2:focus-visible { outline-width: 2px; outline-style: dashed; outline-offset: 2p
 .panel:is([inert], [aria-hidden]) { position: absolute; top: 0; inset-inline: 0; opacity: 0; transform: translateX(200vw); }
 .panel { contain: layout style paint; will-change: opacity; }
 .panel .actions { padding-bottom: 26px; }
-[data-enter] { scroll-margin-block: 8px; }
+.panel [data-book] { scroll-margin-block: 8px; }
 .guide-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 10px; }
 .return { font-size: 15px; font-weight: 800; color: var(--ivy); gap: 8px; min-height: 44px; }
 .track { display: flex; align-items: center; gap: 7px; color: var(--ivy); font-size: 14px; font-weight: 800; white-space: nowrap; }
@@ -216,6 +216,11 @@ h3 { font-size: 20px; font-weight: 850; line-height: 1.45; }
 .format-choice:not(.off):active input { border-color: var(--ivy); background: #e1f3c9; }
 .format-choice input:checked::after { opacity: 1; }
 .format-choice.chosen { box-shadow: inset 0 0 0 1px var(--ivy), 0 3px #8fcf7e; border-color: var(--ivy); background: #eef7df; }
+@media (forced-colors: active) {
+  .format-choice input { appearance: auto; }
+  .format-choice input::after { content: none; }
+  .format-choice.chosen { outline: 2px solid Highlight; }
+}
 .format-choice.off, .format-choice.off input { cursor: not-allowed; }
 .format-choice.off { box-shadow: none; background: #e8eae5; color: #59645d; }
 .format-choice.off .fm-cost { color: inherit; }

@@ -7,7 +7,7 @@ export function visitor({ $, tufts, inactive, atHome, messages }) {
   const listeners = ['pointerdown', 'keydown'];
   const fringe = $('.fringe');
   const sheet = new Image();
-  let seen = false, ready = false, timer, visits = 0, active = false;
+  let seen = false, inView = false, ready = false, timer, visits = 0, active = false;
   let lastInput = -Infinity, due = 0, reaction, plannedVisit;
   const sway = [];
   function input() { lastInput = performance.now(); }
@@ -35,7 +35,8 @@ export function visitor({ $, tufts, inactive, atHome, messages }) {
     sway.length = 0;
   }
   function refresh() {
-    if (!seen || inactive() || !atHome()) return stop();
+    const visible = active ? inView : seen;
+    if (!visible || inactive() || !atHome()) return stop();
     if (ready) plan();
   }
   function interrupt() {
@@ -84,7 +85,9 @@ export function visitor({ $, tufts, inactive, atHome, messages }) {
     stop();
     plan();
   });
-  const view = new IntersectionObserver(([entry]) => {
+  const view = new IntersectionObserver(entries => {
+    const entry = entries[entries.length - 1];
+    inView = entry.isIntersecting;
     seen = entry.intersectionRatio >= .98;
     refresh();
   }, { threshold:[0,.98] });

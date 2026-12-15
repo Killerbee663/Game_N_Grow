@@ -77,6 +77,7 @@ export function camera({ $, world, inactive, toy }) {
   document.addEventListener('pointermove', steer, {passive:true});
   document.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.pointerType !== 'touch') return;
+    clearTimeout(rest);
     finger = e.pointerId;
     // A tap already lights the chosen control or the grass. Follow a
     // sustained touch and all drags without a second pose on a quick tap.

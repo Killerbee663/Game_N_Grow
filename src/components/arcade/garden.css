@@ -98,7 +98,7 @@
     radial-gradient(ellipse at top left, #fac86f94, transparent 58%);
 }
 .harvest.grown { opacity: 1; }
-.moonlight[data-light-mode=night] ~ .harvest.grown[data-light-mode=night] ~ .harvest { opacity: .34; }
+.moonlight[data-light-mode=night] ~ .harvest.grown { opacity: .34; }
 
 /* The hanging clusters use two sun exposures of the leaves on the supplied logo. */
 .trellis, .shoots { contain: layout style; }

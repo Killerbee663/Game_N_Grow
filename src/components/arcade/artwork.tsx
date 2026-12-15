@@ -85,7 +85,7 @@ export function Artwork({ home, brand, locale, children }: Pick<Dictionary, 'hom
                   <i className="key face" data-key="y"></i><i className="key face" data-key="b"></i><i className="key face" data-key="a"></i><i className="key face" data-key="x"></i>
                   <span className="caps"><i className="stick" data-key="l"></i><i className="stick" data-key="r"></i></span>
                   </span>
-                  <button className="emblem start" id="start" data-key="start" data-emblem="" aria-controls="chamber" aria-describedby="play-keys" aria-label={home.pressLabel}><span>{home.start}</span></button>
+                  <button className="emblem start" id="start" data-key="start" data-emblem="" aria-controls="chamber" aria-describedby="play-keys" aria-label={`${home.start}: ${home.pressLabel}`}><span>{home.start}</span></button>
                 </span></span></span>
               </span>
               <label className="press" htmlFor="start" aria-hidden="true">{home.press}</label>

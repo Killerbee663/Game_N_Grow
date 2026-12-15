@@ -105,8 +105,9 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     const pending = next();
     const label = current ? back.textContent : pending ? world.dataset.press! : document.querySelector('[data-book]')!.textContent;
     if ((!current || !compact.matches) && prompt.textContent !== label) prompt.textContent = label;
-    start.ariaLabel = current || !pending ? `${start.textContent}: ${label}` : pending === 'how'
-      ? world.dataset.startLabel! : `${label}: ${panels[steps.indexOf(pending)].dataset.title}`;
+    const action = current || !pending ? label : pending === 'how'
+      ? world.dataset.startLabel! : panels[steps.indexOf(pending)].dataset.title;
+    start.ariaLabel = `${start.textContent}: ${action}`;
   }
   function position(animate = false) {
     const reading = compact.matches && !!current;
@@ -162,7 +163,6 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     if (heading.textContent !== text) heading.textContent = text;
     const number = count.dataset.count!.replace('{n}', String(index + 1));
     if (count.textContent !== number) count.textContent = number;
-    visited.add(current);
     function place() {
       panel.scrollTop = 0;
       if (keyboard || focus) (focus ?? heading).focus({ preventScroll: true });
@@ -175,6 +175,7 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
       chamber.removeAttribute('aria-hidden');
       chamber.classList.toggle('reveal', animate);
       setPanel(index, true);
+      visited.add(steps[index]);
       if (animate) later(place);
       else place();
     }
@@ -237,5 +238,10 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     if (e.key === 'Escape' && current) show(undefined, true);
   });
   compact.addEventListener('change', () => { finish(); caption(); position(); garden.settle(); });
-  return { finish };
+  function settleGate() {
+    finish();
+    // The walk needs the final door coordinates even if the mobile glide is mid-transition.
+    tower.classList.remove('glide');
+  }
+  return { settleGate };
 }

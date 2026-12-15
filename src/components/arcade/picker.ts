@@ -31,7 +31,7 @@ export function setupPicker(locale: Locale) {
     if (!picked) line.textContent = line.dataset.empty!;
     edit.textContent = (picked ? edit.dataset.edit : edit.dataset.choose)!;
     intro.hidden = !!picked;
-    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-enter]')) link.href = bookingHref(locale, picked);
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-book]')) link.href = bookingHref(locale, picked);
   }
   function prices() {
     document.querySelector('.currency')!.textContent = currencyFor(country.value);
