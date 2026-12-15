@@ -47,6 +47,13 @@ const jewels = room.querySelectorAll<HTMLElement>('[data-stage]');
 const moss = world.querySelector<HTMLElement>('.moss')!;
 const night = world.querySelector('.lunar')!;
 const panel = room.querySelector<HTMLElement>('.room-page')!;
+
+function restoreFooter() {
+  if (!footer.style.height) return;
+  footer.classList.remove('covered');
+  footer.style.height = '';
+}
+
 // Native modal focus changes inertness throughout the document. Skip the
 // covered scene during that layout, then prepare one branch per frame.
 function reveal(layers: HTMLElement[], index = 0) {
@@ -80,6 +87,7 @@ function leave() {
     for (const layer of scenery) if (layer.contains(trigger ?? null)) layer.classList.remove('covered');
     if (chamber.contains(trigger ?? null)) chamber.classList.remove('covered');
     header.classList.remove('covered');
+    restoreFooter();
     room.close();
     booking.reset();
     idle(() => { panel.hidden = false; });
@@ -95,6 +103,7 @@ function leave() {
 }
 function restoreBehindRoom() {
   endWalk();
+  restoreFooter();
   garden.settle();
   garden.refresh(true);
   for (const layer of [...scenery, ...details, chamber]) layer.classList.add('covered');
@@ -110,7 +119,9 @@ function frameRoom() {
 function arrive() {
   if (!trigger || room.open) return;
   clearTimeout(walkTimer);
-  if (!footer.contains(trigger) && !scrollY) footer.classList.add('covered');
+  // Preserve the scroll range when hiding the footer for native modal focus.
+  if (scrollY || footer.contains(trigger)) footer.style.height = `${footer.offsetHeight}px`;
+  footer.classList.add('covered');
   world.classList.add('covered');
   header.classList.add('covered');
   garden.camera.halt();
@@ -134,12 +145,7 @@ function enter(from: HTMLElement, event: MouseEvent) {
   trigger = from;
   cancelAnimationFrame(paint);
   const plain = event.detail && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
-  if (!plain || still()) {
-    guide.settleGate();
-    return arrive();
-  }
-  const shot = garden.camera.frame();
-  if (!shot || shot.offstage) {
+  if (!plain || still() || !garden.camera.frame()) {
     guide.settleGate();
     return arrive();
   }
@@ -152,7 +158,7 @@ function startWalk() {
   if (still()) return arrive();
   for (const layer of [keys, ...details, chamber, footer]) layer.classList.remove('covered');
   const shot = garden.camera.frame();
-  if (!shot || shot.offstage) return arrive();
+  if (!shot) return arrive();
   garden.settle(true);
   crossing.hidden = false;
   walkTimer = window.setTimeout(arrive, 1500);

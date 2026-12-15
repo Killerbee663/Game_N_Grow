@@ -129,12 +129,12 @@ export function camera({ $, world, inactive, toy }) {
   function frame() {
     if (!door.animate) return null;
     const rect = door.getBoundingClientRect();
+    if (!rect.width || !rect.height || rect.right <= 0 || rect.left >= w ||
+        rect.top >= h || rect.bottom <= bar.getBoundingClientRect().bottom) return null;
     const area = flight.getBoundingClientRect();
     const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
     return {
       origin: `${cx-area.left}px ${cy-area.top}px`, x: w/2 - cx, y: h/2 - cy,
-      offstage: !rect.width || !rect.height || rect.right <= 0 || rect.left >= w ||
-        rect.top >= h || rect.bottom <= bar.getBoundingClientRect().bottom,
       small: rect.width < 100, scrolled: scrollY > 0,
       guide: chamber.hasAttribute('aria-hidden') ? $('.title') : chamber,
     };

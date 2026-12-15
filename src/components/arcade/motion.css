@@ -135,7 +135,7 @@ summary:active::after { background: var(--leaf); }
 /* A tap gets the pressed colour, followed by its own pad, key or choice
    animation. Reserve the extra down/up tween for fine pointers. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  [data-motion=on] button:not(.emblem,.step,.return,.book-pill,.orb):active, [data-motion=on] a:not(.lang-toggle):active, [data-motion=on] select:active,
+  [data-motion=on] button:not(.emblem,.step,.return,.book-pill,.orb):active, [data-motion=on] a:not(.lang-toggle,.foot [data-book]):active, [data-motion=on] select:active,
   [data-motion=on] summary:active { transform: translateY(2px) scale(.967); transition-duration: .1s; }
   [data-motion=on] .format-choice:not(.off):active input { transform: scale(.96); transition-duration: .1s; }
 }
