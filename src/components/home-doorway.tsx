@@ -49,7 +49,8 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
             <div className="panel pages" data-panel="formats" data-title={picker.title} tabIndex={0} role="region" aria-labelledby="chamber-title" inert>
               <div data-panel-picker="">
                 <div className="filters">
-                  <label>{picker.country} <bdi className="currency" /><select id="country" data-country="">
+                  <label>{picker.country} <bdi className="currency" /><select id="country" data-country="" defaultValue="">
+                    <option value="" hidden disabled>{picker.country}</option>
                     {listedCountries.map(code => <option key={code} value={code}>{regions.of(code)}</option>)}
                     <option value="other">{picker.otherCountry}</option>
                   </select><Arrow /></label>
