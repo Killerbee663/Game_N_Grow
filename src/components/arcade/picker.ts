@@ -15,11 +15,12 @@ export function setupPicker(locale: Locale) {
     const label = input.closest('label')!;
     return { format, input, label, price: label.querySelector('bdi')! };
   });
-  let picked: Format | null = null;
-  function select(next: Format | null) {
-    picked = next;
+  function selectedFormat() {
+    return choices.find(({ input }) => input.checked)?.format ?? null;
+  }
+  function select(picked: Format | null) {
     for (const { format, input, label } of choices) {
-      input.checked = format === next;
+      input.checked = format === picked;
       label.classList.toggle('chosen', input.checked);
       if (input.checked) {
         const title = label.querySelector('.fm-name')!.textContent;
@@ -36,9 +37,9 @@ export function setupPicker(locale: Locale) {
   function prices() {
     document.querySelector('.currency')!.textContent = currencyFor(country.value);
     for (const { price, format } of choices) price.textContent = formatPrice(priceFor(country.value, format), locale);
-    select(picked);
   }
   function eligibility() {
+    const picked = selectedFormat();
     const band = ageBands.find(value => value === age.value);
     const offered = band ? offersFor(band).formats : formats;
     const cleared = picked && !offered.includes(picked);
@@ -48,17 +49,19 @@ export function setupPicker(locale: Locale) {
     }
     const hint = !band ? 'all' : band === '7-9' ? 'young' : band === 'open-18+' ? 'open' : band === '18-25' ? 'clubs' : 'parent';
     guidance.textContent = `${cleared ? guidance.dataset.cleared + ' ' : ''}${guidance.dataset[hint]}`;
-    if (cleared) select(null);
+    select(cleared ? null : picked);
   }
-  country.value = guessCountry(Intl.DateTimeFormat().resolvedOptions().timeZone) ?? 'other';
-  prices();
-  eligibility();
-  country.addEventListener('change', prices);
-  age.addEventListener('change', eligibility);
-  for (const {input, format} of choices) input.addEventListener('change', () => {
-    select(format);
+  function syncPicker() {
+    if (!country.value) country.value = guessCountry(Intl.DateTimeFormat().resolvedOptions().timeZone) ?? 'other';
+    prices();
     eligibility();
-  });
+  }
+  syncPicker();
+  // History navigation can restore form controls after setup without firing change events.
+  window.addEventListener('pageshow', syncPicker);
+  country.addEventListener('change', syncPicker);
+  age.addEventListener('change', eligibility);
+  for (const { input } of choices) input.addEventListener('change', eligibility);
   intro.addEventListener('click', () => select('consultation'));
-  return () => bookingHref(locale, picked);
+  return () => bookingHref(locale, selectedFormat());
 }
