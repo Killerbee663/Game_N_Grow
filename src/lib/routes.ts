@@ -1,8 +1,8 @@
-import type { Format } from './booking-rules';
+import { programs, type Format, type Program } from './booking-rules';
 import { localizePath, type Locale } from './locale';
 
 /**
- * The route registry. Every page below the home page is one route segment,
+ * The route registry. Top-level pages use one route segment,
  * the same in both trees: `/about/` in English and `/ar/about/` in Arabic.
  * The dictionaries key their route copy by {@link RouteKey}, so adding a page
  * here fails the type check until both languages have its title and lead.
@@ -47,5 +47,9 @@ export function bookingHref(locale: Locale, format: Format | null = null): strin
   return format ? `${href}?${formatParam}=${format}` : href;
 }
 
+export function programHref(program: Program, locale: Locale) {
+  return `${routeHref('services', locale)}${program}/`;
+}
+
 /** Every English path, for the sitemap. */
-export const englishPaths: readonly string[] = ['/', ...pageKeys.map(englishPath)];
+export const englishPaths = ['/', ...pageKeys.map(englishPath), ...programs.map(program => programHref(program, 'en'))];

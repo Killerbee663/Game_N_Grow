@@ -6,11 +6,11 @@
  *
  * All copy here is placeholder until the client supplies the final English
  * and Arabic text. WhatsApp numbers are supplied by the client and are never
- * invented here; legal texts (privacy, terms, crisis lines) are also the
+ * invented here; legal texts (privacy and terms) are also the
  * client's to supply, so their placeholders only say where the text will go.
  */
 
-import type { AgeBand, Format } from '../lib/booking-rules';
+import type { AgeBand, Format, Program } from '../lib/booking-rules';
 import type { RouteKey } from '../lib/routes';
 
 export const en = {
@@ -67,27 +67,35 @@ export const en = {
     whatsappPending: 'Number coming soon',
     crisis: 'Crisis support',
   },
-  /** The Home page: the title split across the arch and the three stone steps. */
+  /** The arcade console and its guide. */
   home: {
     titleFirst: 'Gaming-based',
     titleSecond: 'coaching',
-    lead: 'Online with Coach Ali G for ages 7 to 25.',
+    lead: 'Online mental health coaching with Coach Ali G for gamers aged 7 to 25.',
+    prices: 'See sessions & prices',
+    day: 'Daylight',
+    night: 'Moonlight',
+    cycle: 'Press the selected light again to resume the day cycle.',
+    pause: 'Pause motion',
+    resume: 'Resume motion',
+    portal: 'Doorway',
+    start: 'START',
+    playKeys: 'Use the arrow keys, A, B, X, Y, L or R to play. Press Enter or Space to activate Start.',
+    signs: ['Hop in!', 'No rush', 'Your turn!', 'Step by step', 'Play on!'],
+    visited: 'Already viewed',
+    next: 'Next step',
+    count: 'Step {n} of 3',
     policy: 'Parents or guardians book for under-18s.',
     /** The label under the controller mark inside the doorway. */
     press: 'Press Start',
     /** The accessible name of the controller link. It starts with the visible label. */
-    pressLabel: 'Press Start to learn how coaching sessions work',
-    stepsLabel: 'Three steps into GameNGrow',
-    /**
-     * Each stone: a short cue engraved beside the glyph, then the label. Under 1200px an open panel
-     * turns the stones into a row of tabs that show the short label.
-     */
+    pressLabel: 'Learn how coaching sessions work',
+    stepsLabel: 'GameNGrow guide',
     steps: {
-      how: { cue: 'Start', label: 'Learn how it works', short: 'How it works' },
-      formats: { cue: 'Next', label: 'Pick a format', short: 'Formats' },
-      book: { cue: 'Go', label: 'Book a Session', short: 'Booking' },
+      how: { first: 'Learn how', second: 'it works' },
+      formats: { first: 'Pick a', second: 'format' },
+      book: { first: 'Booking', second: 'rules' },
     },
-    /** The panels the stones open inside the doorway. */
     panels: {
       back: 'Back to Start',
       how: {
@@ -114,14 +122,19 @@ export const en = {
         /** The last country option, for every country without its own prices. */
         otherCountry: 'Another country',
         ageBand: "Player's age band",
-        anyAge: 'Any age band',
+        anyAge: 'Select age',
+        unavailable: 'Unavailable for this age band',
+        young: 'A parent or guardian books Healthy Gaming for Life for ages 7 to 9. Social club starts at age 10.',
+        clubs: 'Ages 18 to 25 can choose their own club or the Open 18+ club.',
+        open: 'Choose the Open 18+ social club or an intro consultation. For other formats, players aged 18 to 25 can select their own age band.',
         legend: 'Formats',
-        allShown: 'Choose an age band to see only the formats it can book.',
+        allShown: 'Choose an age band to see which formats fit.',
         cleared: 'That format is not offered for this age band. Choose another one.',
         next: 'Read the booking rules',
       },
       book: {
-        title: 'Before you book',
+        title: 'Booking rules',
+        intro: 'Choose the 25-minute intro',
         picked: 'Your format',
         none: 'No format chosen yet.',
         change: 'Change',
@@ -167,7 +180,65 @@ export const en = {
     '18-25': 'Ages 18 to 25',
     'open-18+': 'Open 18+ club',
   },
-  /** Placeholder title and lead line for each route in the route registry. */
+  programs: {
+    'gaming-screen-time': {
+      title: 'Gaming & Screen Time Addiction',
+      lead: 'For players who find it hard to stop playing when it is time for sleep, school or other commitments.',
+    },
+    'emotional-regulation': {
+      title: 'Emotional Regulation & Companionship',
+      lead: 'For players who want to practise handling frustration and connecting with others while they play.',
+    },
+    'healthy-gaming': {
+      title: 'Healthy Gaming for Life',
+      lead: 'For players and families who want to make time for gaming alongside sleep, school and time together.',
+    },
+  },
+  services: {
+    programs: 'Programs', bands: 'Age bands', ages: 'Ages {from} to {to}',
+    prices: 'Formats and prices', overview: 'Compare all programs',
+    social: 'The Sunday social club starts at age 10. Adults and parents can join the Open 18+ club for virtual and tabletop games.',
+  },
+  about: {
+    paragraphs: [
+      'GameNGrow offers online, gaming-based mental health coaching for young gamers aged 7 to 25 and their families. The coaching is non-clinical and clinically informed.',
+      'Ali G is the only coach. He runs every one-on-one session and moderates each group. Sessions take place on Google Meet in English or Arabic.',
+    ],
+    heading: 'What parents say',
+    testimonials: [] as { quote: string; attribution: string }[],
+  },
+  faq: [
+    { question: 'Is this clinical or emergency care?', answer: 'No. GameNGrow offers non-clinical coaching. If someone is in immediate danger, contact local emergency services.' },
+    { question: 'Can a 16 or 17 year old book alone?', answer: 'No. A parent or guardian books and gives consent for anyone under 18. We check age using the date of birth at booking.' },
+    { question: 'How big are the groups?', answer: 'A group needs at least 3 players and holds up to 10. Ali G moderates every group.' },
+    { question: 'What happens in a group session?', answer: 'A structured group starts with 20 to 30 minutes of learning and discussion. After a 20-minute break, the group plays together. The Sunday social club has 100 minutes of play and 20 minutes of breaks.' },
+    { question: 'How far ahead should I book?', answer: 'Book at least 7 days before your session. The calendar shows times in your time zone.' },
+    { question: 'How do I confirm a booking?', answer: 'Pay by bank transfer through Wise. Include your booking reference so we can match your payment. We email you the confirmation and Google Meet link when your payment arrives.' },
+    { question: 'What if we need to cancel?', answer: 'Cancel at least 48 hours before the session for a full refund. Later cancellations get no refund. If Ali cancels, you can reschedule for free or get a full refund if no new time works.' },
+  ],
+  contactHours: 'Coach Ali G works from 6 AM to 6 PM Jordan time.',
+  legal: { privacy: [] as string[], terms: [] as string[] },
+  crisis: {
+    notice: 'GameNGrow is a coaching service, not an emergency service. If someone is in immediate danger, contact local emergency services now.',
+    country: 'Which country are you in now?',
+    all: 'Show all countries',
+    other: 'Another country',
+    locate: 'Use my location',
+    locating: 'Checking your location. You can still choose a country.',
+    suggested: 'We used your time zone to suggest a country. Check it before calling.',
+    located: 'We used your location on this device. Check the country before calling.',
+    failed: 'We could not confirm your location. Choose your country above.',
+    unlisted: 'For local support, choose your country on Find A Helpline.',
+    directory: 'Find a helpline in another country',
+    emergency: 'Emergency services',
+    lines: {
+      AU: 'Lifeline crisis support', GB: 'Samaritans', NZ: '1737 emotional support',
+      US: '988 Suicide & Crisis Lifeline', NL: '113 Suicide Prevention', FI: 'MIELI crisis helpline in Finnish',
+      JO: 'JCPA suicide prevention hotline', QA: 'National Mental Health Helpline',
+      SA: 'Ministry of Health medical advice', BH: 'Child Helpline for children and young people',
+      OM: 'Al Masarra Hospital psychiatric emergencies',
+    },
+  },
   routes: {
     home: {
       title: 'Home',
@@ -178,16 +249,16 @@ export const en = {
       lead: 'One-on-one sessions, structured groups, a social club and a paid intro consultation, for ages 7 to 25.',
     },
     about: {
-      title: 'About',
+      title: 'About Coach Ali G',
       lead: 'Meet Ali, the coach behind GameNGrow, and how the sessions work.',
     },
     faq: {
-      title: 'FAQ',
+      title: 'Questions parents ask',
       lead: 'Answers about session formats, ages, prices and booking.',
     },
     contact: {
-      title: 'Contact',
-      lead: 'Message the coach on WhatsApp from Australia or Jordan.',
+      title: 'Contact GameNGrow',
+      lead: 'Message Coach Ali G on WhatsApp using either number.',
     },
     book: {
       title: 'Book a Session',
@@ -203,7 +274,7 @@ export const en = {
     },
     crisis: {
       title: 'Crisis support',
-      lead: 'Crisis support resources for each country will be published here before launch.',
+      lead: 'Find emergency numbers and support lines for the country you are in.',
     },
   },
   /** Localized default SEO metadata, per page when the content spec lands. */
@@ -215,6 +286,7 @@ export const en = {
 } satisfies {
   [section: string]: unknown;
   routes: Record<RouteKey, { title: string; lead: string }>;
+  programs: Record<Program, { title: string; lead: string }>;
   formats: Record<Format, { name: string; summary: string }>;
   ageBands: Record<AgeBand, string>;
 };

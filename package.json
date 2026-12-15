@@ -8,12 +8,14 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/finish-export.mts",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint . && npm run lint:copy",
     "lint:copy": "node scripts/check-copy.mts",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@rapideditor/country-coder": "^6.0.0",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -23,8 +25,10 @@
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.5.1",
+    "parse5": "^8.1.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"

@@ -1,0 +1,166 @@
+/* The held sun and moon also work with JavaScript motion paused. */
+.sunbeams, .sunwell { opacity: .78; }
+.sunbeams[data-light-mode=day], .sunwell[data-light-mode=day] { opacity: 1; }
+.moonlight, .evening, .moongate, .moonshade, .sunbeams[data-light-mode=night], .sunwell[data-light-mode=night] { opacity: 0; }
+.moonlight[data-light-mode=night], .evening[data-light-mode=night], .moongate[data-light-mode=night], .moonshade[data-light-mode=night] { opacity: 1; }
+.sundial button:focus-visible::after, .solid:active::before { opacity: 1; }
+.return:active, .text-btn:active, .drawer-item:active, .lang-toggle:active, .nav-link:active { color: #118269; }
+summary:active::after { background: var(--leaf); }
+.filters select:focus { background: #f5ffe7; border-color: #21795b; }
+.skip-entry:active { background: var(--ivy); }
+
+/* Only run a loop when its own region is on screen. */
+@media (prefers-reduced-motion: no-preference) {
+  .loop { animation-duration: 6.7s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; animation-play-state: paused; }
+  .loop.running { animation-play-state: running; }
+  .sunbeams[data-light-mode=cycle], .sunwell[data-light-mode=cycle] { animation-name: daylight; animation-duration: 37s; animation-delay: -7.4s; }
+  .sweep { animation-name: dapple; animation-duration: 18.5s; animation-direction: alternate; animation-delay: -10s; }
+  .breeze { animation-name: bend; animation-duration: 7.3s; }
+  .breeze:last-child { animation-delay: -4.2s; animation-duration: 6.4s; }
+  .fly { rotate: -36deg; animation-name: drift; animation-duration: 8.8s; animation-delay: -3.8s; animation-timing-function: linear; }
+  .fly:nth-child(2) { rotate: -138deg; animation-duration: 13s; animation-delay: -2.8s; }
+  .fly:nth-child(3) { rotate: 174deg; animation-duration: 15.3s; animation-delay: -7s; }
+  .fly:nth-child(4) { rotate: -40deg; animation-duration: 10.6s; animation-delay: -7s; }
+  .brood .fly { rotate: -71deg; }
+  .brood:not(.grown) .fly { animation-name: none; }
+  .brood .fly:nth-child(2) { rotate: -114deg; }
+  .brood .fly:nth-child(3) { rotate: -59deg; }
+  @media (max-width: 939px) { .swarm .fly:nth-child(3) { rotate: -160deg; } }
+  .float { animation-name: hover-pad; animation-duration: 5.7s; }
+  [data-motion=on] .sun, [data-motion=on] .sunbeams, [data-motion=on] .sunwell,
+  [data-motion=on] .moonlight, [data-motion=on] .moongate, [data-motion=on] .evening,
+  [data-motion=on] .moonshade, [data-motion=on] .swarm { transition: opacity .44s ease-in-out; }
+  [data-motion=on] .world .still { transition: none; }
+}
+@keyframes daylight { 0%, 100% { opacity: 1; } 54% { opacity: .42; } }
+@keyframes dapple { from { transform: translateX(-102%); } to { transform: translateX(158%); } }
+@keyframes bend { 0%, 100% { transform: skewX(-2.7deg); } 48% { transform: skewX(3.5deg); } 73% { transform: skewX(.6deg); } }
+@keyframes hover-pad { 0%, 100% { transform: translate(-1px, 3px) rotate(-.5deg); } 50% { transform: translate(1px, -4px) rotate(.5deg); } }
+@keyframes drift {
+  0% { opacity: 0; transform: translate(0, 0) scale(.75); }
+  9% { opacity: .96; }
+  21% { opacity: .48; transform: translate(.23em, -8px) scale(.91); }
+  30% { opacity: 1; }
+  40% { transform: translate(.43em, 13px) scale(1.08); }
+  49% { opacity: .59; }
+  60% { transform: translate(.61em, -19px) scale(.88); opacity: 1; }
+  77% { transform: translate(.82em, -10px); opacity: .53; }
+  84% { opacity: .94; }
+  100% { opacity: 0; transform: translate(1em, 0) scale(.74); }
+}
+
+/* The keys rise in reading order before START lights. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion=on] .pulse.arrival { animation: bloom 1.08s .08s ease-in-out; }
+  [data-motion=on] .step.arrival { animation: settle var(--key-arrival) .06s var(--ease); }
+  [data-motion=on] .step.arrival:nth-child(2) { animation-delay: .13s; }
+  [data-motion=on] .step.arrival:last-child { animation-delay: .2s; }
+  [data-motion=on] .sprout.arrival { animation: sprout .92s .16s var(--ease); }
+  [data-motion=on] .press.arrival { animation: lift .6s .59s ease-in-out; }
+}
+@keyframes settle { 32% { transform: translateY(-7px); } 70% { transform: translateY(2px); } }
+@keyframes sprout { 18% { transform: scale(.77) rotate(14deg); } 70% { transform: scale(1.04) rotate(-2deg); } }
+@keyframes lift { 50% { transform: translateY(-3px) scale(1.07); } }
+
+/* Each plant has a persistent final state. At three visits the new canopy,
+   sunlight, fireflies and the foot of the arch remain visible on return. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion=on] .unfurl.moss, [data-motion=on] .unfurl.moss .patch,
+  [data-motion=on] .unfurl.meadow { transition: transform .86s var(--inout); }
+  [data-motion=on] .shoots i.unfurl, [data-motion=on] .trellis i.unfurl { animation: frond .79s var(--ease); }
+  [data-motion=on] .unfurl.curb::before, [data-motion=on] .unfurl.curb::after { animation: frond .6s var(--ease); }
+  [data-motion=on] .unfurl.harvest { transition: opacity .86s ease-in-out; }
+  [data-motion=on] .unfurl.brood { animation: guide-in .6s ease-in-out; }
+  [data-motion=on] .unfurl.leaf { animation: open-leaf .92s var(--ease); }
+  [data-motion=on] .unfurl.leaf::after { animation: dew .92s ease-in-out; }
+  [data-motion=on] .pulse.flare { animation: bloom .86s ease-in-out; }
+  [data-motion=on] .chamber.reveal { animation: guide-in .23s var(--ease); }
+  [data-motion=on] .step.key-press[aria-current] .cap { animation: key-press var(--key-press) var(--ease); }
+  [data-motion=on] .glide .arch { transition: transform .44s var(--inout); }
+  [data-motion=on] .glide .tagline { transition: opacity .19s; }
+  .portal-set:not(.glide) .arch { transition: none; }
+}
+@keyframes guide-in { from { opacity: 0; } }
+@keyframes frond { from { transform: scale(.66); opacity: 0; } 38% { opacity: 1; } }
+@keyframes panel-in { from { opacity: .62; } }
+@keyframes key-press { 20% { transform: translateY(9%) scale(.96); } 61% { transform: translateY(-2%); } }
+@keyframes open-leaf {
+  0%, 13% { transform: scale(.8); }
+  49% { transform: rotate(-6deg) scale(1.28); }
+  76% { transform: rotate(3deg) scale(1.09); }
+  100% { transform: scale(1.16); }
+}
+@keyframes dew { 0%, 17%, 100% { opacity: 0; } 38% { opacity: .96; } 85% { opacity: .16; } }
+@keyframes bloom { 50% { opacity: .61; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion=on] a, [data-motion=on] button, [data-motion=on] .format-choice input,
+  [data-motion=on] select, [data-motion=on] summary { transition: transform .18s var(--ease); }
+  [data-motion=on] .solid .icon, [data-motion=on] .orb .icon, [data-motion=on] .lang-toggle .icon,
+  [data-motion=on] .return .icon, [data-motion=on] .filters .icon,
+  [data-motion=on] .menu-toggle i, [data-motion=on] .motion-icon,
+  [data-motion=on] .nav-link::after, [data-motion=on] summary::after,
+  [data-motion=on] .sundial button::after,
+  [data-motion=on] .solid::before { transition: opacity .15s, transform .26s var(--ease); }
+  [data-motion=on] .format-choice.chosen input::after { animation: select .36s var(--ease); }
+  [data-motion=on] details[open] p { animation: panel-in .19s var(--ease); }
+  [data-motion=on] .sprout.arrival, [data-motion=on] .press.arrival, [data-motion=on] .step.arrival { transition: none; }
+}
+@keyframes select { 0% { transform: scale(.7); } 58% { transform: scale(1.16); } 100% { transform: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover::after { transform: none; opacity: 1; }
+  .nav-link:hover, .drawer-item:hover, .lang-toggle:hover, .text-btn:hover, .return:hover { color: #118269; }
+  .solid:hover::before, .sundial button:hover::after { opacity: 1; }
+  .skip-entry:hover { background: var(--ivy); }
+  .format-choice:not(.off):hover, .filters select:hover { border-color: var(--ivy); }
+  summary:hover::after { background: #cbf2ae; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* The guide can open under the pointer. */
+  .book-pill .icon, .lang-toggle .icon { will-change: transform; }
+  [data-motion=on] .brand:hover { transform: translateY(-2px) rotate(-1deg); }
+  [data-motion=on] .lang-toggle:hover .icon { transform: rotate(26deg); }
+  [data-motion=on] .filters label:focus-within .icon { transform: rotate(-90deg); }
+  [data-motion=on] .solid:not(.book-pill):hover, [data-motion=on] .filters select:hover { transform: translateY(-2px); }
+  [data-motion=on] .format-choice:not(.off):hover input { transform: scale(1.1); }
+  [data-motion=on] .drawer-item:hover { transform: translateX(calc(4px * var(--sign))); }
+  [data-motion=on] .book-pill:hover .icon { transform: rotate(-8deg) scale(1.08); }
+  [data-motion=on] .solid:hover .forward { transform: translateX(calc(4px * var(--sign))) scaleX(var(--sign)); }
+  [data-motion=on] .return:hover .icon { transform: translateX(calc(-4px * var(--sign))) scaleX(calc(-1 * var(--sign))); }
+  [data-motion=on] .text-btn:hover { transform: translateY(-1px); }
+  [data-motion=on] .orb:hover .icon { transform: rotate(13deg) scale(1.12); }
+  [data-motion=on] .motion-toggle:hover .motion-icon { transform: scale(1.14); }
+  [data-motion=on] .step:not(:active,[aria-current]):hover .cap { transform: translateY(-4%); }
+}
+/* A tap gets the pressed colour, followed by its own pad, key or choice
+   animation. Reserve the extra down/up tween for fine pointers. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-motion=on] button:not(.emblem,.step,.return,.book-pill,.orb):active, [data-motion=on] a:not(.lang-toggle):active, [data-motion=on] select:active,
+  [data-motion=on] summary:active { transform: translateY(2px) scale(.967); transition-duration: .1s; }
+  [data-motion=on] .format-choice:not(.off):active input { transform: scale(.96); transition-duration: .1s; }
+}
+
+/* The sky and the meadow continue beyond the frame during a camera move.
+   Cover the garden with sunlight before resetting the travelling layers. */
+
+.departing, .departing .flight, .departing .beyond { will-change: transform; }
+.world.over-foot { z-index: 2; }
+.over-foot::before { content: ''; position: absolute; z-index: -3; inset: 100% 0 -60%; background: linear-gradient(#104e39, #295d3d); }
+.far-door {
+  opacity: 0; background: radial-gradient(ellipse 23% 29% at 50% 51%, #fffcd0 30%, #ffe997a8 64%, transparent),
+    radial-gradient(ellipse 48% 51% at 50% 51%, #fff9bf 8%, #edffac8a 31%, #3ad1bb9c 56%, transparent 96%);
+}
+.far-door::before { content: ''; position: absolute; inset: 34% 36% 33%; border-radius: 50% 50% 0 0 / 31% 31% 0 0; background: linear-gradient(#ffeb93c4,#fffecd 48%,#fffffa); border: 2px solid #fffbd5; outline: 1px solid #fff7bdbd; outline-offset: calc(var(--aw)*.036); }
+.far-door::after { content: ''; position: absolute; inset: 66.7% 9% 5%; background: linear-gradient(#fffce3,#ffdc8b85 41%,transparent); clip-path: polygon(33% 0,67% 0,100% 100%,0 100%); }
+.crossing, .wash { position: absolute; inset: 0; overflow: clip; }
+.crossing { position: fixed; z-index: 130; touch-action: none; overflow: auto; overscroll-behavior: contain; }
+.crossing.filled .wash { opacity: 1; }
+.skip-entry { z-index: 1; }
+.wash { background: radial-gradient(ellipse at 50% 50%, #fffef0 13%, #fff4c1 52%, #97efc8); opacity: 0; will-change: opacity; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion=on] .walking .wash { animation: spill .418s .682s linear both; }
+  [data-motion=on] .walking.short .wash { animation: spill .39s ease-in-out both; }
+  [data-motion=on] .crossing.leaving { animation: uncover .33s ease-out both; }
+}
+@keyframes spill { from { opacity: 0; } to { opacity: 1; } }
+@keyframes uncover { from { opacity: 1; } to { opacity: 0; } }

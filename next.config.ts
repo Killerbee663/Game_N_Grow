@@ -5,6 +5,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
+  serverExternalPackages: ['esbuild'],
   // A static export has no image optimization server. Images ship as committed, already sized WebP files.
   images: { unoptimized: true },
 };

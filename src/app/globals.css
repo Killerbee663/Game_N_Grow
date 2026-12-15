@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+@import '../components/arcade/site.css';
+@import '../components/arcade/motion.css';
+@import '../components/arcade/console.css';
 
 /* Applies a utility on Arabic pages only, such as `ar:font-extrabold`. */
 @custom-variant ar (&:lang(ar));
@@ -23,72 +26,15 @@
   --breakpoint-nav: 56.25rem;
 }
 
-/* The display and body faces switch to Cairo on Arabic pages, so the utilities read the page's variables. */
-@theme inline {
-  --font-display: var(--display);
-  --font-sans: var(--body);
-  --font-latin: var(--font-plex), system-ui, 'Segoe UI', sans-serif;
-  --font-arabic: var(--font-cairo), 'Segoe UI', Tahoma, sans-serif;
-}
-
 :root {
-  /* The header's height at the default text size. Enlarged text can wrap the header onto more rows,
-     so the header writes its real height to `--bar-h`. */
-  --bar-min-h: 56px;
-  --bar-h: var(--bar-min-h);
-  --display: var(--font-anton), Impact, 'Arial Narrow Bold', sans-serif;
-  --body: var(--font-plex), system-ui, 'Segoe UI', sans-serif;
-  color-scheme: dark;
-  scroll-padding-block-start: calc(var(--bar-h) + 10px);
-
-  /* Motion tokens: the shared easing curves and interaction durations. The doorway walk reads the curves at
-     run time. Its choreography timings live in `components/doorway-walk.ts`, and the Home opening's
-     one-off keyframe timings in `components/home-doorway.module.css`. */
-  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-push: cubic-bezier(0.6, 0, 0.85, 0.3);
-  --ease-part: cubic-bezier(0.5, 0, 0.75, 0);
-  --motion-press: 140ms;
-  --motion-hover: 250ms;
+  --key-lift: .16s;
+  --key-down: .06s;
+  --key-press: .31s;
+  --key-arrival: .52s;
+  --ease-glide: var(--ease);
   --motion-page-out: 120ms;
   --motion-page: 260ms;
   --motion-reveal: 600ms;
-  --motion-glow: 4.8s;
-
-  /* The light on the far side of the doorway, shared by the Home doorway and the portal walk. */
-  --door-light: radial-gradient(ellipse 75% 75% at 50% 60%, #d8efce 0%, #95cebb 45%, #568d79 78%, #18372f 100%);
-}
-
-:root[data-walking] {
-  cursor: progress;
-}
-
-:root:lang(ar) {
-  --display: var(--font-cairo), 'Segoe UI', Tahoma, sans-serif;
-  --body: var(--font-cairo), 'Segoe UI', Tahoma, sans-serif;
-}
-
-@media (width >= 56.25rem) {
-  :root {
-    --bar-min-h: 62px;
-  }
-}
-
-@layer base {
-  :focus-visible {
-    outline: 3px solid var(--color-leaf-hi);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    ::before,
-    ::after {
-      transition-duration: 0.01ms !important;
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-    }
-  }
 }
 
 /* Motion is opt-in: every rule that moves something sits inside this query, so reduced motion is the default. */
@@ -98,11 +44,11 @@
   [data-reveal] {
     transition:
       opacity var(--motion-reveal) var(--ease-glide),
-      translate var(--motion-reveal) var(--ease-glide);
+      transform var(--motion-reveal) var(--ease-glide);
   }
   [data-reveal='waiting'] {
     opacity: 0;
-    translate: 0 1.25rem;
+    transform: translateY(1.25rem);
   }
 
   /* Page changes cross-fade the main content. The header has its own snapshot, held still and above the
@@ -152,6 +98,6 @@
 @keyframes page-in {
   from {
     opacity: 0;
-    translate: 0 8px;
+    transform: translateY(8px);
   }
 }

@@ -4,8 +4,8 @@
  * as "coming soon" instead of a link.
  */
 export const whatsappNumbers: Record<'australia' | 'jordan', string | undefined> = {
-  australia: undefined,
-  jordan: undefined,
+  australia: '61424345838',
+  jordan: '962777735838',
 };
 
 /** The `wa.me` chat link for a number, or undefined while the number is missing. */
