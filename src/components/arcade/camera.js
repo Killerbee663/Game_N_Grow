@@ -71,11 +71,20 @@ export function camera({ $, world, inactive, toy }) {
     toy.centre(glide);
   }
   function track(on) {
+    if (!!active === !!on) return;
     active = on;
-    if (!active) release();
+    if (on) {
+      document.addEventListener('pointermove', steer, {passive:true});
+      document.addEventListener('pointerdown', press, {passive:true});
+      document.addEventListener('pointerup', lift, {passive:true});
+    } else {
+      document.removeEventListener('pointermove', steer);
+      document.removeEventListener('pointerdown', press);
+      document.removeEventListener('pointerup', lift);
+      release();
+    }
   }
-  document.addEventListener('pointermove', steer, {passive:true});
-  document.addEventListener('pointerdown', e => {
+  function press(e) {
     if (!e.isPrimary || e.pointerType !== 'touch') return;
     clearTimeout(rest);
     finger = e.pointerId;
@@ -85,12 +94,12 @@ export function camera({ $, world, inactive, toy }) {
     else requestAnimationFrame(() => {
       if (finger === e.pointerId && !pending) steer(e);
     });
-  }, {passive:true});
-  document.addEventListener('pointerup', e => {
+  }
+  function lift(e) {
     if (finger !== e.pointerId) return;
     finger = null;
     rest = setTimeout(() => release(true), 550);
-  }, {passive:true});
+  }
   document.addEventListener('pointercancel', () => release(true), {passive:true});
   document.documentElement.addEventListener('pointerleave', e => {
     if (e.pointerType !== 'touch') release(true);

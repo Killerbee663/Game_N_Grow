@@ -173,7 +173,10 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
       if (keyboard || focus) (focus ?? heading).focus({ preventScroll: true });
       position(animate);
       if (animate) later(() => grow(true));
-      else grow(false);
+      else if (!keyboard && !focus && still()) {
+        // Commit the final garden state separately from the compact key layout.
+        later(() => later(() => grow(false)));
+      } else grow(false);
     }
     function reveal() {
       // Reset the stored scroll position before the panel changes layout.
