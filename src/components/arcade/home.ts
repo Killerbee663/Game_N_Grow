@@ -86,7 +86,7 @@ function leave() {
   for (const layer of scenery) if (layer !== keys) layer.classList.remove('covered');
   trigger = undefined;
   if (!chamber.hasAttribute('aria-hidden')) chamber.classList.remove('covered');
-  if (still() || !wasOpen) {
+  if (!wasOpen) {
     for (const layer of [keys, ...details, chamber, footer]) layer.classList.remove('covered');
     garden.refresh(true);
   } else paint = requestAnimationFrame(() => reveal([keys, ...details, chamber, footer]));
@@ -131,7 +131,7 @@ function enter(from: HTMLElement, event: MouseEvent) {
   trigger = from;
   cancelAnimationFrame(paint);
   const plain = event.detail && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
-  if (!plain || still()) {
+  if (!plain) {
     guide.settleGate();
     return arrive();
   }
@@ -140,10 +140,11 @@ function enter(from: HTMLElement, event: MouseEvent) {
   timer = window.setTimeout(startWalk, 0);
 }
 function startWalk() {
-  for (const layer of [keys, ...details, chamber, footer]) layer.classList.remove('covered');
   guide.settleGate();
+  if (still()) return arrive();
+  for (const layer of [keys, ...details, chamber, footer]) layer.classList.remove('covered');
   const shot = garden.camera.frame();
-  if (!shot || shot.offstage || still()) return arrive();
+  if (!shot || shot.offstage) return arrive();
   garden.settle(true);
   crossing.hidden = false;
   timer = window.setTimeout(arrive, 1500);

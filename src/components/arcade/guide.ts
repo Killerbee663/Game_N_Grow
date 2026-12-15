@@ -123,6 +123,7 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
 
   // Each frame does one piece of work. Finish synchronously for keyboard input.
   let timer = 0;
+  let pendingInput = 0;
   function later(action: () => void) {
     timer = requestAnimationFrame(() => {
       timer = 0;
@@ -130,6 +131,8 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     });
   }
   function cancel() {
+    clearTimeout(pendingInput);
+    pendingInput = 0;
     cancelAnimationFrame(timer);
     timer = 0;
   }
@@ -187,7 +190,7 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     else reveal();
   }
   function finish() {
-    if (!timer) return;
+    if (!timer && !pendingInput) return;
     cancel();
     syncKeys(false);
     present(false, false);
@@ -200,9 +203,14 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     if (scrollY) scrollTo(0, 0);
     if (document.activeElement instanceof HTMLElement && (title.contains(document.activeElement) || chamber.contains(document.activeElement))) document.activeElement.blur();
     current = step;
-    if (keyboard || still() || focus) {
+    if (keyboard || focus) {
       syncKeys(false);
       return present(false, keyboard, focus);
+    }
+    if (still()) {
+      // Render the final state without playing the guide transition.
+      pendingInput = window.setTimeout(finish, 0);
+      return;
     }
     const select = () => { syncKeys(true); later(() => present(true, false)); };
     if (step && compact.matches && chamber.hasAttribute('aria-hidden')) {
