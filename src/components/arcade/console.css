@@ -192,7 +192,8 @@
     padding: 3px 6px;
   }
   .shelved.steps::before { inset: 0; transform: none; border-radius: 1.2em; background: linear-gradient(#154458, #0b203b); box-shadow: inset 0 2px 2px #77d4cd, 0 4px 5px #102e3540; }
-  .shelved.steps::after, .shelved .order { display: none; }
+  /* Keep the engraved numbers and grass laid out for the return to Home. */
+  .shelved.steps::after, .shelved .order { opacity: 0; }
   .shelved .step { flex-direction: row; justify-content: start; gap: 12px; padding-inline: 13px; border-radius: 14px; }
   /* Keep the small caption pre-shaped. Changing the console shouldn't reflow Arabic text. */
   .step .short-label { position: absolute; opacity: 0; font-size: clamp(14px, 4vw, 17px); }

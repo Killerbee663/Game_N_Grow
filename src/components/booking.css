@@ -4,7 +4,7 @@
   margin: 0; border: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain;
   background: var(--paper); color: var(--ink); scroll-padding-block: 88px 24px;
 }
-.covered, .room:not(.framed) .room-side, .room:not(.ready) #booking { content-visibility: hidden; }
+.covered, .room:not(.framed) .room-side, .room[open]:not(.ready) #booking { content-visibility: hidden; }
 .room:not(.ready) :is(.room-head,.return) { content-visibility: hidden; contain-intrinsic-block-size: 44px; }
 .room:not(.ready) .room-inner { contain: layout style; }
 .foot.covered { contain-intrinsic-block-size: auto 320px; }

@@ -58,8 +58,8 @@ function reveal(layers: HTMLElement[], index = 0) {
   });
 }
 function endWalk() {
-  if (crossing.hidden) return;
   clearTimeout(timer);
+  if (crossing.hidden) return;
   crossing.hidden = true;
   crossing.classList.remove('walking');
   garden.camera.finish();
@@ -106,6 +106,7 @@ function frameRoom() {
 }
 function arrive() {
   if (!trigger || room.open) return;
+  clearTimeout(timer);
   if (!footer.contains(trigger) && !scrollY) footer.classList.add('covered');
   world.classList.add('covered');
   header.classList.add('covered');
@@ -121,18 +122,27 @@ function arrive() {
   });
 }
 function enter(from: HTMLElement, event: MouseEvent) {
-  if (walking()) return;
+  if (trigger) return;
   if (!room.showModal) {
     location.assign(bookingHref(locale, selection().format));
     return;
   }
   trigger = from;
   cancelAnimationFrame(paint);
+  const plain = event.detail && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
+  if (!plain || still()) {
+    guide.settleGate();
+    return arrive();
+  }
+  // A first tap can include hit testing, hover and native focus in one task.
+  // Leave the camera setup and Skip focus to the next task, before the walk.
+  timer = window.setTimeout(startWalk, 0);
+}
+function startWalk() {
   for (const layer of [...details, chamber, footer]) layer.classList.remove('covered');
   guide.settleGate();
-  const plain = event.detail && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
-  const shot = plain && !still() && garden.camera.frame();
-  if (!shot || shot.offstage) return arrive();
+  const shot = garden.camera.frame();
+  if (!shot || shot.offstage || still()) return arrive();
   garden.settle(true);
   crossing.hidden = false;
   timer = window.setTimeout(arrive, 1500);
@@ -150,10 +160,10 @@ function finishWalk() {
 crossing.addEventListener('animationend', e => { if (e.animationName === 'spill') finishWalk(); });
 crossing.addEventListener('click', finishWalk);
 document.addEventListener('keydown', e => {
-  if (crossing.hidden || room.open) return;
+  if (!trigger || room.open) return;
   if (e.key === 'Tab' || e.key === 'Escape') e.preventDefault();
   if (e.key === 'Escape') leave();
-});
+}, { capture: true });
 for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-book]')) {
   link.setAttribute('aria-haspopup', 'dialog');
   link.setAttribute('aria-controls', room.id);
@@ -164,7 +174,7 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-book]'))
   });
 }
 // A cached document retains the open room and review when the booker returns.
-window.addEventListener('pagehide', () => { if (!crossing.hidden && !room.open) leave(); });
+window.addEventListener('pagehide', () => { if (trigger && !room.open) leave(); });
 window.addEventListener('resize', arrive);
 
 const layers = [...world.querySelectorAll('[data-light-mode], .sun, .harvest')];

@@ -116,6 +116,7 @@ export function camera({ $, world, inactive, toy }) {
   // requested, while the light and Skip control are coming into view.
   let normal, thumbnail;
   const fade = [{opacity:1},{opacity:0}];
+  const bar = $('.topbar');
   function frame() {
     if (!door.animate) return null;
     const rect = door.getBoundingClientRect();
@@ -124,7 +125,7 @@ export function camera({ $, world, inactive, toy }) {
     return {
       origin: `${cx-area.left}px ${cy-area.top}px`, x: w/2 - cx, y: h/2 - cy,
       offstage: !rect.width || !rect.height || rect.right <= 0 || rect.left >= w ||
-        rect.top >= h || rect.bottom <= $('.topbar').getBoundingClientRect().bottom,
+        rect.top >= h || rect.bottom <= bar.getBoundingClientRect().bottom,
       small: rect.width < 100, scrolled: scrollY > 0,
       guide: chamber.hasAttribute('aria-hidden') ? $('.title') : chamber,
     };
