@@ -31,7 +31,7 @@ export function BookingForm({ locale }: { locale: Locale }) {
   const account = process.env.NEXT_PUBLIC_CAL_ACCOUNT;
   const contact = <a className="text-btn" href={routeHref('contact', locale)}>{text.fallback}</a>;
 
-  return <form id="booking" autoComplete="off" method="dialog" noValidate data-calendar={account} data-required={text.required}>
+  return <form id="booking" autoComplete="off" method="dialog" noValidate data-calendar={account} data-required={text.required} data-changed={text.bandChanged}>
     <div data-details="">
       <div className="booking-fields">
         <label>{text.birth}<input id="birth" type="date" required aria-describedby="age-note" /></label>

@@ -167,6 +167,7 @@ export const en = {
     parent: 'Parent or guardian', adult: 'I’m booking for myself',
     ageNote: 'We check the player’s age on the earliest session date, 7 days from today.',
     invalid: 'Enter a valid date of birth.', tooYoung: 'Coaching starts at age 7.',
+    bandChanged: "The player's age band has changed. Review the available sessions and confirm the agreements again.",
     needsAdult: 'Players aged 18 or over book for themselves. Choose "I’m booking for myself".',
     needsParent: 'A parent or guardian must book for anyone under 18.',
     program: 'Program', club: 'Club', language: 'Session language',

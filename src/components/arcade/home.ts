@@ -117,7 +117,8 @@ function arrive() {
   if (document.activeElement !== heading) heading.focus({ preventScroll: true });
   const { format, country } = selection();
   booking.start(format, country);
-  room.classList.add('ready');
+  // Focus stays in the activating event. Lay out the form in a separate task.
+  timer = window.setTimeout(() => room.classList.add('ready'), 0);
   paint = requestAnimationFrame(() => {
     paint = requestAnimationFrame(frameRoom);
   });
@@ -131,7 +132,12 @@ function enter(from: HTMLElement, event: MouseEvent) {
   trigger = from;
   cancelAnimationFrame(paint);
   const plain = event.detail && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
-  if (!plain) {
+  if (!plain || still()) {
+    guide.settleGate();
+    return arrive();
+  }
+  const shot = garden.camera.frame();
+  if (!shot || shot.offstage) {
     guide.settleGate();
     return arrive();
   }
@@ -162,6 +168,7 @@ function finishWalk() {
 crossing.addEventListener('animationend', e => { if (e.animationName === 'spill') finishWalk(); });
 crossing.addEventListener('click', finishWalk);
 document.addEventListener('keydown', e => {
+  if (room.open && e.key === 'Tab') room.classList.add('ready');
   if (!trigger || room.open) return;
   if (e.key === 'Tab' || e.key === 'Escape') e.preventDefault();
   if (e.key === 'Escape') leave();

@@ -122,16 +122,7 @@ export function setupBooking(locale: Locale) {
   function submit(event: SubmitEvent) {
     event.preventDefault();
     clearError();
-    if (reviewed) {
-      if (review.hidden || !form.dataset.calendar) return;
-      const reference = bookingReference();
-      const href = bookingLink(form.dataset.calendar, reviewed, reference);
-      try {
-        sessionStorage.setItem('gamengrow.payment', JSON.stringify({ reference, country: reviewed.country, format: reviewed.session.format }));
-      } catch { /* The booking email also links to payment. */ }
-      location.assign(href);
-      return;
-    }
+    if (reviewed && (review.hidden || !form.dataset.calendar)) return;
     if (!birth.value) return fail(birth, error.dataset.invalid);
     const who = booker.value;
     if (who !== 'parent' && who !== 'adult') return fail(booker);
@@ -140,7 +131,22 @@ export function setupBooking(locale: Locale) {
       resetOffers();
       return fail(age === 'invalid' || age === 'tooYoung' ? birth : booker, error.dataset[age]);
     }
-    if (age !== band) return showOffers(age);
+    // A review can survive midnight, including a trip back from the calendar.
+    if (age !== band) {
+      const changed = !!reviewed;
+      showOffers(age);
+      if (changed) error.textContent = form.dataset.changed!;
+      return;
+    }
+    if (reviewed) {
+      const reference = bookingReference();
+      const href = bookingLink(form.dataset.calendar!, reviewed, reference);
+      try {
+        sessionStorage.setItem('gamengrow.payment', JSON.stringify({ reference, country: reviewed.country, format: reviewed.session.format }));
+      } catch { /* The booking email also links to payment. */ }
+      location.assign(href);
+      return;
+    }
     finishOffers();
     const missing = form.querySelector<HTMLElement>(':is(input,select):invalid');
     if (missing) return fail(missing);
