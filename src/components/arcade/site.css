@@ -318,6 +318,10 @@ h3 { font-size: 20px; font-weight: 850; line-height: 1.45; }
   .chamber .age-guidance { font-size: 13px; margin-block: 7px; }
   .chamber .format-choice { padding-inline: 8px; }
 }
+@media (max-width: 319px) {
+  .guide-head { flex-wrap: wrap; }
+  .guide-head .return { white-space: normal; }
+}
 .filters label { display: flex; flex-wrap: wrap; align-items: center; align-content: end; }
 .filters select { flex: 0 0 100%; }
 @media (max-width: 344px) {

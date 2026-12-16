@@ -4,7 +4,7 @@ const steps = ['how', 'formats', 'book'] as const;
 type Step = typeof steps[number];
 type Garden = ReturnType<typeof motion>;
 
-export function setupGuide(world: HTMLElement, garden: Garden, still: () => boolean, book: (from: HTMLElement, keyboard: boolean) => void) {
+export function setupGuide(world: HTMLElement, garden: Garden, still: () => boolean, book: (from: HTMLElement, event: MouseEvent) => void) {
   const one = (selector: string) => world.querySelector<HTMLElement>(selector)!;
   const all = (selector: string) => [...world.querySelectorAll<HTMLElement>(selector)];
   const compact = matchMedia('(max-width: 939px)');
@@ -108,6 +108,9 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     const action = current || !pending ? label : pending === 'how'
       ? world.dataset.startLabel! : panels[steps.indexOf(pending)].dataset.title;
     start.ariaLabel = `${start.textContent}: ${action}`;
+    const booking = !current && !pending;
+    start.ariaHasPopup = booking ? 'dialog' : null;
+    start.setAttribute('aria-controls', booking ? 'room' : 'chamber');
   }
   function position(animate = false) {
     const reading = compact.matches && !!current;
@@ -120,6 +123,7 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
 
   // Each frame does one piece of work. Finish synchronously for keyboard input.
   let timer = 0;
+  let pendingInput = 0;
   function later(action: () => void) {
     timer = requestAnimationFrame(() => {
       timer = 0;
@@ -127,6 +131,8 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     });
   }
   function cancel() {
+    clearTimeout(pendingInput);
+    pendingInput = 0;
     cancelAnimationFrame(timer);
     timer = 0;
   }
@@ -164,13 +170,17 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     const number = count.dataset.count!.replace('{n}', String(index + 1));
     if (count.textContent !== number) count.textContent = number;
     function place() {
-      panel.scrollTop = 0;
       if (keyboard || focus) (focus ?? heading).focus({ preventScroll: true });
       position(animate);
       if (animate) later(() => grow(true));
-      else grow(false);
+      else if (!keyboard && !focus && still()) {
+        // Commit the final garden state separately from the compact key layout.
+        later(() => later(() => grow(false)));
+      } else grow(false);
     }
     function reveal() {
+      // Reset the stored scroll position before the panel changes layout.
+      panel.scrollTop = 0;
       back.tabIndex = 0;
       chamber.removeAttribute('aria-hidden');
       chamber.classList.toggle('reveal', animate);
@@ -183,21 +193,27 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     else reveal();
   }
   function finish() {
-    if (!timer) return;
+    if (!timer && !pendingInput) return;
     cancel();
     syncKeys(false);
     present(false, false);
   }
   function show(step: Step | undefined, keyboard: boolean, trigger?: HTMLElement, focus?: HTMLElement) {
     cancel();
+    chamber.classList.remove('covered');
     garden.settle(true);
     if (trigger) from = trigger;
     if (scrollY) scrollTo(0, 0);
     if (document.activeElement instanceof HTMLElement && (title.contains(document.activeElement) || chamber.contains(document.activeElement))) document.activeElement.blur();
     current = step;
-    if (keyboard || still() || focus) {
+    if (keyboard || focus) {
       syncKeys(false);
       return present(false, keyboard, focus);
+    }
+    if (still()) {
+      // Render the final state without playing the guide transition.
+      pendingInput = window.setTimeout(finish, 0);
+      return;
     }
     const select = () => { syncKeys(true); later(() => present(true, false)); };
     if (step && compact.matches && chamber.hasAttribute('aria-hidden')) {
@@ -205,6 +221,10 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
         title.setAttribute('aria-hidden', 'true');
         later(() => { trail.classList.add('shelved'); later(select); });
       });
+    } else if (!step) {
+      // A quick return can still be painting the guide. Let that frame
+      // finish before updating the checks and changing the key layout.
+      later(() => later(select));
     } else later(select);
   }
   keys.forEach((key, i) => key.addEventListener('click', e => show(steps[i], !e.detail, key)));
@@ -221,7 +241,7 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     lastStart = e.timeStamp;
     if (current) show(undefined, !e.detail, start);
     else if (next()) show(next(), !e.detail, start);
-    else book(start, !e.detail);
+    else book(start, e);
   });
   trail.addEventListener('keydown', e => {
     const index = keys.findIndex(key => key === e.target);
@@ -233,7 +253,7 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     keys[(index + delta + keys.length) % keys.length].focus();
   });
   document.addEventListener('keydown', e => {
-    if (e.defaultPrevented || world.inert) return;
+    if (e.defaultPrevented || world.hasAttribute('aria-hidden') || (e.target instanceof Element && e.target.closest('dialog'))) return;
     if (e.key === 'Tab') finish();
     if (e.key === 'Escape' && current) show(undefined, true);
   });

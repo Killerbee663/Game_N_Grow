@@ -71,11 +71,20 @@ export function camera({ $, world, inactive, toy }) {
     toy.centre(glide);
   }
   function track(on) {
+    if (!!active === !!on) return;
     active = on;
-    if (!active) release();
+    if (on) {
+      document.addEventListener('pointermove', steer, {passive:true});
+      document.addEventListener('pointerdown', press, {passive:true});
+      document.addEventListener('pointerup', lift, {passive:true});
+    } else {
+      document.removeEventListener('pointermove', steer);
+      document.removeEventListener('pointerdown', press);
+      document.removeEventListener('pointerup', lift);
+      release();
+    }
   }
-  document.addEventListener('pointermove', steer, {passive:true});
-  document.addEventListener('pointerdown', e => {
+  function press(e) {
     if (!e.isPrimary || e.pointerType !== 'touch') return;
     clearTimeout(rest);
     finger = e.pointerId;
@@ -85,12 +94,12 @@ export function camera({ $, world, inactive, toy }) {
     else requestAnimationFrame(() => {
       if (finger === e.pointerId && !pending) steer(e);
     });
-  }, {passive:true});
-  document.addEventListener('pointerup', e => {
+  }
+  function lift(e) {
     if (finger !== e.pointerId) return;
     finger = null;
     rest = setTimeout(() => release(true), 550);
-  }, {passive:true});
+  }
   document.addEventListener('pointercancel', () => release(true), {passive:true});
   document.documentElement.addEventListener('pointerleave', e => {
     if (e.pointerType !== 'touch') release(true);
@@ -116,14 +125,16 @@ export function camera({ $, world, inactive, toy }) {
   // requested, while the light and Skip control are coming into view.
   let normal, thumbnail;
   const fade = [{opacity:1},{opacity:0}];
+  const bar = $('.topbar');
   function frame() {
     if (!door.animate) return null;
     const rect = door.getBoundingClientRect();
+    if (!rect.width || !rect.height || rect.right <= 0 || rect.left >= w ||
+        rect.top >= h || rect.bottom <= bar.getBoundingClientRect().bottom) return null;
     const area = flight.getBoundingClientRect();
     const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
     return {
       origin: `${cx-area.left}px ${cy-area.top}px`, x: w/2 - cx, y: h/2 - cy,
-      offstage: rect.top > h || rect.bottom < $('.topbar').getBoundingClientRect().bottom,
       small: rect.width < 100, scrolled: scrollY > 0,
       guide: chamber.hasAttribute('aria-hidden') ? $('.title') : chamber,
     };
@@ -153,7 +164,6 @@ export function camera({ $, world, inactive, toy }) {
       clips.push(node.animate(frames, {duration:length*1100, delay:start*1100, easing, fill:'forwards'}));
     };
     function stride() {
-      if (shot.offstage) return crossing.classList.add('short','walking');
       if (shot.small) thumbnail ??= tracks(10);
       else normal ??= tracks(3);
       station.classList.add('departing');

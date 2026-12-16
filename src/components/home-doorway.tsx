@@ -1,8 +1,11 @@
+import Image from 'next/image';
 import { getDictionary } from '../content';
 import type { Locale } from '../lib/locale';
 import { ageBands, formatDetails, formats, listedCountries } from '../lib/booking-rules';
 import { bookingHref, howItWorksId, routeHref } from '../lib/routes';
 import { Artwork } from './arcade/artwork';
+import { BookingForm, RoomSide } from './booking-form';
+import './arcade/inner.css';
 import './arcade/garden.css';
 import './arcade/visitor.css';
 
@@ -105,6 +108,23 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
       <div className="wash" aria-hidden="true" />
       <button className="skip-entry">{copy.a11y.skipWalk}</button>
     </div>
+    <dialog className="room" id="room" aria-labelledby="room-title">
+      <div className="room-page">
+        <RoomSide />
+        <div className="room-inner">
+          <header className="room-head">
+            <Image src="/arcade/wordmark.webp" width={185} height={42} alt={brand.name} />
+            <button data-close="">{copy.booking.close}<svg className="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+          </header>
+          <div className="room-intro">
+            <h2 id="room-title" tabIndex={-1}>{nav.book}</h2>
+            <p>{home.policy}</p>
+          </div>
+          <BookingForm locale={locale} />
+          <button className="return" data-close=""><Arrow back />{copy.booking.back}</button>
+        </div>
+      </div>
+    </dialog>
     <script defer src="/arcade.js" />
   </>;
 }

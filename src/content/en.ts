@@ -26,7 +26,7 @@ export const en = {
     mobileNav: 'Mobile menu',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
-    /** The button that skips the walk through the Home doorway into the Booking page. */
+    /** The button that skips the walk through the Home doorway into the booking room. */
     skipWalk: 'Skip animation',
   },
   /** Shell navigation: the six fixed items, with Book a Session last. */
@@ -160,6 +160,25 @@ export const en = {
         cta: 'Go to booking',
       },
     },
+  },
+  booking: {
+    close: 'Close', back: 'Back to the doorway', next: 'Continue', edit: 'Edit details',
+    birth: "Player's date of birth", booker: 'Who is booking?',
+    parent: 'Parent or guardian', adult: 'I’m booking for myself',
+    ageNote: 'We check the player’s age on the earliest session date, 7 days from today.',
+    invalid: 'Enter a valid date of birth.', tooYoung: 'Coaching starts at age 7.',
+    bandChanged: "The player's age band has changed. Review the available sessions and confirm the agreements again.",
+    needsAdult: 'Players aged 18 or over book for themselves. Choose "I’m booking for myself".',
+    needsParent: 'A parent or guardian must book for anyone under 18.',
+    program: 'Program', club: 'Club', language: 'Session language',
+    consent: 'I am the player’s parent or guardian and give permission for coaching.',
+    terms: 'I agree to the terms of service.', cancellation: 'I agree to the cancellation policy.',
+    crisis: 'I understand that GameNGrow is not an emergency service.',
+    review: 'Review session', calendar: 'Choose a time on Cal.com',
+    pending: 'The calendar is not open yet. No booking has been made.',
+    fallback: 'To check availability, contact Coach Ali G.',
+    confirm: 'Choose a time and enter your contact details on Cal.com. You’ll need to enter the date of birth again there.',
+    required: 'Complete this field to continue.',
   },
   /** Format names and one-line summaries, used wherever a Format is offered. */
   formats: {

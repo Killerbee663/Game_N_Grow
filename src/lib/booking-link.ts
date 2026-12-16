@@ -1,0 +1,41 @@
+import { eventSlug, type AgeBand, type Booker, type Session } from './booking-rules';
+import type { Locale } from './locale';
+
+const alphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+
+export function bookingReference(random = (bytes: Uint8Array) => crypto.getRandomValues(bytes)) {
+  let code = '';
+  const bytes = new Uint8Array(6);
+  while (code.length < 6) {
+    random(bytes);
+    for (const byte of bytes) {
+      // Discard the partial last set to give every character the same chance.
+      if (byte < 248) code += alphabet[byte % alphabet.length];
+      if (code.length === 6) break;
+    }
+  }
+  return `GNG-${code}`;
+}
+
+export interface Booking {
+  band: AgeBand;
+  booker: Booker;
+  session: Session;
+  country: string;
+  language: Locale;
+}
+
+/** Called only after required agreements pass validation. Never serialize the form. */
+export function bookingLink(account: string, booking: Booking, reference: string) {
+  const { band, booker, country, language, session } = booking;
+  const slug = eventSlug(band, session);
+  if (!account || !slug) throw Error('Missing calendar event');
+  const url = new URL(`https://cal.com/${account}/${slug}`);
+  url.search = new URLSearchParams({
+    ageBand: band, format: session.format, country, language, reference, booker,
+    ...('program' in session ? { program: session.program } : {}),
+    ...(booker === 'parent' ? { consent: 'true' } : {}),
+    terms: 'true', cancellation: 'true', crisis: 'true',
+  }).toString();
+  return url.href;
+}

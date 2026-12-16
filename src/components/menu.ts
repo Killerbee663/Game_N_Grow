@@ -5,7 +5,13 @@ export function setupMenu() {
   const drawer = document.getElementById('drawer')!;
   const desktop = matchMedia('(min-width: 940px)');
   const observer = new ResizeObserver(([entry]) => {
-    document.documentElement.style.setProperty('--bar-h', `${entry.contentRect.height}px`);
+    // CSS already reserves the minimum height. Writing it back on first
+    // paint would recalculate inherited styles across the entire scene.
+    const height = entry.contentRect.height;
+    const minimum = parseFloat(getComputedStyle(header).minHeight);
+    const style = document.documentElement.style;
+    if (height > minimum + 0.5) style.setProperty('--bar-h', `${height}px`);
+    else style.removeProperty('--bar-h');
   });
   observer.observe(header);
 
