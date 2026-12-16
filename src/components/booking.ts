@@ -1,4 +1,4 @@
-import { bookingLink, bookingReference, type Booking } from '../lib/booking-link';
+import { bookingLink, bookingReference, paymentStorageKey, type Booking } from '../lib/booking-link';
 import { bookingBand, formats, formatPrice, offersFor, priceFor, type AgeBand, type Format, type Session } from '../lib/booking-rules';
 import type { Locale } from '../lib/locale';
 
@@ -142,7 +142,7 @@ export function setupBooking(locale: Locale) {
       const reference = bookingReference();
       const href = bookingLink(form.dataset.calendar!, reviewed, reference);
       try {
-        sessionStorage.setItem('gamengrow.payment', JSON.stringify({ reference, country: reviewed.country, format: reviewed.session.format }));
+        sessionStorage.setItem(paymentStorageKey, JSON.stringify({ reference, country: reviewed.country, format: reviewed.session.format }));
       } catch { /* The booking email also links to payment. */ }
       location.assign(href);
       return;
