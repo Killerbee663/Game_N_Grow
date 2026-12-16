@@ -2,6 +2,8 @@ import { eventSlug, type AgeBand, type Booker, type Session } from './booking-ru
 import type { Locale } from './locale';
 
 const alphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+export const paymentStorageKey = 'gamengrow.payment';
+export const referencePattern = new RegExp(`^GNG-[${alphabet}]{6}$`);
 
 export function bookingReference(random = (bytes: Uint8Array) => crypto.getRandomValues(bytes)) {
   let code = '';
