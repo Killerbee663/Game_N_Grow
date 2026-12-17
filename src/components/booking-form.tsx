@@ -1,5 +1,5 @@
 import { getDictionary, localeMeta } from '../content';
-import { ageBands, formatDetails, formats, programs } from '../lib/booking-rules';
+import { ageBands, availability, formatDetails, formats, programs } from '../lib/booking-rules';
 import { countries } from '../lib/countries';
 import type { Locale } from '../lib/locale';
 import { routeHref } from '../lib/routes';
@@ -17,12 +17,13 @@ export function RoomSide() {
 export function BookingForm({ locale }: { locale: Locale }) {
   const copy = getDictionary(locale);
   const { booking: text, home: { panels }, routes } = copy;
+  const contact = <a className="text-btn" href={routeHref('contact', locale)}>{text.fallback}</a>;
+  if (!availability.formatsFor().length) return <><p>{text.pending}</p>{contact}</>;
   const regions = new Intl.DisplayNames(locale, { type: 'region' });
   const collator = new Intl.Collator(locale);
   const options = countries.map(code => ({ code, name: regions.of(code)! })).sort((a, b) => collator.compare(a.name, b.name));
   const duration = new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
   const account = process.env.NEXT_PUBLIC_CAL_ACCOUNT;
-  const contact = <a className="text-btn" href={routeHref('contact', locale)}>{text.fallback}</a>;
 
   const cancellation = panels.book.rules[3];
   return <form id="booking" autoComplete="off" method="dialog" noValidate data-calendar={account} data-required={text.required}>
@@ -39,7 +40,7 @@ export function BookingForm({ locale }: { locale: Locale }) {
         </select></label>
       </div>
       <p className="booking-band" data-age-band-label="" hidden aria-live="polite">
-        {text.group}<strong>{ageBands.map(band => <span key={band} data-band={band} hidden>{copy.ageBands[band]}</span>)}</strong>
+        {text.group}<strong>{ageBands.map(band => <span key={band} data-band={band} hidden>{band === 'open-18+' ? <bdi dir="ltr">26+</bdi> : copy.ageBands[band]}</span>)}</strong>
       </p>
       <div data-offers="" hidden>
         <p data-intro-price="" aria-live="polite" hidden><strong>{copy.formats.consultation.name}</strong><span className="booking-cost" /></p>
@@ -83,7 +84,7 @@ export function BookingForm({ locale }: { locale: Locale }) {
       <p role="alert" id="booking-error" data-invalid={text.invalid} data-invalid-day={text.invalidDay} data-too-young={text.tooYoung}
         data-needs-parent={text.needsParent} data-needs-adult={text.needsAdult} />
       <button type="submit" className="solid" hidden data-next={text.next} data-review={text.review}>{text.next}</button>
-      <div data-fallback="">{contact}</div>
+      <div data-fallback="" data-unavailable={panels.formats.unavailable}>{contact}</div>
     </div>
     <div data-review="" hidden>
       <h3 tabIndex={-1}>{text.review}</h3>

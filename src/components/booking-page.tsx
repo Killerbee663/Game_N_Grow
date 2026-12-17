@@ -9,8 +9,8 @@ import { setupBooking } from './booking';
 export function BookingPageControls({ locale }: { locale: Locale }) {
   useEffect(() => {
     const booking = setupBooking(locale);
-    booking.start(bookingChoice(new URLSearchParams(location.search)));
-    return booking.dispose;
+    booking?.start(bookingChoice(new URLSearchParams(location.search)));
+    return booking?.dispose;
   }, [locale]);
   return null;
 }

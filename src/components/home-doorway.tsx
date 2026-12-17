@@ -1,10 +1,11 @@
 import Image from 'next/image';
 import { getDictionary } from '../content';
 import type { Locale } from '../lib/locale';
-import { ageBands, currencies, formatDetails, formats } from '../lib/booking-rules';
+import { ageBands, availability, currencies, formatDetails } from '../lib/booking-rules';
 import { bookingHref, howItWorksId, routeHref } from '../lib/routes';
 import { Artwork } from './arcade/artwork';
 import { BookingForm, RoomSide } from './booking-form';
+import { BookingSteps } from './booking-steps';
 import './arcade/inner.css';
 import './arcade/garden.css';
 import './arcade/visitor.css';
@@ -26,6 +27,8 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
   const { how, formats: picker, book } = home.panels;
   const duration = new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
   const services = routeHref('services', locale);
+  const formats = availability.formatsFor();
+  const noSelection = formats.length ? book.none : copy.booking.pending;
   const enter = <a className="solid" data-book="" href={bookingHref(locale)}>{nav.book}<Arrow /></a>;
 
   return <>
@@ -40,27 +43,29 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
             <h2 id="chamber-title" tabIndex={-1} aria-live="polite" aria-describedby="step-count">{how.title}</h2>
           </header>
             <div className="panel pages" data-panel="how" data-title={how.title} tabIndex={0} role="region" aria-labelledby="chamber-title" inert>
-              <ol className="thread how-list">
-                {how.points.map(point => <li key={point.title}><strong>{point.title}</strong><span>{point.body}</span></li>)}
-              </ol>
+              <BookingSteps locale={locale} />
               <div className="actions">
-                <button className="solid" data-goto="formats">{how.next}<Arrow /></button>
+                <button className="solid" data-goto="formats" hidden={!formats.length}>{how.next}<Arrow /></button>
                 <a className="text-btn" href={`${services}#${howItWorksId}`}>{nav.services}</a>
               </div>
             </div>
             <div className="panel pages" data-panel="formats" data-title={picker.title} tabIndex={0} role="region" aria-labelledby="chamber-title" inert>
-              <div data-panel-picker="">
+              {!formats.length && <><p>{copy.booking.pending}</p><a className="text-btn" href={routeHref('contact', locale)}>{copy.booking.fallback}</a></>}
+              <div hidden={!formats.length}>
                 <div className="filters">
                   <label>{copy.price.currencyMenu}<select id="display-currency" aria-describedby="display-note">
                     {currencies.map(code => <option key={code} value={code}>{code}</option>)}
                   </select><Arrow /></label>
                   <label>{picker.ageBand}<select id="age-band" data-age-band="" aria-describedby="age-guidance">
                     <option value="">{picker.anyAge}</option>
-                    {ageBands.map(band => <option key={band} value={band}>{copy.ageBands[band]}</option>)}
+                    {ageBands.map(band => band === 'open-18+' ? <option key={band} value={band} dir="ltr">26+</option>
+                      : <option key={band} value={band}>{copy.ageBands[band]}</option>)}
                   </select><Arrow /></label>
                 </div>
                 <p className="age-guidance" id="age-guidance" aria-live="polite" data-young={picker.young} data-clubs={picker.clubs}
-                  data-open={picker.open} data-all={picker.allShown} data-parent={home.policy} data-cleared={picker.cleared} />
+                  data-open={picker.open} data-all={picker.allShown} data-parent={home.policy} data-policy={book.rules[0].body}
+                  data-cleared={picker.cleared} data-age-unavailable={picker.unavailable} data-unavailable={copy.booking.unavailableProgram} />
+                <a id="age-contact" className="text-btn" href={routeHref('contact', locale)} hidden>{copy.booking.fallback}</a>
                 <fieldset className="formats">
                   <legend className="sr-only">{picker.legend}</legend>
                   <div className="format-options">
@@ -82,9 +87,9 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
             </div>
             <div className="panel pages" data-panel="book" data-title={book.title} tabIndex={0} role="region" aria-labelledby="chamber-title" inert>
               <div className="pick-line">
-                <span data-pick-line="" data-empty={book.none}>{book.none}</span>
-                <button className="text-btn" data-goto="formats" data-edit={book.change} data-choose={book.choose}>{book.choose}</button>
-                <button className="text-btn" data-intro="">{book.intro}</button>
+                <span data-pick-line="" data-empty={noSelection}>{noSelection}</span>
+                <button className="text-btn" data-goto="formats" data-edit={book.change} data-choose={book.choose} hidden={!formats.length}>{book.choose}</button>
+                <button className="text-btn" data-intro="" disabled={!formats.includes('consultation')} hidden={!formats.includes('consultation')}>{book.intro}</button>
               </div>
               <ul className="thread rules">
                 {book.rules.map((rule,i) => <li key={rule.title}>

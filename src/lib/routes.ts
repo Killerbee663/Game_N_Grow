@@ -1,4 +1,4 @@
-import { formats, programs, type Format, type Program } from './booking-rules';
+import { availability, isProgramFormat, programs, type Format, type Program } from './booking-rules';
 import { localizePath, type Locale } from './locale';
 
 /**
@@ -44,12 +44,12 @@ export interface BookingChoice {
 }
 
 /** These are the only public form choices carried across page or language changes. */
-export function bookingChoice(params: URLSearchParams): BookingChoice {
-  const format = formats.find(value => value === params.get('format'));
+export function bookingChoice(params: URLSearchParams, calendar = availability): BookingChoice {
+  const format = calendar.formatsFor().find(value => value === params.get('format'));
   if (!format || params.getAll('format').length !== 1) return {};
-  if ((format === 'one-on-one' || format === 'structured-group') && params.getAll('program').length === 1) {
+  if (isProgramFormat(format) && params.getAll('program').length === 1) {
     const program = programs.find(value => value === params.get('program'));
-    if (program) return { format, program };
+    if (program) return calendar.formatsFor(undefined, program).includes(format) ? { format, program } : {};
   }
   return { format };
 }
@@ -58,8 +58,14 @@ export function bookingChoice(params: URLSearchParams): BookingChoice {
 export function bookingHref(locale: Locale, format?: Format | null, program?: Program): string {
   const href = routeHref('book', locale);
   if (!format) return href;
-  const includeProgram = program && (format === 'one-on-one' || format === 'structured-group');
+  const includeProgram = program && isProgramFormat(format);
   return `${href}?format=${format}${includeProgram ? `&program=${program}` : ''}`;
+}
+
+/** Back can reload the document in the other locale. Keep only public choices in its URL. */
+export function rememberBookingChoice(href: string) {
+  const search = new URL(href, location.origin).search;
+  if (search !== location.search) history.replaceState(history.state, '', location.pathname + search + location.hash);
 }
 
 export function programHref(program: Program, locale: Locale) {

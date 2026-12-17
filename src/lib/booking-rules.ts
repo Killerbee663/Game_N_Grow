@@ -15,6 +15,10 @@ export const formats = ['one-on-one', 'structured-group', 'social-club', 'consul
 
 export type Format = (typeof formats)[number];
 
+export function isProgramFormat(format: Format | undefined) {
+  return format === 'one-on-one' || format === 'structured-group';
+}
+
 /** The Session length shown next to every price, and whether the price is per person. */
 export const formatDetails = {
   'one-on-one': { minutes: 50, perPerson: false },
@@ -247,7 +251,7 @@ const events = {
   'social-club': {
     '10-11': 'club-10-11', '12-14': 'club-12-14', '15-17': 'club-15-17',
     '18-25': 'club-18-25', 'open-18+': 'club-open',
-  } satisfies Record<SocialClub, string>,
+  } as const satisfies Record<SocialClub, string>,
   'structured-group': {
     '7-9': { 'healthy-gaming': 'healthy-7-9' },
     '10-11': { 'healthy-gaming': 'healthy-10-11', 'gaming-screen-time': 'screen-10-11', 'emotional-regulation': 'emotions-10-11' },
@@ -255,8 +259,42 @@ const events = {
     '15-17': { 'healthy-gaming': 'healthy-15-17', 'gaming-screen-time': 'screen-15-17', 'emotional-regulation': 'emotions-15-17' },
     '18-25': { 'healthy-gaming': 'healthy-18-25', 'gaming-screen-time': 'screen-18-25' },
     'open-18+': {},
-  } satisfies { [B in AgeBand]: Record<typeof offerTable[B]['programs'][number], string> },
-};
+  } as const satisfies { [B in AgeBand]: Record<typeof offerTable[B]['programs'][number], string> },
+} as const;
+
+const slugs = [events.consultation, events['one-on-one'], ...Object.values(events['social-club']),
+  ...Object.values(events['structured-group']).flatMap(group => Object.values(group))];
+
+/** An omitted list keeps the full catalog. Only an explicit `none` closes it. */
+export function bookingAvailability(raw: string | undefined) {
+  const requested = raw === undefined ? slugs : raw.trim() === 'none' ? [] : raw.split(',').map(value => value.trim());
+  const enabled = new Set<string>(requested);
+  if (enabled.size !== requested.length || requested.some(value => !slugs.some(slug => slug === value))) {
+    throw Error('NEXT_PUBLIC_CAL_EVENTS must be none or a comma-separated list of unique calendar event slugs.');
+  }
+  function destination(band: AgeBand, session: Session) {
+    const slug = eventSlug(band, session);
+    return slug && enabled.has(slug) ? slug : undefined;
+  }
+  function programsFor(band: AgeBand, format: 'one-on-one' | 'structured-group') {
+    return programs.filter(program => destination(band, { format, program }));
+  }
+  function clubsFor(band: AgeBand) {
+    return offersFor(band).socialClubs.filter(club => destination(band, { format: 'social-club', club }));
+  }
+  function formatsFor(band?: AgeBand, program?: Program) {
+    const bands = band ? [band] : ageBands;
+    return formats.filter(format => bands.some(age => {
+      if (format === 'consultation') return !program && enabled.has(events.consultation);
+      if (format === 'social-club') return !program && clubsFor(age).length > 0;
+      const available = programsFor(age, format);
+      return program ? available.includes(program) : available.length > 0;
+    }));
+  }
+  return { formatsFor, programsFor, clubsFor, destination, fullCatalog: enabled.size === slugs.length };
+}
+
+export const availability = bookingAvailability(process.env.NEXT_PUBLIC_CAL_EVENTS);
 
 export function eventSlug(band: AgeBand, session: Session): string | undefined {
   const offer = offersFor(band);

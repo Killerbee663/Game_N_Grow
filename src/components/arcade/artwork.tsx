@@ -2,8 +2,13 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 import type { Dictionary } from '../../content/en';
 import type { Locale } from '../../lib/locale';
+import { availability } from '../../lib/booking-rules';
+import { routeHref } from '../../lib/routes';
 
 export function Artwork({ home, brand, locale, children }: Pick<Dictionary, 'home' | 'brand'> & {locale: Locale; children: ReactNode}) {
+  const prices = <>{home.prices}
+    <svg className="icon forward" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+  </>;
   return <>
   <div className="sky" data-zone="" aria-hidden="true" inert>
     <div className="sunbeams loop" data-light-mode="cycle"></div>
@@ -42,10 +47,8 @@ export function Artwork({ home, brand, locale, children }: Pick<Dictionary, 'hom
         <svg className="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 20v-2a6 6 0 0 1 12 0v2m2-16a3 3 0 0 1 0 6m1 3q3 1 3 5v2"/></svg>
         {home.policy}
       </p>
-      <button className="solid prices" data-goto="formats" aria-controls="chamber">
-        {home.prices}
-        <svg className="icon forward" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-      </button>
+      {availability.formatsFor().length ? <button className="solid prices" data-goto="formats" aria-controls="chamber">{prices}</button>
+        : <a className="solid prices" href={`${routeHref('services', locale)}#rates`}>{prices}</a>}
     </header>
 
     <div className="portal-set">

@@ -1,4 +1,4 @@
-import { eventSlug, type AgeBand, type Booker, type Session } from './booking-rules';
+import { availability, type AgeBand, type Booker, type Session } from './booking-rules';
 import type { Locale } from './locale';
 
 const alphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -29,9 +29,9 @@ export interface Booking {
 }
 
 /** Called only after required agreements pass validation. Never serialize the form. */
-export function bookingLink(account: string, booking: Booking, reference: string) {
+export function bookingLink(account: string, booking: Booking, reference: string, calendar = availability) {
   const { band, booker, country, language, session, sessionDay } = booking;
-  const slug = eventSlug(band, session);
+  const slug = calendar.destination(band, session);
   if (!account || !slug) throw Error('Missing calendar event');
   const url = new URL(`https://cal.com/${account}/${slug}`);
   url.search = new URLSearchParams({

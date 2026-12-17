@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
 import { bookingLink, bookingReference } from './booking-link';
-import { ageBands, bookingBand, calendarDay, eventSlug, offersFor } from './booking-rules';
+import { ageBands, bookingAvailability, bookingBand, calendarDay, eventSlug, offersFor } from './booking-rules';
 import { bookingChoice, bookingHref } from './routes';
+
+const catalog = bookingAvailability(undefined);
 
 it('changes eligibility on the selected date, even when the birthday is after the first available day', () => {
   const today = new Date(2025, 11, 27);
@@ -35,11 +37,21 @@ it('keeps the chosen program but ignores private, duplicated and unrelated query
   expect(href).toBe('/ar/book/?format=structured-group&program=healthy-gaming');
   const params = new URL(href, 'https://example.org').searchParams;
   params.set('birth', '2014-01-01');
-  expect(bookingChoice(params)).toEqual({ format: 'structured-group', program: 'healthy-gaming' });
+  expect(bookingChoice(params, catalog)).toEqual({ format: 'structured-group', program: 'healthy-gaming' });
   params.set('format', 'consultation');
-  expect(bookingChoice(params)).toEqual({ format: 'consultation' });
+  expect(bookingChoice(params, catalog)).toEqual({ format: 'consultation' });
   params.append('format', 'social-club');
-  expect(bookingChoice(params)).toEqual({});
+  expect(bookingChoice(params, catalog)).toEqual({});
+});
+
+it('does not preselect a closed format or silently switch to a different group', () => {
+  const calendar = bookingAvailability('screen-12-14');
+  const choice = (query: string) => bookingChoice(new URLSearchParams(query), calendar);
+  expect(choice('format=consultation')).toEqual({});
+  expect(choice('format=structured-group&program=healthy-gaming')).toEqual({});
+  expect(choice('format=structured-group&program=gaming-screen-time')).toEqual({
+    format: 'structured-group', program: 'gaming-screen-time',
+  });
 });
 
 it('separates each eligible group and club calendar but shares individual calendars', () => {
@@ -63,6 +75,21 @@ it('separates each eligible group and club calendar but shares individual calend
   expect(eventSlug('7-9', { format: 'social-club', club: '10-11' })).toBeUndefined();
 });
 
+it('allows the open club for either adult band but refuses a closed or ineligible handoff', () => {
+  const launch = bookingAvailability('club-open,club-12-14');
+  const answers = {
+    session: { format: 'social-club', club: 'open-18+' }, booker: 'adult',
+    band: '18-25', country: 'US', language: 'en', sessionDay: '2027-01-17',
+  } as const;
+  expect(launch.clubsFor('18-25')).toEqual(['open-18+']);
+  expect(launch.clubsFor('open-18+')).toEqual(['open-18+']);
+  expect(launch.formatsFor('15-17')).toEqual([]);
+  expect(bookingLink('coach', answers, 'GNG-7K3QXM', launch)).toContain('/coach/club-open?');
+  for (const club of ['18-25', '12-14'] as const) {
+    expect(() => bookingLink('coach', { ...answers, session: { format: 'social-club', club } }, 'GNG-7K3QXM', launch)).toThrow();
+  }
+});
+
 it('rejects biased bytes and uses six unambiguous reference characters', () => {
   const draws = [[248, 255, 0, 30, 31, 247], [8, 9, 10, 11, 12, 13]];
   expect(bookingReference(bytes => { bytes.set(draws.shift()!); return bytes; })).toBe('GNG-2Z2ZAB');
@@ -73,7 +100,7 @@ it('sends only the allowed booking answers, never a date of birth or unrelated d
     session: { format: 'structured-group', program: 'healthy-gaming' }, booker: 'parent',
     band: '7-9', country: 'JO', language: 'ar', sessionDay: '2026-12-27', birth: '2018-01-01', name: 'Example',
   } as const;
-  const url = new URL(bookingLink('coach', answers, 'GNG-7K3QXM'));
+  const url = new URL(bookingLink('coach', answers, 'GNG-7K3QXM', catalog));
   expect(url.origin + url.pathname).toBe('https://cal.com/coach/healthy-7-9');
   expect(Object.fromEntries(url.searchParams)).toEqual({
     from: '2026-12-27', to: '2026-12-27',

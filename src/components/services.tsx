@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation';
 import { getDictionary } from '../content';
-import { ageBands, ageRangeFor, formats, offersFor, programs, type Program } from '../lib/booking-rules';
+import { ageBands, ageRangeFor, availability, formats, isProgramFormat, offersFor, programs, type Program } from '../lib/booking-rules';
 import type { Locale } from '../lib/locale';
 import { bookingHref, howItWorksId, programHref, routeHref } from '../lib/routes';
 import { pageMetadata } from '../lib/seo';
 import { CurrencyMenu, Price } from './price';
+import { BookingSteps } from './booking-steps';
 
 export function programStaticParams() {
   return programs.map(program => ({ program }));
@@ -31,8 +32,8 @@ export function Services({ locale, program }: { locale: Locale; program?: Progra
   const { how } = copy.home.panels;
   const { services } = copy;
   const bands = ageBands.filter(band => program && offersFor(band).programs.includes(program));
-  const available = program ? formats.filter(format => format !== 'consultation' && format !== 'social-club'
-    && bands.some(band => offersFor(band).formats.includes(format))) : formats;
+  const rates = program ? formats.filter(isProgramFormat) : formats;
+  const bookable = availability.formatsFor(undefined, program);
 
   return <>
     {program ? <>
@@ -50,23 +51,21 @@ export function Services({ locale, program }: { locale: Locale; program?: Progra
         </a>
       </li>)}</ul>
     </>}
-    <section data-reveal="" className="rates">
+    <section id="rates" data-reveal="" className="rates">
       <h2>{services.prices}</h2>
       <CurrencyMenu locale={locale} copy={copy.price} />
-      <ul>{available.map(format => <li key={format}>
+      <ul>{rates.map(format => <li key={format}>
         <h3>{copy.formats[format].name}</h3>
         <Price locale={locale} format={format} copy={copy.price} className="amount" />
         <p>{copy.formats[format].summary}</p>
-        <a className="text-btn" href={bookingHref(locale, format, program)}>{copy.nav.book}<span className="sr-only"> {copy.formats[format].name}</span></a>
+        {bookable.includes(format) && <a className="text-btn" href={bookingHref(locale, format, program)}>{copy.nav.book}<span className="sr-only"> {copy.formats[format].name}</span></a>}
       </li>)}</ul>
     </section>
     {program ? <a className="solid" href={routeHref('services', locale)}>{services.overview}</a> : <>
-      <p>{services.social}</p>
+      {availability.clubsFor('10-11').length > 0 && availability.clubsFor('open-18+').length > 0 && <p>{services.social}</p>}
       <section id={howItWorksId} data-reveal="">
         <h2>{how.title}</h2>
-        <ol className="thread how-list">{how.points.map(({ title, body }) => <li key={title}>
-          <strong>{title}</strong><span>{body}</span>
-        </li>)}</ol>
+        <BookingSteps locale={locale} />
       </section>
     </>}
   </>;
