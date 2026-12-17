@@ -4,6 +4,7 @@ import { getDictionary } from '../content';
 import type { Locale } from '../lib/locale';
 import { isPageKey, pageKeys, routeHref, type PageKey, type RouteKey } from '../lib/routes';
 import { pageMetadata } from '../lib/seo';
+import { staticControls } from '../lib/static-controls';
 import { WhatsAppLinks } from './site-footer';
 import { Services } from './services';
 import { CrisisSupport } from './crisis-support';
@@ -40,7 +41,12 @@ type PageProps = { locale: Locale; routeKey: PageKey };
 
 export function ContentPage({ locale, routeKey }: PageProps) {
   const { title } = getDictionary(locale).routes[routeKey];
-  return <InnerPage title={title}><Body locale={locale} routeKey={routeKey} /></InnerPage>;
+  // In development React still sets up the menu and scroll reveals.
+  const controls = process.env.NODE_ENV === 'production' && staticControls(routeHref(routeKey, locale));
+  return <InnerPage title={title}>
+    <Body locale={locale} routeKey={routeKey} />
+    {controls && <script defer src={controls} />}
+  </InnerPage>;
 }
 
 function Body({ locale, routeKey }: PageProps) {

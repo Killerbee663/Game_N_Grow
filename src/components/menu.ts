@@ -1,4 +1,4 @@
-/** The static Home and the hydrated inner pages use the same menu. */
+/** Static and hydrated pages share the same menu. */
 export function setupMenu() {
   const header = document.querySelector<HTMLElement>('.topbar')!;
   const button = header.querySelector('button')!;
