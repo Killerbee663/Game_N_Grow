@@ -1,0 +1,49 @@
+@font-face { font-family: Cairo; src: url(fonts/cairo-text.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Cairo; src: url(fonts/cairo-bold.woff2) format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: CairoAR; src: url(fonts/cairo-ar-text.woff2) format('woff2'); font-display: swap; unicode-range: U+0600-06FF; }
+@font-face { font-family: CairoAR; src: url(fonts/cairo-ar-bold.woff2) format('woff2'); font-weight: 800; font-display: swap; unicode-range: U+0600-06FF; }
+
+body {
+  margin: 0; color: #082f2c; font: 400 1rem/1.5 CairoAR, Cairo, sans-serif;
+  background: linear-gradient(0deg, #c5efc9, #fff8da 49%, #fffcf5);
+  position: relative; isolation: isolate;
+}
+body::before, body::after, main::before { content: ''; position: absolute; pointer-events: none; }
+body::before {
+  inset: 0; z-index: -1; background: url(lattice.webp) center / clamp(160px, 24vw, 360px); opacity: .09;
+  mask-image: linear-gradient(90deg, black, transparent 46%, black);
+}
+body::after { inset: auto 0 0; height: min(11svh, 120px); background: url(blades.webp) bottom / auto 100% repeat-x; }
+main {
+  display: flex; align-items: center; justify-content: space-between; gap: 5vw;
+  box-sizing: border-box; max-width: 1440px; margin: auto; min-height: 100svh; padding: 6svh 7% 8svh;
+}
+main::before {
+  inset-inline-start: 0; bottom: 0; width: min(43%, 650px); height: min(27svh, 290px); z-index: -1;
+  background: url(garden.webp) right bottom / contain no-repeat; transform: scaleX(-1);
+}
+[dir=rtl] main::before { transform: none; }
+div { max-width: 37rem; margin-bottom: 8svh; overflow-wrap: anywhere; }
+h1 { font-size: clamp(2rem, 6vw, 5rem); line-height: 1.2; margin: 0; }
+[dir=rtl] h1 { font-size: clamp(2rem, 5.4vw, 4.625rem); line-height: 1.4; }
+p { font-size: clamp(1.1rem, 2.25vw, 1.875rem); margin: .7em 0 1.35em; text-wrap: pretty; }
+a {
+  display: inline-block; background: #082f2c; color: #fffcf5; border-radius: 3em; padding: .75em 1.65em;
+  font-size: clamp(1rem, 1.65vw, 1.5rem); font-weight: 800; text-decoration: none;
+}
+a:hover { background: #086354; }
+a:focus-visible { outline: 3px solid #086354; outline-offset: 5px; }
+/* The middle pose holds the sign. Keep its text aligned as the sprite scales. */
+span {
+  flex: none; align-self: end; width: min(35vw, 68svh, 490px); aspect-ratio: 144/156;
+  position: relative; color: #442e13; font-size: min(4.3vw, 8.35svh, 60px);
+  background: url(rabbit.webp) 50% 0 / 300% 100% no-repeat;
+}
+span b { position: absolute; inset: 66% 6% 18%; display: grid; place-content: center; rotate: -3deg; font-weight: 800; line-height: 1; }
+@media (max-aspect-ratio: 1/1), (max-width: 650px) {
+  main { flex-direction: column; text-align: center; padding: 12svh 6% 6svh; gap: 5svh; }
+  div { margin: 0; }
+  span { align-self: center; width: min(72vw, 45svh, 420px); font-size: min(9vw, 5.625svh, 52px); }
+  main::before { height: 10svh; }
+  body::after { height: 6svh; }
+}

@@ -2,6 +2,41 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { parse, serialize, type DefaultTreeAdapterTypes as Html } from 'parse5';
+import { ar } from '../src/content/ar.ts';
+import { en } from '../src/content/en.ts';
+
+// Pages serves the closest 404.html to the missing URL. Keep both fallbacks
+// independent of the client router, even on deeply nested links.
+function notFound(locale: 'en' | 'ar') {
+  const { title, message, home } = (locale === 'ar' ? ar : en).notFound;
+  const text = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+  return `<!doctype html>
+<html lang="${locale}" dir="${locale === 'ar' ? 'rtl' : 'ltr'}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>404 | ${text(title)} | GameNGrow</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/arcade/not-found.css">
+</head>
+<body>
+  <main>
+    <div>
+      <h1>${text(title)}</h1>
+      <p>${text(message)}</p>
+      <a href="${locale === 'ar' ? '/ar/' : '/'}">${text(home)}</a>
+    </div>
+    <span dir="ltr"><b>404</b></span>
+  </main>
+</body>
+</html>`;
+}
+
+const english = notFound('en');
+writeFileSync('out/404.html', english);
+writeFileSync('out/404/index.html', english);
+writeFileSync('out/ar/404.html', notFound('ar'));
 
 const headers: string[] = [];
 const hash = (text: string) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
