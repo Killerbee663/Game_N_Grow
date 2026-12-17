@@ -219,7 +219,7 @@ export function setupBooking(locale: Locale) {
     get('[data-format-summary]').textContent = 'program' in session ? `${formatName} · ${group}` : group;
     showCost(get('.receipt .booking-cost'), session.format);
     get('[data-summary]').textContent = [residence, language, booker].map(select => select.selectedOptions[0].text).join(' · ');
-    get('[data-day]').textContent = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(day.valueAsDate!);
+    get('[data-day]').textContent = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(reviewed.sessionDay));
     // Commit the review outside the input task. A second activation cannot
     // send the booking while the review is still hidden.
     frame = requestAnimationFrame(() => {
