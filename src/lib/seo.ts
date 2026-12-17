@@ -1,4 +1,5 @@
 import type { Metadata, MetadataRoute } from 'next'
+import { getDictionary } from '../content'
 import { localizePath, type Locale } from './locale'
 
 const siteName = 'GameNGrow'
@@ -68,12 +69,6 @@ function alternatesFor(
   return { en: url('en'), ar: url('ar'), 'x-default': url('en') }
 }
 
-/** Absolute en, ar and x-default (English) URLs of a page, or undefined without an origin. */
-function alternateUrls(pathname: string): AlternateUrls | undefined {
-  const origin = getSiteOrigin()
-  return origin ? alternatesFor(origin, toEnglishPath(pathname)) : undefined
-}
-
 /**
  * Page title. The home page uses the title as given. Other pages get the
  * site name appended.
@@ -100,7 +95,15 @@ export function pageMetadata({
   description: string
 }): Metadata {
   const fullTitle = formatTitle(title, pathname)
-  const urls = alternateUrls(pathname)
+  const origin = getSiteOrigin()
+  const urls = origin ? alternatesFor(origin, toEnglishPath(pathname)) : undefined
+  const images = origin ? [{
+    url: `${origin}/arcade/share-${locale}.jpg`,
+    width: 1200,
+    height: 630,
+    type: 'image/jpeg',
+    alt: getDictionary(locale).seo.imageAlt,
+  }] : undefined
 
   return {
     title: fullTitle,
@@ -114,11 +117,13 @@ export function pageMetadata({
       title: fullTitle,
       description,
       url: urls?.[locale],
+      images,
       locale: openGraphLocales[locale],
       alternateLocale: locales
         .filter((other) => other !== locale)
         .map((other) => openGraphLocales[other]),
     },
+    twitter: images ? { card: 'summary_large_image', images } : undefined,
   }
 }
 

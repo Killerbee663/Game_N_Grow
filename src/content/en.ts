@@ -18,6 +18,11 @@ export const en = {
     name: 'GameNGrow',
     tagline: 'Guided growth, on and off the game',
   },
+  notFound: {
+    title: 'Lost your way?',
+    message: 'We can’t find this page. Try starting again from Home.',
+    home: 'Back to Home',
+  },
   /** Accessible UI strings: landmarks, controls and state labels. */
   a11y: {
     skipToContent: 'Skip to main content',
@@ -328,6 +333,7 @@ export const en = {
   },
   /** Localized default SEO metadata, per page when the content spec lands. */
   seo: {
+    imageAlt: 'GameNGrow. Gaming-based coaching online with Coach Ali G.',
     title: 'GameNGrow | Guided growth, on and off the game',
     description:
       'Online gaming-based coaching for young gamers aged 7 to 25 and their families. One-on-one and group sessions in English and Arabic, booked in your time zone.',
