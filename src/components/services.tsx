@@ -51,7 +51,7 @@ export function Services({ locale, program }: { locale: Locale; program?: Progra
         </a>
       </li>)}</ul>
     </>}
-    <section data-reveal="" className="rates">
+    <section id="rates" data-reveal="" className="rates">
       <h2>{services.prices}</h2>
       <CurrencyMenu locale={locale} copy={copy.price} />
       <ul>{rates.map(format => <li key={format}>

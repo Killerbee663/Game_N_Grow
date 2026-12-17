@@ -12,7 +12,7 @@ export function setupPicker(locale: Locale) {
   const edit = document.querySelector<HTMLElement>('[data-edit]')!;
   const intro = document.querySelector<HTMLButtonElement>('[data-intro]')!;
   const languageLink = document.querySelector<HTMLAnchorElement>('[data-lang-link]')!;
-  const initial = bookingChoice(new URLSearchParams(location.search));
+  const initial = bookingChoice(new URLSearchParams(history.state?.picker ?? location.search));
   let program = initial.program;
   const choices = availability.formatsFor().map(format => {
     const input = document.querySelector<HTMLInputElement>(`input[name=format][value="${format}"]`)!;
@@ -23,7 +23,6 @@ export function setupPicker(locale: Locale) {
     return choices.find(({ input }) => input.checked)?.format ?? null;
   }
   function select(picked: Format | null) {
-    if (picked !== initial.format) program = undefined;
     for (const { format, input, label } of choices) {
       input.checked = format === picked;
       label.classList.toggle('chosen', input.checked);
@@ -49,8 +48,10 @@ export function setupPicker(locale: Locale) {
     const picked = selectedFormat();
     const band = ageBands.find(value => value === age.value);
     const offered = availability.formatsFor(band);
-    const wrongProgram = picked && picked === initial.format && program && !availability.formatsFor(band, program).includes(picked);
+    if (picked !== initial.format) program = undefined;
+    const wrongProgram = picked && program && !availability.formatsFor(band, program).includes(picked);
     const cleared = picked && (!offered.includes(picked) || wrongProgram);
+    if (cleared) program = undefined;
     for (const {format, input, label} of choices) {
       input.disabled = !offered.includes(format);
       label.classList.toggle('off', input.disabled);
@@ -82,8 +83,18 @@ export function setupPicker(locale: Locale) {
     const selected = currencies.find(code => code === currency.value);
     if (selected) chooseCurrency(selected);
   });
-  age.addEventListener('change', eligibility);
-  for (const { input } of choices) input.addEventListener('change', eligibility);
-  intro.addEventListener('click', () => select('consultation'));
+  function rememberChoice() {
+    eligibility();
+    // A restored radio can have the same format as the original URL but no longer its program.
+    const picker = new URL(bookingHref(locale, selectedFormat(), program), location.origin).search;
+    history.replaceState({ ...history.state, picker }, '');
+  }
+  age.addEventListener('change', rememberChoice);
+  for (const { input } of choices) input.addEventListener('change', rememberChoice);
+  const consultation = choices.find(choice => choice.format === 'consultation');
+  if (consultation) intro.addEventListener('click', () => {
+    consultation.input.checked = true;
+    rememberChoice();
+  });
   return () => ({ format: selectedFormat() ?? undefined, program });
 }

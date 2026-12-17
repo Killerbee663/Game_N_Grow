@@ -50,7 +50,8 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
   const { signal } = controller;
   let band: AgeBand | undefined;
   let preference: Format | undefined;
-  let preferredProgram: Program | undefined;
+  // Null requires an explicit choice after the requested program became unavailable.
+  let preferredProgram: Program | null | undefined;
   let introOnly = false;
   let reviewed: Booking | undefined;
   let invalid: HTMLElement | undefined;
@@ -69,7 +70,8 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
     const link = document.querySelector<HTMLAnchorElement>('[data-lang-link]');
     if (!link) return;
     const target = locale === 'ar' ? 'en' : 'ar';
-    const url = new URL(bookingHref(target, preference, preferredProgram), location.origin);
+    const href = preferredProgram === null ? bookingHref(target) : bookingHref(target, preference, preferredProgram);
+    const url = new URL(href, location.origin);
     url.searchParams.set(localeParam, target);
     link.href = url.href;
   }
@@ -111,9 +113,10 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
     const wrongFormat = preference && !allowed.includes(preference);
     if (wrongFormat) preference = undefined;
     const programs = isProgramFormat(preference) ? availability.programsFor(age, preference) : [];
-    const wrongProgram = preferredProgram && !programs.includes(preferredProgram);
-    if (wrongProgram) preferredProgram = undefined;
-    notice.textContent = wrongFormat ? notice.dataset.cleared! : wrongProgram && programs.length ? notice.dataset.unavailable! : '';
+    if (!programs.length) preferredProgram = undefined;
+    else if (preferredProgram && !programs.includes(preferredProgram)) preferredProgram = null;
+    else if (preferredProgram === undefined && programs.length === 1) preferredProgram = programs[0];
+    notice.textContent = wrongFormat ? notice.dataset.cleared! : preferredProgram === null ? notice.dataset.unavailable! : '';
     get('fieldset').hidden = introOnly;
     get('[data-intro-price]').hidden = !introOnly;
     for (const { input, label, format } of choices) {
@@ -121,8 +124,7 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
       input.checked = !input.disabled && format === preference;
       label.classList.toggle('chosen', input.checked);
     }
-    const selected = preferredProgram ?? (programs.length === 1 ? programs[0] : '');
-    restrict(program, programs, wrongProgram ? '' : selected);
+    restrict(program, programs, preferredProgram ?? '');
     const clubs = preference === 'social-club' ? availability.clubsFor(age) : [];
     restrict(club, clubs, clubs.find(value => value === club.value) ?? clubs[0] ?? '');
     consent.disabled = consent.parentElement!.hidden = booker.value !== 'parent';
@@ -158,7 +160,7 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
   function showOffers(age: AgeBand) {
     resetOffers();
     for (const node of ageLabel.querySelectorAll<HTMLElement>('[data-band]')) node.hidden = node.dataset.band !== age;
-    ageLabel.hidden = false;
+    ageLabel.hidden = age === 'open-18+' && !availability.clubsFor(age).length;
     if (!residence.value) residence.value = guessCountry(Intl.DateTimeFormat().resolvedOptions().timeZone) ?? '';
     prices();
     updateOffers(age);
@@ -230,7 +232,8 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
     };
     const choice = choices.find(({ format }) => format === session.format)!;
     const formatName = choice.label.querySelector('.fm-name')!.textContent!;
-    const group = session.format === 'social-club' ? club.selectedOptions[0].text : get('[data-band]:not([hidden])').textContent;
+    const group = session.format === 'social-club' ? club.selectedOptions[0].text
+      : age === 'open-18+' ? '' : get('[data-band]:not([hidden])').textContent;
     get('[data-choice]').textContent = 'program' in session ? program.selectedOptions[0].text : formatName;
     get('[data-format-summary]').textContent = 'program' in session ? `${formatName} · ${group}` : group;
     showCost(get('.receipt .booking-cost'), session.format);
@@ -267,6 +270,7 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
     syncLanguageLink();
   }, { signal });
   for (const { format, input } of choices) input.addEventListener('change', () => {
+    if (preferredProgram === null) preferredProgram = undefined;
     preference = format;
     if (band) updateOffers(band);
   }, { signal });

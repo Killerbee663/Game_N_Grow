@@ -50,7 +50,8 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
               </div>
             </div>
             <div className="panel pages" data-panel="formats" data-title={picker.title} tabIndex={0} role="region" aria-labelledby="chamber-title" inert>
-              <div data-panel-picker="">
+              {!formats.length && <><p>{copy.booking.pending}</p><a className="text-btn" href={routeHref('contact', locale)}>{copy.booking.fallback}</a></>}
+              <div data-panel-picker="" hidden={!formats.length}>
                 <div className="filters">
                   <label>{copy.price.currencyMenu}<select id="display-currency" aria-describedby="display-note">
                     {currencies.map(code => <option key={code} value={code}>{code}</option>)}
