@@ -19,19 +19,6 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
   const heading = one('#chamber-title');
   const count = one('#step-count');
   const panels = all('[data-panel]');
-  const controls = panels.map(panel => [panel, ...panel.querySelectorAll<HTMLElement>('button, a, input, select')]);
-  // A hidden panel keeps its measured rows. Move only its controls out of the tab order.
-  function setPanel(index: number, visible: boolean) {
-    const panel = panels[index];
-    if (panel.hasAttribute('aria-hidden') !== visible) return;
-    if (visible) panel.removeAttribute('aria-hidden');
-    else panel.setAttribute('aria-hidden', 'true');
-    for (const control of controls[index]) control.tabIndex = visible ? 0 : -1;
-  }
-  for (const [index, panel] of panels.entries()) {
-    setPanel(index, false);
-    panel.inert = false;
-  }
   const back = one('[data-return]');
   const visited = new Set<Step>();
   let current: Step | undefined;
@@ -146,7 +133,7 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
       chamber.setAttribute('aria-hidden', 'true');
       chamber.classList.remove('reveal');
       back.tabIndex = -1;
-      panels.forEach((_, i) => setPanel(i, false));
+      for (const panel of panels) panel.inert = true;
       const restore = () => {
         position(animate);
         function focusTrigger() {
@@ -164,7 +151,7 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
       return;
     }
     const panel = panels[index];
-    panels.forEach((_, i) => { if (i !== index) setPanel(i, false); });
+    for (const other of panels) if (other !== panel) other.inert = true;
     const text = panel.dataset.title!;
     if (heading.textContent !== text) heading.textContent = text;
     const number = count.dataset.count!.replace('{n}', String(index + 1));
@@ -179,12 +166,11 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
       } else grow(false);
     }
     function reveal() {
-      // Reset the stored scroll position before the panel changes layout.
-      panel.scrollTop = 0;
       back.tabIndex = 0;
       chamber.removeAttribute('aria-hidden');
       chamber.classList.toggle('reveal', animate);
-      setPanel(index, true);
+      panel.inert = false;
+      panel.scrollTop = 0;
       visited.add(steps[index]);
       if (animate) later(place);
       else place();

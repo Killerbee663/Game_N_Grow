@@ -1,5 +1,8 @@
 import { bookingLink, bookingReference, paymentStorageKey, type Booking } from '../lib/booking-link';
-import { bookingBand, calendarDay, formats, formatPrice, guessCountry, minimumNoticeDays, offersFor, priceFor, type AgeBand, type Format, type Program, type Session } from '../lib/booking-rules';
+import {
+  bookingBand, calendarDay, currencyFor, formats, guessCountry, minimumNoticeDays, offersFor,
+  priceFor, priceFormatter, priceIn, type AgeBand, type Format, type Program, type Session,
+} from '../lib/booking-rules';
 import { localeParam, type Locale } from '../lib/locale';
 import { bookingHref, type BookingChoice } from '../lib/routes';
 
@@ -48,7 +51,9 @@ export function setupBooking(locale: Locale) {
   let frame = 0;
 
   function dateBounds(today: Date) {
-    birth.max = calendarDay(today);
+    const current = calendarDay(today);
+    if (birth.max === current) return;
+    birth.max = current;
     day.min = calendarDay(today, minimumNoticeDays);
   }
 
@@ -74,10 +79,14 @@ export function setupBooking(locale: Locale) {
     field.setAttribute('aria-invalid', 'true');
     field.setAttribute('aria-errormessage', error.id);
     error.textContent = message!;
-    field.focus();
+    field.focus({ preventScroll: true });
+    // A long form can leave the failed agreement or its label under the sticky header.
+    (field.closest('label') ?? field).scrollIntoView({ block: 'start' });
   }
   function prices() {
-    for (const { format, price } of choices) price.textContent = formatPrice(priceFor(residence.value, format), locale);
+    const currency = currencyFor(residence.value);
+    const formatter = priceFormatter(currency, locale);
+    for (const { format, price } of choices) price.textContent = formatter.format(priceIn(currency, format).amount);
     if (introOnly) showCost(get('[data-intro-price] .booking-cost'), 'consultation');
   }
   function showCost(container: HTMLElement, format: Format) {

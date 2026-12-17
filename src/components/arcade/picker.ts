@@ -1,4 +1,4 @@
-import { ageBands, currencies, formats, formatPrice, offersFor, priceIn, type Format } from '../../lib/booking-rules';
+import { ageBands, currencies, formats, offersFor, priceFormatter, priceIn, type Currency, type Format } from '../../lib/booking-rules';
 import { chooseCurrency, displayCurrency, subscribeCurrency } from '../currency-choice';
 import type { Locale } from '../../lib/locale';
 import { bookingHref } from '../../lib/routes';
@@ -53,10 +53,15 @@ export function setupPicker(locale: Locale) {
     guidance.textContent = `${cleared ? guidance.dataset.cleared + ' ' : ''}${guidance.dataset[hint]}`;
     select(cleared ? null : picked);
   }
+  let displayed: Currency | undefined;
   function syncPicker() {
     const selected = displayCurrency();
     currency.value = selected;
-    for (const { price, format } of choices) price.textContent = formatPrice(priceIn(selected, format), locale);
+    if (displayed !== selected) {
+      const formatter = priceFormatter(selected, locale);
+      for (const { price, format } of choices) price.textContent = formatter.format(priceIn(selected, format).amount);
+      displayed = selected;
+    }
     eligibility();
   }
   const initial = new URLSearchParams(location.search).get('format');

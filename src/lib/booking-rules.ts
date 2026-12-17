@@ -95,12 +95,16 @@ export function priceFor(country: Country, format: Format): Price {
  * `JOD 50` and `BHD 32.5`, not `JOD 50.000`.
  */
 export function formatPrice({ currency, amount }: Price, locale: Locale): string {
+  return priceFormatter(currency, locale).format(amount);
+}
+
+export function priceFormatter(currency: Currency, locale: Locale) {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
-  }).format(amount);
+  });
 }
 
 // Country guess
