@@ -70,16 +70,16 @@ function TransferField({ copy, number, field, value, currency, attemptRef }: {
 }
 
 function Frame({ intro, children, after, copy }: {
-  intro: ReactNode; children: ReactNode; after?: ReactNode; copy: Copy;
+  intro: ReactNode; children: ReactNode; after?: ReactNode; copy?: Copy;
 }) {
   return <div className="payment">
     <div className="pay-garden" aria-hidden="true" />
     <section className="pay-intro">
       {intro}
-      <div className="pay-deadline">
+      {copy && <div className="pay-deadline">
         <h2><Icon path="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM12 6v6l4 2" />{copy.deadline}</h2>
         <p><strong>{copy.due}</strong> {copy.late}</p>
-      </div>
+      </div>}
     </section>
     <div className="pay-paper"><section className="pay-slip">{children}</section></div>
     {after && <section className="pay-after">{after}</section>}
@@ -100,9 +100,9 @@ function Transfer({ payment, copy, locale, formats, perPerson }: Props & { payme
   const count = account?.length ?? 0;
 
   return <Frame copy={copy} intro={<>
-    <span className="pay-pending">{copy.pending}</span>
     <h1>{copy.title} <bdi dir="ltr">{currency} {amount}</bdi></h1>
-    <p className="pay-session">{formats[format].name} · {duration}{details.perPerson && ` · ${perPerson}`}</p>
+    <p className="pay-session">{formats[format].name} · <bdi>{duration}</bdi>{details.perPerson && ` · ${perPerson}`}</p>
+    <p>{copy.verify}</p>
     <p>{account ? copy.intro : <>{copy.unavailable} {contact}</>}</p>
     <a href="#sent" className="pay-sent-link">{copy.sentLink}</a>
   </>} after={<>
@@ -148,7 +148,7 @@ export function PaymentDetails(props: Props) {
     <p role="status">{copy.loading}</p><noscript>{copy.noScript}</noscript>
   </div>;
   if (payment) return <Transfer {...props} payment={payment} />;
-  return <Frame copy={copy} intro={<><h1>{copy.missing}</h1><p>{copy.invalid}</p></>}>
+  return <Frame intro={<><h1>{copy.missing}</h1><p>{copy.invalid}</p></>}>
     <div className="pay-head"><h2>{copy.recover}</h2></div>
     <ol>{copy.steps.map(step => <li key={step}>{step}</li>)}</ol>
     <p className="pay-note">{copy.avoidDuplicate}</p>

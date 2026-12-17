@@ -25,8 +25,7 @@
 .pay-intro h1 { font-weight: 850; color: var(--paper); font-size: clamp(1.85rem, 3.4vw, 3.1rem); line-height: 1.15; margin-block: 16px 8px; }
 .pay-intro h1:lang(ar) { line-height: 1.35; }
 .pay-intro h1 bdi { color: var(--leaf); display: inline-block; }
-.pay-pending { display: inline-flex; align-items: center; gap: 8px; background: var(--leaf); color: var(--deep); padding: 2px 12px; border-radius: 20px; font-size: .9rem; font-weight: 850; }
-.pay-pending::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #3f8a1b; box-shadow: 0 0 0 3px #3f8a1b33; }
+.pay-intro p + p { margin-top: 10px; }
 .pay-session { font-weight: 750; color: var(--mist); margin-bottom: 12px; }
 .pay-intro a, .pay-after a { color: var(--leaf); text-decoration: underline; text-underline-offset: 3px; font-weight: 750; }
 .payment :is(.pay-after, .pay-intro) :focus-visible { outline-color: var(--gold); }

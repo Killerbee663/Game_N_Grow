@@ -23,12 +23,12 @@ export function paymentFor(params: URLSearchParams, stored: string | null): Paym
     if (params.getAll('ref').length !== 1 || params.getAll('country').length !== 1) return null;
     return validate(params.get('ref'), params.get('country'), format);
   }
-  // The calendar redirects to a fixed URL per format. A bare return can use the full saved tuple.
-  if (!stored || [...params.keys()].some(key => key !== 'format')) return null;
+  // The tab can still hold an abandoned handoff. Only a fixed-format return may use it.
+  if (!format || !stored || [...params.keys()].some(key => key !== 'format')) return null;
   try {
     const data: unknown = JSON.parse(stored);
     if (!data || typeof data !== 'object' || !('reference' in data) || !('country' in data) || !('format' in data)) return null;
-    if (format !== null && format !== data.format) return null;
+    if (format !== data.format) return null;
     return validate(data.reference, data.country, data.format);
   } catch {
     return null;
@@ -41,7 +41,16 @@ export function takePayment(): Payment | null {
     stored = sessionStorage.getItem(paymentStorageKey);
     sessionStorage.removeItem(paymentStorageKey);
   } catch { /* The email link works even when storage is blocked. */ }
-  return paymentFor(new URLSearchParams(location.search), stored);
+  const params = new URLSearchParams(location.search);
+  const payment = paymentFor(params, stored);
+  if (payment && !params.has('ref')) {
+    // Replace only the current entry with the same public fields as the email link.
+    const query = new URLSearchParams({ ref: payment.reference, country: payment.country, format: payment.format });
+    try {
+      history.replaceState(history.state, '', `${location.pathname}?${query}${location.hash}`);
+    } catch { /* The current summary and the booking email still work. */ }
+  }
+  return payment;
 }
 
 type BankField = 'payee' | 'bsb' | 'account' | 'iban' | 'swift' | 'sortCode' | 'routing';

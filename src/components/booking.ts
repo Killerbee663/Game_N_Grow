@@ -1,18 +1,24 @@
 import { bookingLink, bookingReference, paymentStorageKey, type Booking } from '../lib/booking-link';
-import { bookingBand, formats, formatPrice, offersFor, priceFor, type AgeBand, type Format, type Session } from '../lib/booking-rules';
-import type { Locale } from '../lib/locale';
+import { bookingBand, calendarDay, formats, formatPrice, guessCountry, minimumNoticeDays, offersFor, priceFor, type AgeBand, type Format, type Program, type Session } from '../lib/booking-rules';
+import { localeParam, type Locale } from '../lib/locale';
+import { bookingHref, type BookingChoice } from '../lib/routes';
 
 /** Only show applicable controls. A hidden option must also be unavailable to the keyboard. */
-function restrict(select: HTMLSelectElement, allowed: readonly string[]) {
+function restrict(select: HTMLSelectElement, allowed: readonly string[], selected: string) {
   select.disabled = select.parentElement!.hidden = !allowed.length;
-  for (const option of select.options) option.hidden = option.disabled = !allowed.includes(option.value);
-  if (!allowed.includes(select.value)) select.value = allowed[0] ?? '';
+  for (const option of select.options) {
+    if (option.value) option.hidden = option.disabled = !allowed.includes(option.value);
+  }
+  select.value = selected;
 }
 
 export function setupBooking(locale: Locale) {
   const form = document.querySelector<HTMLFormElement>('#booking')!;
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => form.querySelector<T>(selector)!;
   const birth = get<HTMLInputElement>('#birth');
+  const day = get<HTMLInputElement>('#session-day');
+  const ageLabel = get('[data-age-band-label]');
+  const notice = get('.booking-notice');
   const booker = get<HTMLSelectElement>('#booker');
   const program = get<HTMLSelectElement>('#program');
   const club = get<HTMLSelectElement>('#club');
@@ -35,11 +41,27 @@ export function setupBooking(locale: Locale) {
   const { signal } = controller;
   let band: AgeBand | undefined;
   let preference: Format | undefined;
+  let preferredProgram: Program | undefined;
   let introOnly = false;
-  let suggestedCountry = '';
   let reviewed: Booking | undefined;
   let invalid: HTMLElement | undefined;
   let frame = 0;
+
+  function dateBounds(today: Date) {
+    birth.max = calendarDay(today);
+    day.min = calendarDay(today, minimumNoticeDays);
+  }
+
+  // Keep public choices only. A language change must never serialize the form.
+  function syncLanguageLink() {
+    if (form.closest('dialog')) return;
+    const link = document.querySelector<HTMLAnchorElement>('[data-lang-link]');
+    if (!link) return;
+    const target = locale === 'ar' ? 'en' : 'ar';
+    const url = new URL(bookingHref(target, preference, preferredProgram), location.origin);
+    url.searchParams.set(localeParam, target);
+    link.href = url.href;
+  }
 
   function clearError() {
     invalid?.removeAttribute('aria-invalid');
@@ -56,22 +78,39 @@ export function setupBooking(locale: Locale) {
   }
   function prices() {
     for (const { format, price } of choices) price.textContent = formatPrice(priceFor(residence.value, format), locale);
+    if (introOnly) showCost(get('[data-intro-price] .booking-cost'), 'consultation');
+  }
+  function showCost(container: HTMLElement, format: Format) {
+    const { amount, currency } = priceFor(residence.value, format);
+    const price = document.createElement('bdi');
+    price.dir = 'ltr';
+    price.textContent = `${currency} ${amount}`;
+    const { label } = choices.find(choice => choice.format === format)!;
+    const length = label.querySelector('.fm-length')!;
+    container.replaceChildren(price, length.cloneNode(true));
+    const unit = label.querySelector('.fm-unit');
+    if (unit) container.append(unit.cloneNode(true));
   }
   function updateOffers(age: AgeBand) {
     const allowed = offersFor(age);
+    const wrongProgram = preferredProgram && !allowed.programs.includes(preferredProgram);
+    const wrongFormat = preference && !allowed.formats.includes(preference);
+    if (wrongFormat) preference = undefined;
+    const needsProgram = preference === 'one-on-one' || preference === 'structured-group';
+    notice.textContent = wrongFormat ? notice.dataset.cleared! : wrongProgram && needsProgram ? notice.dataset.unavailable! : '';
     get('fieldset').hidden = introOnly;
     get('[data-intro-price]').hidden = !introOnly;
     for (const { input, label, format } of choices) {
       input.disabled = label.hidden = !allowed.formats.includes(format);
       input.checked = !input.disabled && format === preference;
       label.classList.toggle('chosen', input.checked);
-      if (format === 'consultation' && introOnly) {
-        get('[data-intro-price]').textContent = `${label.querySelector('.fm-name')!.textContent} · ${label.querySelector('.fm-cost')!.textContent}`;
-      }
     }
-    restrict(program, preference === 'one-on-one' || preference === 'structured-group' ? allowed.programs : []);
-    restrict(club, preference === 'social-club' ? allowed.socialClubs : []);
+    const selected = preferredProgram ?? (allowed.programs.length === 1 ? allowed.programs[0] : '');
+    restrict(program, needsProgram ? allowed.programs : [], wrongProgram ? '' : selected);
+    const clubs = preference === 'social-club' ? allowed.socialClubs : [];
+    restrict(club, clubs, clubs.find(value => value === club.value) ?? clubs[0] ?? '');
     consent.disabled = consent.parentElement!.hidden = booker.value !== 'parent';
+    syncLanguageLink();
   }
   function selectedSession(age: AgeBand): Session | undefined {
     const format = choices.find(({ input }) => !input.disabled && input.checked)?.format;
@@ -89,7 +128,7 @@ export function setupBooking(locale: Locale) {
     cancelAnimationFrame(frame);
     band = undefined;
     reviewed = undefined;
-    offers.hidden = review.hidden = true;
+    ageLabel.hidden = offers.hidden = review.hidden = true;
     details.hidden = false;
     next.textContent = next.dataset.next!;
     for (const tick of form.querySelectorAll<HTMLInputElement>('[type=checkbox]')) tick.checked = false;
@@ -101,7 +140,9 @@ export function setupBooking(locale: Locale) {
   function showOffers(age: AgeBand) {
     resetOffers();
     band = age;
-    if (!residence.value) residence.value = suggestedCountry;
+    for (const node of ageLabel.querySelectorAll<HTMLElement>('[data-band]')) node.hidden = node.dataset.band !== age;
+    ageLabel.hidden = false;
+    if (!residence.value) residence.value = guessCountry(Intl.DateTimeFormat().resolvedOptions().timeZone) ?? '';
     prices();
     updateOffers(age);
     options.hidden = agreements.hidden = true;
@@ -123,19 +164,25 @@ export function setupBooking(locale: Locale) {
     event.preventDefault();
     clearError();
     if (reviewed && (review.hidden || !form.dataset.calendar)) return;
-    if (!birth.value) return fail(birth, error.dataset.invalid);
+    const today = new Date();
+    dateBounds(today);
+    if (!birth.value || !birth.validity.valid) {
+      resetOffers();
+      return fail(birth, error.dataset.invalid);
+    }
+    if (!day.value || !day.validity.valid) {
+      resetOffers();
+      return fail(day, error.dataset.invalidDay);
+    }
     const who = booker.value;
     if (who !== 'parent' && who !== 'adult') return fail(booker);
-    const age = bookingBand(birth.value, new Date(), who);
-    if (age === 'invalid' || age === 'tooYoung' || age === 'needsAdult' || age === 'needsParent') {
+    const age = bookingBand(birth.value, today, who, day.value);
+    if (age === 'invalid' || age === 'invalidDay' || age === 'tooYoung' || age === 'needsAdult' || age === 'needsParent') {
       resetOffers();
-      return fail(age === 'invalid' || age === 'tooYoung' ? birth : booker, error.dataset[age]);
+      return fail(age === 'invalidDay' ? day : age === 'needsParent' || age === 'needsAdult' ? booker : birth, error.dataset[age]);
     }
-    // A review can survive midnight, including a trip back from the calendar.
-    if (age !== band) {
-      const changed = !!reviewed;
+    if (age !== band || (reviewed && reviewed.sessionDay !== day.value)) {
       showOffers(age);
-      if (changed) error.textContent = form.dataset.changed!;
       return;
     }
     if (reviewed) {
@@ -152,13 +199,18 @@ export function setupBooking(locale: Locale) {
     if (missing) return fail(missing);
     const session = selectedSession(age);
     if (!session) return;
-    reviewed = { session, band: age, booker: who, country: residence.value, language: language.value === 'ar' ? 'ar' : 'en' };
+    reviewed = {
+      session, sessionDay: day.value, band: age, booker: who, country: residence.value,
+      language: language.value === 'ar' ? 'ar' : 'en',
+    };
     const choice = choices.find(({ format }) => format === session.format)!;
-    const extra = session.format === 'consultation' ? null : session.format === 'social-club' ? club : program;
-    get('[data-choice]').textContent = choice.label.querySelector('.fm-name')!.textContent;
-    get('.receipt .fm-cost').textContent = [choice.price.textContent, choice.label.querySelector('.fm-cost span')!.textContent,
-      choice.label.querySelector('.fm-unit')?.textContent].filter(Boolean).join(' · ');
-    get('[data-summary]').textContent = [extra, residence, language, booker].map(select => select?.selectedOptions[0]?.text).filter(Boolean).join(' · ');
+    const formatName = choice.label.querySelector('.fm-name')!.textContent!;
+    const group = session.format === 'social-club' ? club.selectedOptions[0].text : get('[data-band]:not([hidden])').textContent;
+    get('[data-choice]').textContent = 'program' in session ? program.selectedOptions[0].text : formatName;
+    get('[data-format-summary]').textContent = 'program' in session ? `${formatName} · ${group}` : group;
+    showCost(get('.receipt .booking-cost'), session.format);
+    get('[data-summary]').textContent = [residence, language, booker].map(select => select.selectedOptions[0].text).join(' · ');
+    get('[data-day]').textContent = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(day.valueAsDate!);
     // Commit the review outside the input task. A second activation cannot
     // send the booking while the review is still hidden.
     frame = requestAnimationFrame(() => {
@@ -180,11 +232,14 @@ export function setupBooking(locale: Locale) {
       cancelAnimationFrame(frame);
       reviewed = undefined;
     }
-    if (target === birth || target === booker) resetOffers();
+    if (target === birth || target === day || target === booker) resetOffers();
   }, { signal });
-  residence.addEventListener('change', () => {
-    prices();
-    if (band && introOnly) updateOffers(band);
+  residence.addEventListener('change', prices, { signal });
+  program.addEventListener('change', () => {
+    if (!band) return;
+    preferredProgram = offersFor(band).programs.find(value => value === program.value);
+    notice.textContent = '';
+    syncLanguageLink();
   }, { signal });
   for (const { format, input } of choices) input.addEventListener('change', () => {
     preference = format;
@@ -199,10 +254,12 @@ export function setupBooking(locale: Locale) {
   get('[data-fallback]').hidden = true;
   next.hidden = false;
   return {
-    start(format?: Format, country?: string) {
+    start({ format, program }: BookingChoice) {
       preference = format;
+      preferredProgram = program;
       introOnly = format === 'consultation';
-      suggestedCountry = country && country !== 'other' ? country : '';
+      dateBounds(new Date());
+      syncLanguageLink();
     },
     reset() {
       form.reset();

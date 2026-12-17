@@ -7,6 +7,9 @@ const saved = JSON.stringify(booking);
 it('uses the saved booking only for a compatible calendar return', () => {
   const redirect = new URLSearchParams('format=one-on-one');
   expect(paymentFor(redirect, saved)).toEqual(booking);
+  expect(paymentFor(new URLSearchParams(), saved)).toBeNull();
+  expect(paymentFor(new URLSearchParams('format=one-on-one&extra=1'), saved)).toBeNull();
+  expect(paymentFor(new URLSearchParams('format=one-on-one&format=one-on-one'), saved)).toBeNull();
   expect(paymentFor(new URLSearchParams('format=consultation'), saved)).toBeNull();
   expect(paymentFor(redirect, null)).toBeNull();
   expect(paymentFor(redirect, '{')).toBeNull();

@@ -20,6 +20,7 @@ export function bookingReference(random = (bytes: Uint8Array) => crypto.getRando
 }
 
 export interface Booking {
+  sessionDay: string;
   band: AgeBand;
   booker: Booker;
   session: Session;
@@ -29,11 +30,13 @@ export interface Booking {
 
 /** Called only after required agreements pass validation. Never serialize the form. */
 export function bookingLink(account: string, booking: Booking, reference: string) {
-  const { band, booker, country, language, session } = booking;
+  const { band, booker, country, language, session, sessionDay } = booking;
   const slug = eventSlug(band, session);
   if (!account || !slug) throw Error('Missing calendar event');
   const url = new URL(`https://cal.com/${account}/${slug}`);
   url.search = new URLSearchParams({
+    // Cal.com month view accepts inclusive limits in the visitor's time zone.
+    from: sessionDay, to: sessionDay,
     ageBand: band, format: session.format, country, language, reference, booker,
     ...('program' in session ? { program: session.program } : {}),
     ...(booker === 'parent' ? { consent: 'true' } : {}),

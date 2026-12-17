@@ -1,4 +1,4 @@
-import { programs, type Format, type Program } from './booking-rules';
+import { formats, programs, type Format, type Program } from './booking-rules';
 import { localizePath, type Locale } from './locale';
 
 /**
@@ -38,13 +38,28 @@ export function routeHref(key: RouteKey, locale: Locale): string {
 /** The id of the "How it works" section on the Services overview. */
 export const howItWorksId = 'how-it-works';
 
-/** The query parameter that carries a picked Format to the Booking page. */
-export const formatParam = 'format';
+export interface BookingChoice {
+  format?: Format;
+  program?: Program;
+}
+
+/** These are the only public form choices carried across page or language changes. */
+export function bookingChoice(params: URLSearchParams): BookingChoice {
+  const format = formats.find(value => value === params.get('format'));
+  if (!format || params.getAll('format').length !== 1) return {};
+  if ((format === 'one-on-one' || format === 'structured-group') && params.getAll('program').length === 1) {
+    const program = programs.find(value => value === params.get('program'));
+    if (program) return { format, program };
+  }
+  return { format };
+}
 
 /** The Booking page, with the picked Format when there is one: `/book/?format=social-club`. */
-export function bookingHref(locale: Locale, format: Format | null = null): string {
+export function bookingHref(locale: Locale, format?: Format | null, program?: Program): string {
   const href = routeHref('book', locale);
-  return format ? `${href}?${formatParam}=${format}` : href;
+  if (!format) return href;
+  const includeProgram = program && (format === 'one-on-one' || format === 'structured-group');
+  return `${href}?format=${format}${includeProgram ? `&program=${program}` : ''}`;
 }
 
 export function programHref(program: Program, locale: Locale) {

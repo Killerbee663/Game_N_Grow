@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { getDictionary } from '../content';
 import type { Locale } from '../lib/locale';
-import { ageBands, formatDetails, formats, listedCountries } from '../lib/booking-rules';
+import { ageBands, currencies, formatDetails, formats } from '../lib/booking-rules';
 import { bookingHref, howItWorksId, routeHref } from '../lib/routes';
 import { Artwork } from './arcade/artwork';
 import { BookingForm, RoomSide } from './booking-form';
@@ -24,7 +24,6 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
   const copy = getDictionary(locale);
   const { home, brand, nav } = copy;
   const { how, formats: picker, book } = home.panels;
-  const regions = new Intl.DisplayNames(locale, { type: 'region' });
   const duration = new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
   const services = routeHref('services', locale);
   const enter = <a className="solid" data-book="" href={bookingHref(locale)}>{nav.book}<Arrow /></a>;
@@ -52,10 +51,8 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
             <div className="panel pages" data-panel="formats" data-title={picker.title} tabIndex={0} role="region" aria-labelledby="chamber-title" inert>
               <div data-panel-picker="">
                 <div className="filters">
-                  <label>{picker.country} <bdi className="currency" /><select id="country" data-country="" defaultValue="">
-                    <option value="" hidden disabled>{picker.country}</option>
-                    {listedCountries.map(code => <option key={code} value={code}>{regions.of(code)}</option>)}
-                    <option value="other">{picker.otherCountry}</option>
+                  <label>{copy.price.currencyMenu}<select id="display-currency" aria-describedby="display-note">
+                    {currencies.map(code => <option key={code} value={code}>{code}</option>)}
                   </select><Arrow /></label>
                   <label>{picker.ageBand}<select id="age-band" data-age-band="" aria-describedby="age-guidance">
                     <option value="">{picker.anyAge}</option>
@@ -70,14 +67,14 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
                     {formats.map(format => <label key={format} className="format-choice">
                       <input type="radio" name="format" value={format} />
                       <span className="fm-name">{copy.formats[format].name}</span>
-                      <span className="fm-cost"><bdi className="fm-price" /> {duration.format(formatDetails[format].minutes)}</span>
+                      <span className="fm-cost"><bdi className="fm-price" /> <bdi>{duration.format(formatDetails[format].minutes)}</bdi></span>
                       {formatDetails[format].perPerson && <span className="fm-unit">{copy.price.perPerson}</span>}
                       <span className="fm-desc">{copy.formats[format].summary}</span>
                       <span className="fm-unavailable">{picker.unavailable}</span>
                     </label>)}
                   </div>
                 </fieldset>
-                <p className="fine">{copy.price.taxNote}</p>
+                <p className="fine" id="display-note">{copy.price.residenceNote} {copy.price.taxNote}</p>
               </div>
               <div className="actions">{enter}<button className="text-btn" data-goto="book">{picker.next}</button>
                 <a className="text-btn" href={services}>{copy.services.overview}</a>

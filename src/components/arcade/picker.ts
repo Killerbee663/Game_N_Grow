@@ -1,15 +1,17 @@
-import { ageBands, currencyFor, formats, formatPrice, guessCountry, offersFor, priceFor, type Format } from '../../lib/booking-rules';
+import { ageBands, currencies, formats, formatPrice, offersFor, priceIn, type Format } from '../../lib/booking-rules';
+import { chooseCurrency, displayCurrency, subscribeCurrency } from '../currency-choice';
 import type { Locale } from '../../lib/locale';
 import { bookingHref } from '../../lib/routes';
 
-/** Only the Format travels in a shared link. The room can also use the local country. */
+/** Display currency is a preference, never a declaration of residence. */
 export function setupPicker(locale: Locale) {
-  const country = document.querySelector<HTMLSelectElement>('#country')!;
+  const currency = document.querySelector<HTMLSelectElement>('#display-currency')!;
   const age = document.querySelector<HTMLSelectElement>('#age-band')!;
   const guidance = document.getElementById('age-guidance')!;
   const line = document.querySelector<HTMLElement>('[data-pick-line]')!;
   const edit = document.querySelector<HTMLElement>('[data-edit]')!;
   const intro = document.querySelector<HTMLElement>('[data-intro]')!;
+  const languageLink = document.querySelector<HTMLAnchorElement>('[data-lang-link]')!;
   const choices = formats.map(format => {
     const input = document.querySelector<HTMLInputElement>(`input[name=format][value="${format}"]`)!;
     const label = input.closest('label')!;
@@ -33,10 +35,10 @@ export function setupPicker(locale: Locale) {
     edit.textContent = (picked ? edit.dataset.edit : edit.dataset.choose)!;
     intro.hidden = !!picked;
     for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-book]')) link.href = bookingHref(locale, picked);
-  }
-  function prices() {
-    document.querySelector('.currency')!.textContent = currencyFor(country.value);
-    for (const { price, format } of choices) price.textContent = formatPrice(priceFor(country.value, format), locale);
+    const target = new URL(languageLink.href);
+    if (picked) target.searchParams.set('format', picked);
+    else target.searchParams.delete('format');
+    languageLink.href = target.href;
   }
   function eligibility() {
     const picked = selectedFormat();
@@ -52,16 +54,24 @@ export function setupPicker(locale: Locale) {
     select(cleared ? null : picked);
   }
   function syncPicker() {
-    if (!country.value) country.value = guessCountry(Intl.DateTimeFormat().resolvedOptions().timeZone) ?? 'other';
-    prices();
+    const selected = displayCurrency();
+    currency.value = selected;
+    for (const { price, format } of choices) price.textContent = formatPrice(priceIn(selected, format), locale);
     eligibility();
   }
+  const initial = new URLSearchParams(location.search).get('format');
+  const match = choices.find(choice => choice.format === initial);
+  if (match) match.input.checked = true;
   syncPicker();
   // History navigation can restore form controls after setup without firing change events.
   window.addEventListener('pageshow', syncPicker);
-  country.addEventListener('change', syncPicker);
+  subscribeCurrency(syncPicker);
+  currency.addEventListener('change', () => {
+    const selected = currencies.find(code => code === currency.value);
+    if (selected) chooseCurrency(selected);
+  });
   age.addEventListener('change', eligibility);
   for (const { input } of choices) input.addEventListener('change', eligibility);
   intro.addEventListener('click', () => select('consultation'));
-  return () => ({ format: selectedFormat() ?? undefined, country: country.value });
+  return () => ({ format: selectedFormat() ?? undefined });
 }

@@ -199,7 +199,6 @@ h3 { font-size: 20px; font-weight: 850; line-height: 1.45; }
 /* Format picker */
 .filters, .format-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .filters label { contain: inline-size layout style; position: relative; min-width: 0; font-size: 14px; font-weight: 800; }
-.currency { display: inline-block; font-weight: 800; font-size: .86em; direction: ltr; letter-spacing: .04em; color: var(--ivy); padding-inline: 5px; margin-inline: 3px; border-radius: 4px; background: #e2f2e5; }
 .filters select { appearance: none; display: block; contain: size layout style; width: 100%; margin-top: 5px; height: 47px; border: 1px solid #a4beb2; border-radius: 11px; padding-inline: 13px 33px; text-overflow: ellipsis; font-size: 16px; font-weight: 650; background: white; box-shadow: 0 2px 0 #dae4d8; }
 .filters .icon { position: absolute; inset-inline-end: 10px; bottom: 14px; height: 18px; width: 18px; color: var(--ivy); transform: rotate(90deg); pointer-events: none; }
 .age-guidance, .fine { font-size: 14px; line-height: 1.5; font-weight: 600; }
