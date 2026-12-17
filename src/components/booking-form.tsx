@@ -40,7 +40,7 @@ export function BookingForm({ locale }: { locale: Locale }) {
         </select></label>
       </div>
       <p className="booking-band" data-age-band-label="" hidden aria-live="polite">
-        {text.group}<strong>{ageBands.map(band => <span key={band} data-band={band} hidden>{copy.ageBands[band]}</span>)}</strong>
+        {text.group}<strong>{ageBands.map(band => <span key={band} data-band={band} hidden>{band === 'open-18+' ? <bdi dir="ltr">18+</bdi> : copy.ageBands[band]}</span>)}</strong>
       </p>
       <div data-offers="" hidden>
         <p data-intro-price="" aria-live="polite" hidden><strong>{copy.formats.consultation.name}</strong><span className="booking-cost" /></p>

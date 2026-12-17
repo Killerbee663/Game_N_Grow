@@ -62,6 +62,12 @@ export function bookingHref(locale: Locale, format?: Format | null, program?: Pr
   return `${href}?format=${format}${includeProgram ? `&program=${program}` : ''}`;
 }
 
+/** Back can reload the document in the other locale. Keep only public choices in its URL. */
+export function rememberBookingChoice(href: string) {
+  const search = new URL(href, location.origin).search;
+  if (search !== location.search) history.replaceState(history.state, '', location.pathname + search + location.hash);
+}
+
 export function programHref(program: Program, locale: Locale) {
   return `${routeHref('services', locale)}${program}/`;
 }

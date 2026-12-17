@@ -1,7 +1,7 @@
 import { ageBands, availability, currencies, priceFormatter, priceIn, type Currency, type Format } from '../../lib/booking-rules';
 import { chooseCurrency, displayCurrency, subscribeCurrency } from '../currency-choice';
 import type { Locale } from '../../lib/locale';
-import { bookingChoice, bookingHref } from '../../lib/routes';
+import { bookingChoice, bookingHref, rememberBookingChoice } from '../../lib/routes';
 
 /** Display currency is a preference, never a declaration of residence. */
 export function setupPicker(locale: Locale) {
@@ -12,7 +12,7 @@ export function setupPicker(locale: Locale) {
   const edit = document.querySelector<HTMLElement>('[data-edit]')!;
   const intro = document.querySelector<HTMLButtonElement>('[data-intro]')!;
   const languageLink = document.querySelector<HTMLAnchorElement>('[data-lang-link]')!;
-  const initial = bookingChoice(new URLSearchParams(history.state?.picker ?? location.search));
+  const initial = bookingChoice(new URLSearchParams(location.search));
   let program = initial.program;
   const choices = availability.formatsFor().map(format => {
     const input = document.querySelector<HTMLInputElement>(`input[name=format][value="${format}"]`)!;
@@ -36,7 +36,9 @@ export function setupPicker(locale: Locale) {
     if (!picked) line.textContent = line.dataset.empty!;
     edit.textContent = (picked ? edit.dataset.edit : edit.dataset.choose)!;
     intro.hidden = intro.disabled || !!picked;
-    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-book]')) link.href = bookingHref(locale, picked, program);
+    const href = bookingHref(locale, picked, program);
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-book]')) link.href = href;
+    rememberBookingChoice(href);
     const target = new URL(languageLink.href);
     if (picked) target.searchParams.set('format', picked);
     else target.searchParams.delete('format');
@@ -83,18 +85,12 @@ export function setupPicker(locale: Locale) {
     const selected = currencies.find(code => code === currency.value);
     if (selected) chooseCurrency(selected);
   });
-  function rememberChoice() {
-    eligibility();
-    // A restored radio can have the same format as the original URL but no longer its program.
-    const picker = new URL(bookingHref(locale, selectedFormat(), program), location.origin).search;
-    history.replaceState({ ...history.state, picker }, '');
-  }
-  age.addEventListener('change', rememberChoice);
-  for (const { input } of choices) input.addEventListener('change', rememberChoice);
+  age.addEventListener('change', eligibility);
+  for (const { input } of choices) input.addEventListener('change', eligibility);
   const consultation = choices.find(choice => choice.format === 'consultation');
   if (consultation) intro.addEventListener('click', () => {
     consultation.input.checked = true;
-    rememberChoice();
+    eligibility();
   });
   return () => ({ format: selectedFormat() ?? undefined, program });
 }

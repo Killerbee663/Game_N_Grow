@@ -51,14 +51,15 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
             </div>
             <div className="panel pages" data-panel="formats" data-title={picker.title} tabIndex={0} role="region" aria-labelledby="chamber-title" inert>
               {!formats.length && <><p>{copy.booking.pending}</p><a className="text-btn" href={routeHref('contact', locale)}>{copy.booking.fallback}</a></>}
-              <div data-panel-picker="" hidden={!formats.length}>
+              <div hidden={!formats.length}>
                 <div className="filters">
                   <label>{copy.price.currencyMenu}<select id="display-currency" aria-describedby="display-note">
                     {currencies.map(code => <option key={code} value={code}>{code}</option>)}
                   </select><Arrow /></label>
                   <label>{picker.ageBand}<select id="age-band" data-age-band="" aria-describedby="age-guidance">
                     <option value="">{picker.anyAge}</option>
-                    {ageBands.map(band => <option key={band} value={band}>{copy.ageBands[band]}</option>)}
+                    {ageBands.map(band => band === 'open-18+' ? <option key={band} value={band} dir="ltr">18+</option>
+                      : <option key={band} value={band}>{copy.ageBands[band]}</option>)}
                   </select><Arrow /></label>
                 </div>
                 <p className="age-guidance" id="age-guidance" aria-live="polite" data-young={picker.young} data-clubs={picker.clubs}

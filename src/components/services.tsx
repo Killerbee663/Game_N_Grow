@@ -62,7 +62,7 @@ export function Services({ locale, program }: { locale: Locale; program?: Progra
       </li>)}</ul>
     </section>
     {program ? <a className="solid" href={routeHref('services', locale)}>{services.overview}</a> : <>
-      <p>{services.social}</p>
+      {availability.clubsFor('10-11').length > 0 && availability.clubsFor('open-18+').length > 0 && <p>{services.social}</p>}
       <section id={howItWorksId} data-reveal="">
         <h2>{how.title}</h2>
         <BookingSteps locale={locale} />

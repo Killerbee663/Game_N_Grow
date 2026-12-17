@@ -4,7 +4,7 @@ import {
   priceFor, priceFormatter, priceIn, type AgeBand, type Format, type Program, type Session,
 } from '../lib/booking-rules';
 import { localeParam, type Locale } from '../lib/locale';
-import { bookingHref, type BookingChoice } from '../lib/routes';
+import { bookingHref, rememberBookingChoice, type BookingChoice } from '../lib/routes';
 
 /** Only show applicable controls. A hidden option must also be unavailable to the keyboard. */
 function restrict(select: HTMLSelectElement, allowed: readonly string[], selected: string) {
@@ -65,12 +65,13 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
   }
 
   // Keep public choices only. A language change must never serialize the form.
-  function syncLanguageLink() {
+  function syncBookingLinks() {
     if (form.closest('dialog')) return;
     const link = document.querySelector<HTMLAnchorElement>('[data-lang-link]');
     if (!link) return;
     const target = locale === 'ar' ? 'en' : 'ar';
     const href = preferredProgram === null ? bookingHref(target) : bookingHref(target, preference, preferredProgram);
+    rememberBookingChoice(href);
     const url = new URL(href, location.origin);
     url.searchParams.set(localeParam, target);
     link.href = url.href;
@@ -115,7 +116,6 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
     const programs = isProgramFormat(preference) ? availability.programsFor(age, preference) : [];
     if (!programs.length) preferredProgram = undefined;
     else if (preferredProgram && !programs.includes(preferredProgram)) preferredProgram = null;
-    else if (preferredProgram === undefined && programs.length === 1) preferredProgram = programs[0];
     notice.textContent = wrongFormat ? notice.dataset.cleared! : preferredProgram === null ? notice.dataset.unavailable! : '';
     get('fieldset').hidden = introOnly;
     get('[data-intro-price]').hidden = !introOnly;
@@ -124,11 +124,12 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
       input.checked = !input.disabled && format === preference;
       label.classList.toggle('chosen', input.checked);
     }
-    restrict(program, programs, preferredProgram ?? '');
+    const automatic = preferredProgram === undefined && programs.length === 1 ? programs[0] : '';
+    restrict(program, programs, preferredProgram ?? automatic);
     const clubs = preference === 'social-club' ? availability.clubsFor(age) : [];
     restrict(club, clubs, clubs.find(value => value === club.value) ?? clubs[0] ?? '');
     consent.disabled = consent.parentElement!.hidden = booker.value !== 'parent';
-    syncLanguageLink();
+    syncBookingLinks();
   }
   function selectedSession(age: AgeBand): Session | undefined {
     const format = choices.find(({ input }) => !input.disabled && input.checked)?.format;
@@ -160,7 +161,7 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
   function showOffers(age: AgeBand) {
     resetOffers();
     for (const node of ageLabel.querySelectorAll<HTMLElement>('[data-band]')) node.hidden = node.dataset.band !== age;
-    ageLabel.hidden = age === 'open-18+' && !availability.clubsFor(age).length;
+    ageLabel.hidden = false;
     if (!residence.value) residence.value = guessCountry(Intl.DateTimeFormat().resolvedOptions().timeZone) ?? '';
     prices();
     updateOffers(age);
@@ -267,7 +268,7 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
     if (!band || !isProgramFormat(preference)) return;
     preferredProgram = availability.programsFor(band, preference).find(value => value === program.value);
     notice.textContent = '';
-    syncLanguageLink();
+    syncBookingLinks();
   }, { signal });
   for (const { format, input } of choices) input.addEventListener('change', () => {
     if (preferredProgram === null) preferredProgram = undefined;
@@ -288,7 +289,7 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
       preferredProgram = program;
       introOnly = format === 'consultation';
       dateBounds(new Date());
-      syncLanguageLink();
+      syncBookingLinks();
     },
     reset() {
       form.reset();
