@@ -25,8 +25,8 @@ const walking = () => !crossing.hidden || room.open;
 const idle = (run: () => void) => typeof requestIdleCallback === 'function' ? requestIdleCallback(run) : setTimeout(run, 0);
 
 if (process.env.NODE_ENV === 'production') setupMenu();
-const selection = setupPicker(locale);
-const booking = setupBooking(locale);
+const picker = setupPicker(locale);
+const booking = setupBooking(locale, picker.update);
 const garden = motion({ world, still, walking, idle, messages: JSON.parse(world.dataset.signs!),
   atHome: () => chamber.hasAttribute('aria-hidden') && drawer.hidden && !walking() });
 const guide = setupGuide(world, garden, still, enter);
@@ -128,7 +128,7 @@ function arrive() {
   panel.hidden = false;
   room.showModal();
   if (document.activeElement !== heading) heading.focus({ preventScroll: true });
-  booking?.start(selection());
+  booking?.start(picker.selection());
   // Keep focus synchronous. Walk cleanup must not cancel the form's layout.
   readyTimer = window.setTimeout(() => room.classList.add('ready'), 0);
   paint = requestAnimationFrame(() => {
@@ -138,7 +138,7 @@ function arrive() {
 function enter(from: HTMLElement, event: MouseEvent) {
   if (trigger) return;
   if (!room.showModal) {
-    const { format, program } = selection();
+    const { format, program } = picker.selection();
     location.assign(bookingHref(locale, format, program));
     return;
   }

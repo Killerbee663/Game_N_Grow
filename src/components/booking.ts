@@ -15,13 +15,15 @@ function restrict(select: HTMLSelectElement, allowed: readonly string[], selecte
   select.value = selected;
 }
 
-export function setupBooking(locale: Locale) {
+type UpdatePicker = (choice: BookingChoice) => void;
+
+export function setupBooking(locale: Locale, updatePicker?: UpdatePicker) {
   const form = document.querySelector<HTMLFormElement>('#booking');
   if (!form) return;
-  return bindBooking(form, locale);
+  return bindBooking(form, locale, updatePicker);
 }
 
-function bindBooking(form: HTMLFormElement, locale: Locale) {
+function bindBooking(form: HTMLFormElement, locale: Locale, updatePicker?: UpdatePicker) {
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => form.querySelector<T>(selector)!;
   const birth = get<HTMLInputElement>('#birth');
   const day = get<HTMLInputElement>('#session-day');
@@ -66,11 +68,12 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
 
   // Keep public choices only. A language change must never serialize the form.
   function syncBookingLinks() {
-    if (form.closest('dialog')) return;
+    const choice = preferredProgram === null ? {} : { format: preference, program: preferredProgram };
+    if (updatePicker) return updatePicker(choice);
     const link = document.querySelector<HTMLAnchorElement>('[data-lang-link]');
     if (!link) return;
     const target = locale === 'ar' ? 'en' : 'ar';
-    const href = preferredProgram === null ? bookingHref(target) : bookingHref(target, preference, preferredProgram);
+    const href = bookingHref(target, choice.format, choice.program);
     rememberBookingChoice(href);
     const url = new URL(href, location.origin);
     url.searchParams.set(localeParam, target);
@@ -170,7 +173,7 @@ function bindBooking(form: HTMLFormElement, locale: Locale) {
     const choice = choices.find(({ input }) => input.checked) ?? choices.find(({ input }) => !input.disabled);
     if (!choice) {
       next.hidden = true;
-      error.textContent = fallback.dataset.pending!;
+      error.textContent = fallback.dataset.unavailable!;
       fallback.hidden = false;
       get('[data-fallback] a').focus();
       return;

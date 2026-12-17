@@ -58,13 +58,14 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
                   </select><Arrow /></label>
                   <label>{picker.ageBand}<select id="age-band" data-age-band="" aria-describedby="age-guidance">
                     <option value="">{picker.anyAge}</option>
-                    {ageBands.map(band => band === 'open-18+' ? <option key={band} value={band} dir="ltr">18+</option>
+                    {ageBands.map(band => band === 'open-18+' ? <option key={band} value={band} dir="ltr">26+</option>
                       : <option key={band} value={band}>{copy.ageBands[band]}</option>)}
                   </select><Arrow /></label>
                 </div>
                 <p className="age-guidance" id="age-guidance" aria-live="polite" data-young={picker.young} data-clubs={picker.clubs}
                   data-open={picker.open} data-all={picker.allShown} data-parent={home.policy} data-policy={book.rules[0].body}
-                  data-cleared={picker.cleared} data-pending={copy.booking.pending} data-unavailable={copy.booking.unavailableProgram} />
+                  data-cleared={picker.cleared} data-age-unavailable={picker.unavailable} data-unavailable={copy.booking.unavailableProgram} />
+                <a id="age-contact" className="text-btn" href={routeHref('contact', locale)} hidden>{copy.booking.fallback}</a>
                 <fieldset className="formats">
                   <legend className="sr-only">{picker.legend}</legend>
                   <div className="format-options">

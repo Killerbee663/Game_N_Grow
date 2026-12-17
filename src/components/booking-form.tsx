@@ -40,7 +40,7 @@ export function BookingForm({ locale }: { locale: Locale }) {
         </select></label>
       </div>
       <p className="booking-band" data-age-band-label="" hidden aria-live="polite">
-        {text.group}<strong>{ageBands.map(band => <span key={band} data-band={band} hidden>{band === 'open-18+' ? <bdi dir="ltr">18+</bdi> : copy.ageBands[band]}</span>)}</strong>
+        {text.group}<strong>{ageBands.map(band => <span key={band} data-band={band} hidden>{band === 'open-18+' ? <bdi dir="ltr">26+</bdi> : copy.ageBands[band]}</span>)}</strong>
       </p>
       <div data-offers="" hidden>
         <p data-intro-price="" aria-live="polite" hidden><strong>{copy.formats.consultation.name}</strong><span className="booking-cost" /></p>
@@ -84,7 +84,7 @@ export function BookingForm({ locale }: { locale: Locale }) {
       <p role="alert" id="booking-error" data-invalid={text.invalid} data-invalid-day={text.invalidDay} data-too-young={text.tooYoung}
         data-needs-parent={text.needsParent} data-needs-adult={text.needsAdult} />
       <button type="submit" className="solid" hidden data-next={text.next} data-review={text.review}>{text.next}</button>
-      <div data-fallback="" data-pending={text.pending}>{contact}</div>
+      <div data-fallback="" data-unavailable={panels.formats.unavailable}>{contact}</div>
     </div>
     <div data-review="" hidden>
       <h3 tabIndex={-1}>{text.review}</h3>
