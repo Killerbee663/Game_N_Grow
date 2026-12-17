@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { parse, serialize, type DefaultTreeAdapterTypes as Html } from 'parse5';
 import { ar } from '../src/content/ar.ts';
 import { en } from '../src/content/en.ts';
+import { staticControls } from '../src/lib/static-controls.ts';
 
 // Pages serves the closest 404.html to the missing URL. Keep both fallbacks
 // independent of the client router, even on deeply nested links.
@@ -41,28 +42,28 @@ writeFileSync('out/ar/404.html', notFound('ar'));
 const headers: string[] = [];
 const hash = (text: string) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
 
-// Home has its own controls and uses full document links. Keep Next's rendered
-// HTML and metadata, but omit hydration and its duplicate copy of the scene.
+// Home and the text pages use standalone controls and full document links.
+// Keep Next's rendered HTML and metadata, but omit hydration on those routes.
 for (const file of readdirSync('out', { recursive: true, encoding: 'utf8' })) {
   if (!file.endsWith('.html')) continue;
   const path = join('out', file);
   const url = '/' + file.split(sep).join('/').replace(/index\.html$/, '');
-  const home = url === '/' || url === '/ar/';
+  const controls = staticControls(url);
   const html = readFileSync(path, 'utf8');
   const doc = parse(html);
   const scripts = new Set<string>();
   const styles = new Set<string>();
   const attributes = new Set<string>();
-  let controls = false;
+  let hasControls = false;
   function visit(parent: Html.ParentNode) {
     parent.childNodes = parent.childNodes.filter(node => {
       if (!('tagName' in node)) return true;
       const attr = (name: string) => node.attrs.find(a => a.name === name)?.value;
-      if (home && node.tagName === 'link' && attr('as') === 'script' && attr('href')?.startsWith('/_next/')) return false;
+      if (controls && node.tagName === 'link' && attr('as') === 'script' && attr('href')?.startsWith('/_next/')) return false;
       if (node.tagName === 'script') {
         const src = attr('src');
-        if (src === '/arcade.js') controls = true;
-        if (home && (src?.startsWith('/_next/') || (!src && attr('id') !== 'locale'))) return false;
+        if (controls && src === controls) hasControls = true;
+        if (controls && (src?.startsWith('/_next/') || (!src && attr('id') !== 'locale'))) return false;
         if (!src) scripts.add(hash(serialize(node)));
       }
       if (node.tagName === 'style') styles.add(hash(serialize(node)));
@@ -73,8 +74,9 @@ for (const file of readdirSync('out', { recursive: true, encoding: 'utf8' })) {
     });
   }
   visit(doc);
-  if (home) {
-    if (!controls || scripts.size !== 1) throw Error(`Missing Home controls or locale script in ${file}`);
+  if (controls) {
+    if (!hasControls || !existsSync(join('out', controls))) throw Error(`Missing ${controls} for ${file}`);
+    if (scripts.size !== 1) throw Error(`Missing locale script in ${file}`);
     writeFileSync(path, serialize(doc));
   }
 

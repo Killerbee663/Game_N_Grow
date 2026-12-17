@@ -97,7 +97,7 @@ h2:focus-visible { outline-width: 2px; outline-style: dashed; outline-offset: 2p
   .nav-desktop { display: none; }
   .utilities { gap: clamp(12px, 3vw, 29px); }
   .menu-toggle { position: relative; display: flex; flex-direction: column; gap: 5px; width: 44px; height: 44px; margin-inline-end: -8px; }
-  .menu-toggle i { width: 23px; height: 2px; background: currentColor; border-radius: 9px; }
+  .menu-toggle i { width: 23px; height: 2px; border: 1px solid currentColor; border-radius: 9px; }
   .menu-toggle[aria-expanded=true] i:first-child { transform: translateY(7px) rotate(45deg); }
   .menu-toggle[aria-expanded=true] i:nth-child(2) { opacity: 0; }
   .menu-toggle[aria-expanded=true] i:last-child { transform: translateY(-7px) rotate(-45deg); }

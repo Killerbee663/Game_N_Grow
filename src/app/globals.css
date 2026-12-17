@@ -39,8 +39,7 @@
 
 /* Motion is opt-in: every rule that moves something sits inside this query, so reduced motion is the default. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Sections marked `data-reveal` fade and rise in once as they scroll into view. ScrollReveal only marks
-     sections that start below the fold, so content never waits on script. */
+  /* Only sections that start below the fold wait to fade in as they scroll into view. */
   [data-reveal] {
     transition:
       opacity var(--motion-reveal) var(--ease-glide),

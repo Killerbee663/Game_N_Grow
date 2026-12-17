@@ -1,15 +1,7 @@
-import { build } from 'esbuild';
+import { bundleControls } from '../../lib/bundle-controls';
 
 export const dynamic = 'force-static';
 
-/** Bundle the Home controls independently of the client router. */
-export async function GET() {
-  const { outputFiles } = await build({
-    entryPoints: ['src/components/arcade/home.ts'],
-    bundle: true,
-    minify: process.env.NODE_ENV === 'production',
-    define: { 'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV) },
-    write: false,
-  });
-  return new Response(outputFiles[0].text, { headers: { 'Content-Type': 'text/javascript' } });
+export function GET() {
+  return bundleControls('src/components/arcade/home.ts');
 }
