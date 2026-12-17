@@ -15,6 +15,10 @@ export const formats = ['one-on-one', 'structured-group', 'social-club', 'consul
 
 export type Format = (typeof formats)[number];
 
+export function isProgramFormat(format: Format | undefined) {
+  return format === 'one-on-one' || format === 'structured-group';
+}
+
 /** The Session length shown next to every price, and whether the price is per person. */
 export const formatDetails = {
   'one-on-one': { minutes: 50, perPerson: false },
@@ -265,7 +269,7 @@ const slugs = [events.consultation, events['one-on-one'], ...Object.values(event
 export function bookingAvailability(raw: string | undefined) {
   const requested = raw === undefined ? slugs : raw.trim() === 'none' ? [] : raw.split(',').map(value => value.trim());
   const enabled = new Set<string>(requested);
-  if (enabled.size !== requested.length || slugs.filter(slug => enabled.has(slug)).length !== enabled.size) {
+  if (enabled.size !== requested.length || requested.some(value => !slugs.some(slug => slug === value))) {
     throw Error('NEXT_PUBLIC_CAL_EVENTS must be none or a comma-separated list of unique calendar event slugs.');
   }
   function destination(band: AgeBand, session: Session) {
@@ -287,7 +291,7 @@ export function bookingAvailability(raw: string | undefined) {
       return program ? available.includes(program) : available.length > 0;
     }));
   }
-  return { formatsFor, programsFor, clubsFor, destination };
+  return { formatsFor, programsFor, clubsFor, destination, fullCatalog: enabled.size === slugs.length };
 }
 
 export const availability = bookingAvailability(process.env.NEXT_PUBLIC_CAL_EVENTS);

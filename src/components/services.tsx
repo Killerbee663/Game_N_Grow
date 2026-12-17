@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation';
 import { getDictionary } from '../content';
-import { ageBands, ageRangeFor, availability, formats, offersFor, programs, type Program } from '../lib/booking-rules';
+import { ageBands, ageRangeFor, availability, formats, isProgramFormat, offersFor, programs, type Program } from '../lib/booking-rules';
 import type { Locale } from '../lib/locale';
 import { bookingHref, howItWorksId, programHref, routeHref } from '../lib/routes';
 import { pageMetadata } from '../lib/seo';
 import { CurrencyMenu, Price } from './price';
+import { BookingSteps } from './booking-steps';
 
 export function programStaticParams() {
   return programs.map(program => ({ program }));
@@ -31,7 +32,7 @@ export function Services({ locale, program }: { locale: Locale; program?: Progra
   const { how } = copy.home.panels;
   const { services } = copy;
   const bands = ageBands.filter(band => program && offersFor(band).programs.includes(program));
-  const rates = program ? formats.filter(format => format === 'one-on-one' || format === 'structured-group') : formats;
+  const rates = program ? formats.filter(isProgramFormat) : formats;
   const bookable = availability.formatsFor(undefined, program);
 
   return <>
@@ -64,9 +65,7 @@ export function Services({ locale, program }: { locale: Locale; program?: Progra
       <p>{services.social}</p>
       <section id={howItWorksId} data-reveal="">
         <h2>{how.title}</h2>
-        <ol className="thread how-list">{how.points.map(({ title, body }) => <li key={title}>
-          <strong>{title}</strong><span>{body}</span>
-        </li>)}</ol>
+        <BookingSteps locale={locale} />
       </section>
     </>}
   </>;

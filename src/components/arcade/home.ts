@@ -138,7 +138,8 @@ function arrive() {
 function enter(from: HTMLElement, event: MouseEvent) {
   if (trigger) return;
   if (!room.showModal) {
-    location.assign(bookingHref(locale, selection().format));
+    const { format, program } = selection();
+    location.assign(bookingHref(locale, format, program));
     return;
   }
   trigger = from;

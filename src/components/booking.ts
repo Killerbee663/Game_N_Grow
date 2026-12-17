@@ -1,6 +1,6 @@
 import { bookingLink, bookingReference, paymentStorageKey, type Booking } from '../lib/booking-link';
 import {
-  availability, bookingBand, calendarDay, currencyFor, formats, guessCountry, minimumNoticeDays,
+  availability, bookingBand, calendarDay, currencyFor, formats, guessCountry, isProgramFormat, minimumNoticeDays,
   priceFor, priceFormatter, priceIn, type AgeBand, type Format, type Program, type Session,
 } from '../lib/booking-rules';
 import { localeParam, type Locale } from '../lib/locale';
@@ -16,8 +16,12 @@ function restrict(select: HTMLSelectElement, allowed: readonly string[], selecte
 }
 
 export function setupBooking(locale: Locale) {
-  if (!availability.formatsFor().length) return;
-  const form = document.querySelector<HTMLFormElement>('#booking')!;
+  const form = document.querySelector<HTMLFormElement>('#booking');
+  if (!form) return;
+  return bindBooking(form, locale);
+}
+
+function bindBooking(form: HTMLFormElement, locale: Locale) {
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => form.querySelector<T>(selector)!;
   const birth = get<HTMLInputElement>('#birth');
   const day = get<HTMLInputElement>('#session-day');
@@ -106,7 +110,7 @@ export function setupBooking(locale: Locale) {
     const allowed = availability.formatsFor(age);
     const wrongFormat = preference && !allowed.includes(preference);
     if (wrongFormat) preference = undefined;
-    const programs = preference === 'one-on-one' || preference === 'structured-group' ? availability.programsFor(age, preference) : [];
+    const programs = isProgramFormat(preference) ? availability.programsFor(age, preference) : [];
     const wrongProgram = preferredProgram && !programs.includes(preferredProgram);
     if (wrongProgram) preferredProgram = undefined;
     notice.textContent = wrongFormat ? notice.dataset.cleared! : wrongProgram && programs.length ? notice.dataset.unavailable! : '';
@@ -257,8 +261,7 @@ export function setupBooking(locale: Locale) {
   }, { signal });
   residence.addEventListener('change', prices, { signal });
   program.addEventListener('change', () => {
-    if (!band) return;
-    if (preference !== 'one-on-one' && preference !== 'structured-group') return;
+    if (!band || !isProgramFormat(preference)) return;
     preferredProgram = availability.programsFor(band, preference).find(value => value === program.value);
     notice.textContent = '';
     syncLanguageLink();

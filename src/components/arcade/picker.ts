@@ -12,6 +12,8 @@ export function setupPicker(locale: Locale) {
   const edit = document.querySelector<HTMLElement>('[data-edit]')!;
   const intro = document.querySelector<HTMLButtonElement>('[data-intro]')!;
   const languageLink = document.querySelector<HTMLAnchorElement>('[data-lang-link]')!;
+  const initial = bookingChoice(new URLSearchParams(location.search));
+  let program = initial.program;
   const choices = availability.formatsFor().map(format => {
     const input = document.querySelector<HTMLInputElement>(`input[name=format][value="${format}"]`)!;
     const label = input.closest('label')!;
@@ -21,6 +23,7 @@ export function setupPicker(locale: Locale) {
     return choices.find(({ input }) => input.checked)?.format ?? null;
   }
   function select(picked: Format | null) {
+    if (picked !== initial.format) program = undefined;
     for (const { format, input, label } of choices) {
       input.checked = format === picked;
       label.classList.toggle('chosen', input.checked);
@@ -34,26 +37,28 @@ export function setupPicker(locale: Locale) {
     if (!picked) line.textContent = line.dataset.empty!;
     edit.textContent = (picked ? edit.dataset.edit : edit.dataset.choose)!;
     intro.hidden = intro.disabled || !!picked;
-    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-book]')) link.href = bookingHref(locale, picked);
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-book]')) link.href = bookingHref(locale, picked, program);
     const target = new URL(languageLink.href);
     if (picked) target.searchParams.set('format', picked);
     else target.searchParams.delete('format');
+    if (program) target.searchParams.set('program', program);
+    else target.searchParams.delete('program');
     languageLink.href = target.href;
   }
   function eligibility() {
     const picked = selectedFormat();
     const band = ageBands.find(value => value === age.value);
     const offered = availability.formatsFor(band);
-    const cleared = picked && !offered.includes(picked);
+    const wrongProgram = picked && picked === initial.format && program && !availability.formatsFor(band, program).includes(picked);
+    const cleared = picked && (!offered.includes(picked) || wrongProgram);
     for (const {format, input, label} of choices) {
       input.disabled = !offered.includes(format);
       label.classList.toggle('off', input.disabled);
     }
-    let hint = band ? 'parent' : 'all';
-    if (band === '7-9' && offered.some(format => format !== 'consultation')) hint = 'young';
-    if (band === 'open-18+' && offered.length === 2) hint = 'open';
-    if (band === '18-25' && availability.clubsFor(band).length === 2) hint = 'clubs';
-    guidance.textContent = offered.length ? `${cleared ? guidance.dataset.cleared + ' ' : ''}${guidance.dataset[hint]}` : guidance.dataset.pending!;
+    const hint = !band ? 'all' : !availability.fullCatalog ? 'policy' : band === '7-9' ? 'young'
+      : band === 'open-18+' ? 'open' : band === '18-25' ? 'clubs' : 'parent';
+    const warning = wrongProgram ? guidance.dataset.unavailable : cleared ? guidance.dataset.cleared : '';
+    guidance.textContent = offered.length ? [warning, guidance.dataset[hint]].filter(Boolean).join(' ') : guidance.dataset.pending!;
     select(cleared ? null : picked);
   }
   let displayed: Currency | undefined;
@@ -67,8 +72,7 @@ export function setupPicker(locale: Locale) {
     }
     eligibility();
   }
-  const initial = bookingChoice(new URLSearchParams(location.search)).format;
-  const match = choices.find(choice => choice.format === initial);
+  const match = choices.find(choice => choice.format === initial.format);
   if (match) match.input.checked = true;
   syncPicker();
   // History navigation can restore form controls after setup without firing change events.
@@ -81,5 +85,5 @@ export function setupPicker(locale: Locale) {
   age.addEventListener('change', eligibility);
   for (const { input } of choices) input.addEventListener('change', eligibility);
   intro.addEventListener('click', () => select('consultation'));
-  return () => ({ format: selectedFormat() ?? undefined });
+  return () => ({ format: selectedFormat() ?? undefined, program });
 }
