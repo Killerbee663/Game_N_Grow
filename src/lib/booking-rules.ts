@@ -159,20 +159,25 @@ export interface AgeRange {
 
 export type Booker = 'adult' | 'parent';
 
-/** The earliest session is seven calendar days away. Compare month and day
- * directly so a leap day birthday advances on March 1 in other years. */
-export function bookingBand(birth: string, today: Date, booker: Booker) {
-  const date = new Date(`${birth}T00:00:00Z`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || !Number.isFinite(date.getTime()) ||
-      !date.getUTCFullYear() || date.toISOString().slice(0, 10) !== birth) return 'invalid';
-  const year = today.getFullYear();
-  const month = today.getMonth();
-  const day = today.getDate();
-  if (date.getTime() > Date.UTC(year, month, day)) return 'invalid';
-  const earliest = new Date(year, month, day + 7);
-  const beforeBirthday = earliest.getMonth() < date.getUTCMonth() ||
-    (earliest.getMonth() === date.getUTCMonth() && earliest.getDate() < date.getUTCDate());
-  const age = earliest.getFullYear() - date.getUTCFullYear() - Number(beforeBirthday);
+/** Use local calendar days, not elapsed hours or the UTC date of the visitor. */
+export function calendarDay(today: Date, offset = 0) {
+  return new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() + offset)).toISOString().slice(0, 10);
+}
+
+export const minimumNoticeDays = 7;
+
+function validDay(day: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day.startsWith('0000')) return false;
+  const date = new Date(`${day}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
+}
+
+/** A 29 February birthday advances on 1 March in non-leap years. */
+export function bookingBand(birth: string, today: Date, booker: Booker, sessionDay: string) {
+  if (!validDay(birth) || birth > calendarDay(today)) return 'invalid';
+  if (!validDay(sessionDay) || sessionDay < calendarDay(today, minimumNoticeDays)) return 'invalidDay';
+  const beforeBirthday = sessionDay.slice(5) < birth.slice(5);
+  const age = Number(sessionDay.slice(0, 4)) - Number(birth.slice(0, 4)) - Number(beforeBirthday);
   if (age < 7) return 'tooYoung';
   if (age < 18 && booker === 'adult') return 'needsParent';
   if (age >= 18 && booker === 'parent') return 'needsAdult';

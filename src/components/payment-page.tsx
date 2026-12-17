@@ -6,9 +6,9 @@ import { PageTransition } from './page-transition';
 import { PaymentDetails } from './payment-details';
 
 export function paymentMetadata(locale: Locale) {
-  const { title, due } = getDictionary(locale).payment;
+  const { title, verify } = getDictionary(locale).payment;
   return {
-    ...pageMetadata({ locale, title, description: due, pathname: `${bookingHref(locale)}pay/` }),
+    ...pageMetadata({ locale, title, description: verify, pathname: `${bookingHref(locale)}pay/` }),
     robots: { index: false, follow: false },
   };
 }

@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react';
 import { currencies, currencyFor, guessCountry, type Currency } from '../lib/booking-rules';
 
 /**
@@ -31,18 +30,30 @@ function readStored(): string | null {
 let current: Currency | undefined;
 const listeners = new Set<() => void>();
 
-function subscribe(listener: () => void) {
+function refreshCurrency() {
+  const stored = readStored();
+  if (isCurrency(stored) && stored !== current) {
+    current = stored;
+    for (const listener of listeners) listener();
+  }
+}
+
+/** Shared by the static Home controller and the hydrated Services pages. */
+export function subscribeCurrency(listener: () => void) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  window.addEventListener('pageshow', refreshCurrency);
+  window.addEventListener('storage', refreshCurrency);
+  return () => {
+    listeners.delete(listener);
+    if (!listeners.size) {
+      window.removeEventListener('pageshow', refreshCurrency);
+      window.removeEventListener('storage', refreshCurrency);
+    }
+  };
 }
 
-function getSnapshot(): Currency {
+export function displayCurrency(): Currency {
   return (current ??= startingCurrency(readStored(), Intl.DateTimeFormat().resolvedOptions().timeZone));
-}
-
-/** The static export has no visitor, so the first render has no currency. */
-function getServerSnapshot(): undefined {
-  return undefined;
 }
 
 /** Shows prices in a currency and remembers it when storage allows. */
@@ -54,9 +65,4 @@ export function chooseCurrency(currency: Currency): void {
     // Blocked storage: the choice lasts until the page unloads.
   }
   for (const listener of listeners) listener();
-}
-
-/** The visitor's currency, or undefined during the static render and hydration. */
-export function useCurrency(): Currency | undefined {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

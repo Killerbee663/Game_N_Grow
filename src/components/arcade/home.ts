@@ -128,8 +128,7 @@ function arrive() {
   panel.hidden = false;
   room.showModal();
   if (document.activeElement !== heading) heading.focus({ preventScroll: true });
-  const { format, country } = selection();
-  booking.start(format, country);
+  booking.start(selection());
   // Keep focus synchronous. Walk cleanup must not cancel the form's layout.
   readyTimer = window.setTimeout(() => room.classList.add('ready'), 0);
   paint = requestAnimationFrame(() => {
@@ -186,7 +185,7 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-book]'))
   link.setAttribute('aria-haspopup', 'dialog');
   link.setAttribute('aria-controls', room.id);
   link.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button || link.target) return;
+    if (event.defaultPrevented || event.button || link.target || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     enter(link, event);
   });

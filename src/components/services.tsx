@@ -57,7 +57,7 @@ export function Services({ locale, program }: { locale: Locale; program?: Progra
         <h3>{copy.formats[format].name}</h3>
         <Price locale={locale} format={format} copy={copy.price} className="amount" />
         <p>{copy.formats[format].summary}</p>
-        <a className="text-btn" href={bookingHref(locale, format)}>{copy.nav.book}<span className="sr-only"> {copy.formats[format].name}</span></a>
+        <a className="text-btn" href={bookingHref(locale, format, program)}>{copy.nav.book}<span className="sr-only"> {copy.formats[format].name}</span></a>
       </li>)}</ul>
     </section>
     {program ? <a className="solid" href={routeHref('services', locale)}>{services.overview}</a> : <>

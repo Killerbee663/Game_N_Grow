@@ -1,17 +1,21 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useSyncExternalStore } from 'react';
 import type { Dictionary } from '../content/en';
 import { currencies, formatDetails, formatPrice, priceIn, type Currency, type Format } from '../lib/booking-rules';
 import type { Locale } from '../lib/locale';
-import { chooseCurrency, useCurrency } from './currency-choice';
+import { chooseCurrency, displayCurrency, subscribeCurrency } from './currency-choice';
 
 type PriceCopy = Dictionary['price'];
 
+function useCurrency(): Currency | undefined {
+  return useSyncExternalStore(subscribeCurrency, displayCurrency, () => undefined);
+}
+
 /**
  * The price of one Format in the visitor's currency, with the Session length and, for group
- * Formats, "per person": `JOD 40 per person · 100 minutes`. Every price on the site goes through
- * this component. It renders inline, so it can sit inside a label. The static HTML has no currency
+ * Formats, "per person": `JOD 40 per person · 100 minutes`. It renders inline, so it can sit
+ * inside a label. The static HTML has no currency
  * yet, so the price stays hidden until hydration instead of flashing US dollars.
  *
  * `currency` overrides the visitor's currency, for prices set by a chosen Country of residence.
@@ -78,7 +82,7 @@ export function CurrencyMenu({ locale, copy, className }: { locale: Locale; copy
         ))}
       </select>
       <p id={`${id}-tax`} className="mt-2 text-sm text-mist-2">
-        {copy.taxNote}
+        {copy.residenceNote} {copy.taxNote}
       </p>
     </div>
   );
