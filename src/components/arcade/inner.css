@@ -114,7 +114,7 @@
 .ages, .amount { color: var(--ivy); font-weight: 800; }
 .room-inner > .ages { display: block; margin-top: .75em; }
 .bands { display: flex; flex-wrap: wrap; gap: .4em 1.3em; }
-.rates select { background: white; border: 1px solid #81a594; color: var(--deep); max-width: 100%; padding: 7px; }
+.rates select { background: white; border: 1px solid #54786b; color: var(--deep); max-width: 100%; padding: 7px; }
 .rates ul { margin-top: 1.4em; }
 .rates li { grid-template-columns: 1fr auto; }
 .rates li p, .rates select + p { margin-top: 0; font-size: .94em; }
@@ -123,7 +123,7 @@
 .room-inner figcaption { color: var(--subtle); }
 .country-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4em 1em; margin-top: 1.4em; }
 .country-tools label { width: 100%; font-weight: 800; }
-.country-tools select { max-width: 100%; min-height: 48px; border: 1px solid #81a594; border-radius: 9px; padding: .4em .6em; background: white; }
+.country-tools select { max-width: 100%; min-height: 48px; border: 1px solid #54786b; border-radius: 9px; padding: .4em .6em; background: white; }
 .country-tools button:disabled { cursor: wait; color: var(--subtle); }
 .support [role=status] { margin-top: .4em; font-size: .9em; }
 .support h2 { margin-block: .85em .3em; }

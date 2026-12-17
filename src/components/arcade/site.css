@@ -153,9 +153,9 @@ h2:focus-visible { outline-width: 2px; outline-style: dashed; outline-offset: 2p
 [dir=rtl] .chamber-head::before { transform: scaleX(-1); inset-inline: auto 0; }
 .pages { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline: var(--gutter); scrollbar-color: #80af9b var(--paper); scrollbar-width: thin; border-end-start-radius: inherit; border-end-end-radius: inherit; }
 .pages:focus-visible { outline-offset: -4px; outline-width: 2px; }
-/* Lay out the guide once, without exposing inactive controls or adding scroll height. */
-.chamber[aria-hidden] { opacity: 0; transform: translateX(200vw); }
-.panel:is([inert], [aria-hidden]) { position: absolute; top: 0; inset-inline: 0; opacity: 0; transform: translateX(200vw); }
+/* Skip text shaping and layout for inactive panels, including the initial font swap. */
+.chamber[aria-hidden], .panel[inert] { content-visibility: hidden; opacity: 0; pointer-events: none; }
+.panel[inert] { position: absolute; top: 0; inset-inline: 0; }
 .panel { contain: layout style paint; will-change: opacity; }
 .panel .actions { padding-bottom: 26px; }
 .panel [data-book] { scroll-margin-block: 8px; }
@@ -199,7 +199,7 @@ h3 { font-size: 20px; font-weight: 850; line-height: 1.45; }
 /* Format picker */
 .filters, .format-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .filters label { contain: inline-size layout style; position: relative; min-width: 0; font-size: 14px; font-weight: 800; }
-.filters select { appearance: none; display: block; contain: size layout style; width: 100%; margin-top: 5px; height: 47px; border: 1px solid #a4beb2; border-radius: 11px; padding-inline: 13px 33px; text-overflow: ellipsis; font-size: 16px; font-weight: 650; background: white; box-shadow: 0 2px 0 #dae4d8; }
+.filters select { appearance: none; display: block; contain: size layout style; width: 100%; margin-top: 5px; height: 47px; border: 1px solid #54786b; border-radius: 11px; padding-inline: 13px 33px; text-overflow: ellipsis; font-size: 16px; font-weight: 650; background: white; box-shadow: 0 2px 0 #dae4d8; }
 .filters .icon { position: absolute; inset-inline-end: 10px; bottom: 14px; height: 18px; width: 18px; color: var(--ivy); transform: rotate(90deg); pointer-events: none; }
 .age-guidance, .fine { font-size: 14px; line-height: 1.5; font-weight: 600; }
 .age-guidance { margin-block: 12px 15px; text-wrap: pretty; }
@@ -210,7 +210,7 @@ h3 { font-size: 20px; font-weight: 850; line-height: 1.45; }
   position: relative; padding: 15px 16px;
   min-width: 0; border: 1px solid #becec5; background: #fffefa; border-radius: 15px; box-shadow: 0 3px #dbe6da;
 }
-.format-choice input { position: absolute; contain: size layout style; margin: 0; appearance: none; inset-inline-end: 13px; top: 16px; width: 20px; height: 20px; background: #fff; border: 1px solid #7f9f92; border-radius: 50%; }
+.format-choice input { position: absolute; contain: size layout style; margin: 0; appearance: none; inset-inline-end: 11px; top: 14px; width: 24px; height: 24px; background: #fff; border: 1px solid #54786b; border-radius: 50%; scroll-margin-block: 12px; }
 .format-choice input::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--ivy); opacity: 0; }
 .format-choice:not(.off):active input { border-color: var(--ivy); background: #e1f3c9; }
 .format-choice input:checked::after { opacity: 1; }
@@ -223,7 +223,7 @@ h3 { font-size: 20px; font-weight: 850; line-height: 1.45; }
 .format-choice.off, .format-choice.off input { cursor: not-allowed; }
 .format-choice.off { box-shadow: none; background: #e8eae5; color: #59645d; }
 .format-choice.off .fm-cost { color: inherit; }
-.fm-name { padding-inline-end: 22px; font-size: 16px; line-height: 1.38; font-weight: 850; }
+.fm-name { padding-inline-end: 29px; font-size: 16px; line-height: 1.38; font-weight: 850; }
 .fm-cost { color: var(--ivy); font-size: 14px; font-weight: 760; }
 .fm-price { display: inline-block; font-size: 22px; font-weight: 880; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* Only phones need columns inside each choice. Let the wider versions
@@ -245,7 +245,7 @@ h3 { font-size: 20px; font-weight: 850; line-height: 1.45; }
   .actions .solid { padding-inline: 18px; font-size: 15px; }
   .guide-head { margin-bottom: 3px; }
   .format-choice { padding: 12px 10px; }
-  .format-choice input { inset-inline-end: 9px; top: 13px; width: 18px; height: 18px; }
+  .format-choice input { inset-inline-end: 8px; top: 10px; }
 }
 /* Booking room */
 .skip-entry { position: absolute; bottom: 28px; inset-inline-start: 30px; pointer-events: auto; border: 1px solid #a0f3c1; }
@@ -292,8 +292,8 @@ h3 { font-size: 20px; font-weight: 850; line-height: 1.45; }
   .format-options { display: block; }
   .format-choice + .format-choice { margin-top: 10px; }
   .format-choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; padding: 9px 12px; border-radius: 13px; }
-  .format-choice input { inset-inline: 10px auto; width: 18px; height: 18px; top: 12px; }
-  .fm-name { padding-inline: 23px 0; font-size: 15px; }
+  .format-choice input { inset-inline: 9px auto; top: 8px; }
+  .fm-name { padding-inline: 28px 0; font-size: 15px; }
   .fm-cost { display: flex; align-items: baseline; justify-self: end; gap: 0 5px; line-height: 1; font-size: 13px; white-space: nowrap; }
   .fm-price { font-size: 18px; }
   .fm-unit, .fm-desc, .fm-unavailable { grid-column: 1 / -1; font-size: 13px; }

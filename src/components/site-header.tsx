@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect } from 'react';
+import { preload } from 'react-dom';
 import type { Dictionary } from '../content/en';
 import type { Locale } from '../lib/locale';
 import { routeHref } from '../lib/routes';
@@ -13,6 +14,9 @@ import { setupMenu } from './menu';
 type HeaderCopy = Pick<Dictionary, 'a11y' | 'nav' | 'languageSwitch'>;
 
 export function SiteHeader({ locale, copy }: { locale: Locale; copy: HeaderCopy }) {
+  // Start the active language's fonts before the first layout of the doorway and guide.
+  const fonts = locale === 'ar' ? ['cairo-ar-text', 'cairo-ar-bold', 'cairo-mixed'] : ['cairo-text', 'cairo-bold'];
+  for (const font of fonts) preload(`/arcade/fonts/${font}.woff2`, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
   const { a11y, nav, languageSwitch } = copy;
   const isCurrent = useIsCurrent();
   const home = routeHref('home', locale);
