@@ -1,4 +1,4 @@
-import { formats, programs, type Format, type Program } from './booking-rules';
+import { availability, programs, type Format, type Program } from './booking-rules';
 import { localizePath, type Locale } from './locale';
 
 /**
@@ -44,12 +44,12 @@ export interface BookingChoice {
 }
 
 /** These are the only public form choices carried across page or language changes. */
-export function bookingChoice(params: URLSearchParams): BookingChoice {
-  const format = formats.find(value => value === params.get('format'));
+export function bookingChoice(params: URLSearchParams, calendar = availability): BookingChoice {
+  const format = calendar.formatsFor().find(value => value === params.get('format'));
   if (!format || params.getAll('format').length !== 1) return {};
   if ((format === 'one-on-one' || format === 'structured-group') && params.getAll('program').length === 1) {
     const program = programs.find(value => value === params.get('program'));
-    if (program) return { format, program };
+    if (program) return calendar.formatsFor(undefined, program).includes(format) ? { format, program } : {};
   }
   return { format };
 }

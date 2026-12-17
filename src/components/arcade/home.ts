@@ -89,7 +89,7 @@ function leave() {
     header.classList.remove('covered');
     restoreFooter();
     room.close();
-    booking.reset();
+    booking?.reset();
     idle(() => { panel.hidden = false; });
   }
   trigger?.focus({ preventScroll: true });
@@ -128,7 +128,7 @@ function arrive() {
   panel.hidden = false;
   room.showModal();
   if (document.activeElement !== heading) heading.focus({ preventScroll: true });
-  booking.start(selection());
+  booking?.start(selection());
   // Keep focus synchronous. Walk cleanup must not cancel the form's layout.
   readyTimer = window.setTimeout(() => room.classList.add('ready'), 0);
   paint = requestAnimationFrame(() => {

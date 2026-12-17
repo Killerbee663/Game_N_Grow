@@ -1,7 +1,7 @@
-import { ageBands, currencies, formats, offersFor, priceFormatter, priceIn, type Currency, type Format } from '../../lib/booking-rules';
+import { ageBands, availability, currencies, priceFormatter, priceIn, type Currency, type Format } from '../../lib/booking-rules';
 import { chooseCurrency, displayCurrency, subscribeCurrency } from '../currency-choice';
 import type { Locale } from '../../lib/locale';
-import { bookingHref } from '../../lib/routes';
+import { bookingChoice, bookingHref } from '../../lib/routes';
 
 /** Display currency is a preference, never a declaration of residence. */
 export function setupPicker(locale: Locale) {
@@ -10,9 +10,9 @@ export function setupPicker(locale: Locale) {
   const guidance = document.getElementById('age-guidance')!;
   const line = document.querySelector<HTMLElement>('[data-pick-line]')!;
   const edit = document.querySelector<HTMLElement>('[data-edit]')!;
-  const intro = document.querySelector<HTMLElement>('[data-intro]')!;
+  const intro = document.querySelector<HTMLButtonElement>('[data-intro]')!;
   const languageLink = document.querySelector<HTMLAnchorElement>('[data-lang-link]')!;
-  const choices = formats.map(format => {
+  const choices = availability.formatsFor().map(format => {
     const input = document.querySelector<HTMLInputElement>(`input[name=format][value="${format}"]`)!;
     const label = input.closest('label')!;
     return { format, input, label, price: label.querySelector('bdi')! };
@@ -33,7 +33,7 @@ export function setupPicker(locale: Locale) {
     }
     if (!picked) line.textContent = line.dataset.empty!;
     edit.textContent = (picked ? edit.dataset.edit : edit.dataset.choose)!;
-    intro.hidden = !!picked;
+    intro.hidden = intro.disabled || !!picked;
     for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-book]')) link.href = bookingHref(locale, picked);
     const target = new URL(languageLink.href);
     if (picked) target.searchParams.set('format', picked);
@@ -43,14 +43,17 @@ export function setupPicker(locale: Locale) {
   function eligibility() {
     const picked = selectedFormat();
     const band = ageBands.find(value => value === age.value);
-    const offered = band ? offersFor(band).formats : formats;
+    const offered = availability.formatsFor(band);
     const cleared = picked && !offered.includes(picked);
     for (const {format, input, label} of choices) {
       input.disabled = !offered.includes(format);
       label.classList.toggle('off', input.disabled);
     }
-    const hint = !band ? 'all' : band === '7-9' ? 'young' : band === 'open-18+' ? 'open' : band === '18-25' ? 'clubs' : 'parent';
-    guidance.textContent = `${cleared ? guidance.dataset.cleared + ' ' : ''}${guidance.dataset[hint]}`;
+    let hint = band ? 'parent' : 'all';
+    if (band === '7-9' && offered.some(format => format !== 'consultation')) hint = 'young';
+    if (band === 'open-18+' && offered.length === 2) hint = 'open';
+    if (band === '18-25' && availability.clubsFor(band).length === 2) hint = 'clubs';
+    guidance.textContent = offered.length ? `${cleared ? guidance.dataset.cleared + ' ' : ''}${guidance.dataset[hint]}` : guidance.dataset.pending!;
     select(cleared ? null : picked);
   }
   let displayed: Currency | undefined;
@@ -64,7 +67,7 @@ export function setupPicker(locale: Locale) {
     }
     eligibility();
   }
-  const initial = new URLSearchParams(location.search).get('format');
+  const initial = bookingChoice(new URLSearchParams(location.search)).format;
   const match = choices.find(choice => choice.format === initial);
   if (match) match.input.checked = true;
   syncPicker();

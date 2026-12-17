@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { getDictionary } from '../content';
 import type { Locale } from '../lib/locale';
-import { ageBands, currencies, formatDetails, formats } from '../lib/booking-rules';
+import { ageBands, availability, currencies, formatDetails } from '../lib/booking-rules';
 import { bookingHref, howItWorksId, routeHref } from '../lib/routes';
 import { Artwork } from './arcade/artwork';
 import { BookingForm, RoomSide } from './booking-form';
@@ -26,6 +26,7 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
   const { how, formats: picker, book } = home.panels;
   const duration = new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
   const services = routeHref('services', locale);
+  const formats = availability.formatsFor();
   const enter = <a className="solid" data-book="" href={bookingHref(locale)}>{nav.book}<Arrow /></a>;
 
   return <>
@@ -60,7 +61,7 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
                   </select><Arrow /></label>
                 </div>
                 <p className="age-guidance" id="age-guidance" aria-live="polite" data-young={picker.young} data-clubs={picker.clubs}
-                  data-open={picker.open} data-all={picker.allShown} data-parent={home.policy} data-cleared={picker.cleared} />
+                  data-open={picker.open} data-all={picker.allShown} data-parent={home.policy} data-cleared={picker.cleared} data-pending={copy.booking.pending} />
                 <fieldset className="formats">
                   <legend className="sr-only">{picker.legend}</legend>
                   <div className="format-options">
@@ -84,7 +85,7 @@ export function HomeDoorway({ locale }: { locale: Locale }) {
               <div className="pick-line">
                 <span data-pick-line="" data-empty={book.none}>{book.none}</span>
                 <button className="text-btn" data-goto="formats" data-edit={book.change} data-choose={book.choose}>{book.choose}</button>
-                <button className="text-btn" data-intro="">{book.intro}</button>
+                <button className="text-btn" data-intro="" disabled={!formats.includes('consultation')} hidden={!formats.includes('consultation')}>{book.intro}</button>
               </div>
               <ul className="thread rules">
                 {book.rules.map((rule,i) => <li key={rule.title}>

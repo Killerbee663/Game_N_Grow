@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageRangeFor, formatPrice, guessCountry, offersFor, priceFor, priceIn, type Country, type Format, type Price } from './booking-rules';
+import { ageRangeFor, bookingAvailability, formatPrice, guessCountry, offersFor, priceFor, priceIn, type Country, type Format, type Price } from './booking-rules';
 
 describe('priceFor', () => {
   it('charges each country its Schedule A price and an unlisted country the US dollar price', () => {
@@ -25,6 +25,27 @@ describe('guessCountry', () => {
   it('maps a listed time zone and returns no country for an unlisted one', () => {
     expect(guessCountry('America/Indiana/Indianapolis')).toBe('US');
     expect(guessCountry('Europe/Berlin')).toBeUndefined();
+  });
+});
+
+describe('bookingAvailability', () => {
+  it('limits groups by program and age independently of the shared individual calendar', () => {
+    const launch = bookingAvailability('consultation, one-on-one, screen-12-14');
+    expect(launch.formatsFor('7-9')).toEqual(['one-on-one', 'consultation']);
+    expect(launch.formatsFor('open-18+')).toEqual(['consultation']);
+    expect(launch.formatsFor(undefined, 'healthy-gaming')).toEqual(['one-on-one']);
+    expect(launch.formatsFor(undefined, 'gaming-screen-time')).toEqual(['one-on-one', 'structured-group']);
+    expect(launch.programsFor('12-14', 'structured-group')).toEqual(['gaming-screen-time']);
+    expect(launch.programsFor('12-14', 'one-on-one')).toEqual(['gaming-screen-time', 'emotional-regulation', 'healthy-gaming']);
+    expect(launch.programsFor('15-17', 'structured-group')).toEqual([]);
+  });
+
+  it('distinguishes the full catalog from a closed calendar and rejects ambiguous lists', () => {
+    expect(bookingAvailability(undefined).formatsFor()).toEqual(['one-on-one', 'structured-group', 'social-club', 'consultation']);
+    expect(bookingAvailability('none').formatsFor()).toEqual([]);
+    for (const value of ['', ' ', 'club-open,', 'none,consultation', 'club-open, club-open', 'healthy-7-9,unknown']) {
+      expect(() => bookingAvailability(value)).toThrow('NEXT_PUBLIC_CAL_EVENTS');
+    }
   });
 });
 

@@ -1,6 +1,6 @@
 import { bookingLink, bookingReference, paymentStorageKey, type Booking } from '../lib/booking-link';
 import {
-  bookingBand, calendarDay, currencyFor, formats, guessCountry, minimumNoticeDays, offersFor,
+  availability, bookingBand, calendarDay, currencyFor, formats, guessCountry, minimumNoticeDays,
   priceFor, priceFormatter, priceIn, type AgeBand, type Format, type Program, type Session,
 } from '../lib/booking-rules';
 import { localeParam, type Locale } from '../lib/locale';
@@ -16,6 +16,7 @@ function restrict(select: HTMLSelectElement, allowed: readonly string[], selecte
 }
 
 export function setupBooking(locale: Locale) {
+  if (!availability.formatsFor().length) return;
   const form = document.querySelector<HTMLFormElement>('#booking')!;
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => form.querySelector<T>(selector)!;
   const birth = get<HTMLInputElement>('#birth');
@@ -34,6 +35,7 @@ export function setupBooking(locale: Locale) {
   const agreements = get('.agreements');
   const review = get('div[data-review]');
   const next = get('button[data-next]');
+  const fallback = get('[data-fallback]');
   const error = get('#booking-error');
   const choices = formats.map(format => {
     const input = get<HTMLInputElement>(`input[value="${format}"]`);
@@ -101,35 +103,36 @@ export function setupBooking(locale: Locale) {
     if (unit) container.append(unit.cloneNode(true));
   }
   function updateOffers(age: AgeBand) {
-    const allowed = offersFor(age);
-    const wrongProgram = preferredProgram && !allowed.programs.includes(preferredProgram);
-    const wrongFormat = preference && !allowed.formats.includes(preference);
+    const allowed = availability.formatsFor(age);
+    const wrongFormat = preference && !allowed.includes(preference);
     if (wrongFormat) preference = undefined;
-    const needsProgram = preference === 'one-on-one' || preference === 'structured-group';
-    notice.textContent = wrongFormat ? notice.dataset.cleared! : wrongProgram && needsProgram ? notice.dataset.unavailable! : '';
+    const programs = preference === 'one-on-one' || preference === 'structured-group' ? availability.programsFor(age, preference) : [];
+    const wrongProgram = preferredProgram && !programs.includes(preferredProgram);
+    if (wrongProgram) preferredProgram = undefined;
+    notice.textContent = wrongFormat ? notice.dataset.cleared! : wrongProgram && programs.length ? notice.dataset.unavailable! : '';
     get('fieldset').hidden = introOnly;
     get('[data-intro-price]').hidden = !introOnly;
     for (const { input, label, format } of choices) {
-      input.disabled = label.hidden = !allowed.formats.includes(format);
+      input.disabled = label.hidden = !allowed.includes(format);
       input.checked = !input.disabled && format === preference;
       label.classList.toggle('chosen', input.checked);
     }
-    const selected = preferredProgram ?? (allowed.programs.length === 1 ? allowed.programs[0] : '');
-    restrict(program, needsProgram ? allowed.programs : [], wrongProgram ? '' : selected);
-    const clubs = preference === 'social-club' ? allowed.socialClubs : [];
+    const selected = preferredProgram ?? (programs.length === 1 ? programs[0] : '');
+    restrict(program, programs, wrongProgram ? '' : selected);
+    const clubs = preference === 'social-club' ? availability.clubsFor(age) : [];
     restrict(club, clubs, clubs.find(value => value === club.value) ?? clubs[0] ?? '');
     consent.disabled = consent.parentElement!.hidden = booker.value !== 'parent';
     syncLanguageLink();
   }
   function selectedSession(age: AgeBand): Session | undefined {
     const format = choices.find(({ input }) => !input.disabled && input.checked)?.format;
-    const allowed = offersFor(age);
+    if (!format || !availability.formatsFor(age).includes(format)) return;
     if (format === 'consultation') return { format };
     if (format === 'social-club') {
-      const selected = allowed.socialClubs.find(value => value === club.value);
+      const selected = availability.clubsFor(age).find(value => value === club.value);
       if (selected) return { format, club: selected };
-    } else if (format) {
-      const selected = allowed.programs.find(value => value === program.value);
+    } else {
+      const selected = availability.programsFor(age, format).find(value => value === program.value);
       if (selected) return { format, program: selected };
     }
   }
@@ -139,6 +142,8 @@ export function setupBooking(locale: Locale) {
     reviewed = undefined;
     ageLabel.hidden = offers.hidden = review.hidden = true;
     details.hidden = false;
+    fallback.hidden = true;
+    next.hidden = false;
     next.textContent = next.dataset.next!;
     for (const tick of form.querySelectorAll<HTMLInputElement>('[type=checkbox]')) tick.checked = false;
   }
@@ -148,7 +153,6 @@ export function setupBooking(locale: Locale) {
   }
   function showOffers(age: AgeBand) {
     resetOffers();
-    band = age;
     for (const node of ageLabel.querySelectorAll<HTMLElement>('[data-band]')) node.hidden = node.dataset.band !== age;
     ageLabel.hidden = false;
     if (!residence.value) residence.value = guessCountry(Intl.DateTimeFormat().resolvedOptions().timeZone) ?? '';
@@ -157,7 +161,15 @@ export function setupBooking(locale: Locale) {
     options.hidden = agreements.hidden = true;
     next.textContent = next.dataset.review!;
     const choice = choices.find(({ input }) => input.checked) ?? choices.find(({ input }) => !input.disabled);
-    const field = introOnly ? residence : choice!.input;
+    if (!choice) {
+      next.hidden = true;
+      error.textContent = fallback.dataset.pending!;
+      fallback.hidden = false;
+      get('[data-fallback] a').focus();
+      return;
+    }
+    band = age;
+    const field = introOnly ? residence : choice.input;
     // Lay out the eligible choices separately from the country list and agreements.
     const active = document.activeElement;
     frame = requestAnimationFrame(() => {
@@ -190,7 +202,7 @@ export function setupBooking(locale: Locale) {
       resetOffers();
       return fail(age === 'invalidDay' ? day : age === 'needsParent' || age === 'needsAdult' ? booker : birth, error.dataset[age]);
     }
-    if (age !== band || (reviewed && reviewed.sessionDay !== day.value)) {
+    if (age !== band || (reviewed && (reviewed.sessionDay !== day.value || !form.checkValidity()))) {
       showOffers(age);
       return;
     }
@@ -246,7 +258,8 @@ export function setupBooking(locale: Locale) {
   residence.addEventListener('change', prices, { signal });
   program.addEventListener('change', () => {
     if (!band) return;
-    preferredProgram = offersFor(band).programs.find(value => value === program.value);
+    if (preference !== 'one-on-one' && preference !== 'structured-group') return;
+    preferredProgram = availability.programsFor(band, preference).find(value => value === program.value);
     notice.textContent = '';
     syncLanguageLink();
   }, { signal });
@@ -260,7 +273,7 @@ export function setupBooking(locale: Locale) {
     details.hidden = false;
     birth.focus();
   }, { signal });
-  get('[data-fallback]').hidden = true;
+  fallback.hidden = true;
   next.hidden = false;
   return {
     start({ format, program }: BookingChoice) {
