@@ -26,8 +26,8 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
 
   const lights = all('[data-light]');
   let lightFrame = 0;
-  for (const button of lights) button.addEventListener('click', () => {
-    const mode = button.ariaPressed === 'true' ? 'cycle' : button.dataset.light;
+  function light(mode: string, animate: boolean) {
+    world.dataset.lightMode = mode;
     for (const orb of lights) orb.ariaPressed = String(orb.dataset.light === mode);
     cancelAnimationFrame(lightFrame);
     const groups = [all('.sky [data-light-mode], .evening, .burrow'), all('.arch [data-light-mode]'), [title]];
@@ -36,17 +36,20 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
       if (groups.length) lightFrame = requestAnimationFrame(tint);
       else garden.ignite();
     }
-    if (still()) for (const node of groups.flat()) node.dataset.lightMode = mode;
+    if (!animate) for (const node of groups.flat()) node.dataset.lightMode = mode;
     else lightFrame = requestAnimationFrame(tint);
+  }
+  for (const button of lights) button.addEventListener('click', () => {
+    light(button.ariaPressed === 'true' ? 'cycle' : button.dataset.light!, !still());
   });
 
   const plants = all('[data-stage]');
   const leaves = all('.leaf');
   const blooms = [all('[data-bloom="1"]'), all('[data-bloom="2"]'), all('.harvest, .trellis [data-bloom="3"]'),
-    all('.shoots [data-bloom="3"]'), all('.curb, .galleries'), all('.brood')];
+    all('.shoots [data-bloom="3"]'), all('.galleries'), all('.brood')];
   let planted = 0;
   let bloom = 0;
-  // Distinct visits grow the garden permanently. Checks in the open guide only mark earlier steps.
+  // Only revealing a new step earns a growth stage, regardless of visit order.
   function grow(animate: boolean) {
     if (planted === visited.size) return;
     for (const plant of plants) {
@@ -79,7 +82,7 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     keys.forEach((key, i) => {
       const active = i === index;
       const upcoming = !current && pending === steps[i];
-      const checked = visited.has(steps[i]) && (!current || i < index);
+      const checked = visited.has(steps[i]) && !active;
       key.classList.toggle('is-next', upcoming);
       key.classList.toggle('key-press', active && animate);
       if (active) key.setAttribute('aria-current', 'step');
@@ -170,7 +173,6 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
       chamber.removeAttribute('aria-hidden');
       chamber.classList.toggle('reveal', animate);
       panel.inert = false;
-      panel.scrollTop = 0;
       visited.add(steps[index]);
       if (animate) later(place);
       else place();
@@ -186,6 +188,9 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
   }
   function show(step: Step | undefined, keyboard: boolean, trigger?: HTMLElement, focus?: HTMLElement) {
     cancel();
+    // Reset the outgoing scroller while it still has layout. The next panel
+    // can then be revealed without forcing layout of its text in the same task.
+    if (current) panels[steps.indexOf(current)].scrollTop = 0;
     chamber.classList.remove('covered');
     garden.settle(true);
     if (trigger) from = trigger;
@@ -249,5 +254,37 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     // The walk needs the final door coordinates even if the mobile glide is mid-transition.
     tower.classList.remove('glide');
   }
+
+  // Carry only the garden state to the other language. The fragment stays
+  // client-side and is removed on arrival. Never copy age or form answers.
+  const languageLink = document.querySelector<HTMLAnchorElement>('[data-lang-link]')!;
+  const prices = one('.prices');
+  languageLink.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || languageLink.target) return;
+    const light = world.dataset.lightMode ?? 'cycle';
+    if (!visited.size && light === 'cycle') return;
+    languageLink.hash = new URLSearchParams({
+      garden: [...visited].join(','),
+      panel: chamber.querySelector<HTMLElement>('[data-panel]:not([inert])')?.dataset.panel ?? '',
+      from: from === prices ? 'prices' : from.dataset.step ?? 'start',
+      light,
+    }).toString();
+  });
+  function restoreLanguageSwitch() {
+    if (!location.hash.startsWith('#garden=')) return;
+    const state = new URLSearchParams(location.hash.slice(1));
+    history.replaceState(history.state, '', location.pathname + location.search);
+    const previous = state.get('garden')!.split(',');
+    for (const step of steps) if (previous.includes(step)) visited.add(step);
+    const mode = state.get('light');
+    if (mode === 'day' || mode === 'night') light(mode, false);
+    grow(false);
+    const origin = state.get('from');
+    const trigger = origin === 'prices' ? prices : keys.find(key => key.dataset.step === origin) ?? start;
+    const panel = steps.find(step => step === state.get('panel') && visited.has(step));
+    if (panel) show(panel, true, trigger);
+    else { syncKeys(false); caption(); }
+  }
+  restoreLanguageSwitch();
   return { settleGate };
 }

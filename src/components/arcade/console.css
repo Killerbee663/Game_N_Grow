@@ -89,7 +89,7 @@
 .start::before { background: transparent; border: 1px solid white; }
 .press {
   display: inline-flex; gap: .5em; justify-content: center; align-items: center; position: absolute; top: 90%; left: 50%; translate: -50% -50%;
-  width: max-content; height: max(32px, var(--aw)*.102); font: 400 clamp(14px, var(--aw)*.058, 32px)/1.12 Arcade, Impact, sans-serif;
+  width: max-content; height: max(44px, var(--aw)*.102); font: 400 clamp(14px, var(--aw)*.058, 32px)/1.12 Arcade, Impact, sans-serif;
   text-transform: uppercase; letter-spacing: .075em; color: #fffee1; white-space: nowrap; border-radius: 6px;
   -webkit-text-stroke: .14em #062e2e; paint-order: stroke fill; text-shadow: 0 .11em #071725, 0 .14em #031820, 0 0 .45em #ffed759c;
 }
@@ -125,12 +125,13 @@
   background: var(--stud) 3.4% 13% / .48em .48em no-repeat, var(--stud) 96.6% 13% / .48em .48em no-repeat,
     var(--stud) 3.4% 86% / .48em .48em no-repeat, var(--stud) 96.6% 86% / .48em .48em no-repeat, var(--casing);
   box-shadow: inset 0 2px 1px #b5ffed, inset 0 6px 7px #51c9bc8a, inset 0 -5px 2px #061632,
-    inset 0 -7px 1px #34546e, 0 .33em 1px #07172c, 0 .65em .75em #03201ce8;
+    inset 0 -7px 1px #34546e, 0 .33em 1px #07172c, 0 .7em .85em #03201ce8;
 }
 .steps::after {
-  content: ''; position: absolute; z-index: 1; inset: auto -13% -23%; height: 65%;
-  background: url(/arcade/blades.webp) left bottom / 26% auto no-repeat, url(/arcade/blades.webp) right bottom / 25% auto no-repeat;
-  mask-image: linear-gradient(90deg, transparent, black 7% 10%, transparent 18% 82%, black 90% 93%, transparent);
+  content: ''; position: absolute; z-index: 1; pointer-events: none; image-rendering: pixelated;
+  inset: auto -7% calc(-1 * var(--foot) - 1px); height: calc(var(--foot) + 31px);
+  background: url(/arcade/garden/fringe-left.webp) left bottom / auto 100% no-repeat,
+    url(/arcade/garden/fringe-right.webp) right bottom / auto 100% no-repeat;
 }
 .step {
   position: relative; flex-direction: column; gap: .56em; contain: size layout style; pointer-events: auto;
@@ -176,6 +177,7 @@
   position: absolute; inset-inline-end: -5%; bottom: -1%; width: 36%; aspect-ratio: 1;
   display: grid; place-items: center; background: var(--leaf); border: 2px solid #092338; border-radius: 50%;
 }
+.steps:not(.shelved) .check { min-width: 21px; }
 .check::before { content: ''; width: 65%; height: 65%; background: var(--deep); clip-path: polygon(0 52%, 14% 38%, 38% 61%, 86% 8%, 100% 21%, 39% 92%); }
 @media (forced-colors: active) {
   .check::before { forced-color-adjust: none; background: CanvasText; }
@@ -187,6 +189,7 @@
     inset-inline-start: calc(50% - .5*var(--span)); padding-inline: calc(.034*var(--span)); font-size: clamp(14px, min(4.24vw, 2.57svh), 21px);
   }
   .steps::before { inset-inline: 3%; border-width: 2px; }
+  .steps::after { height: calc(var(--foot) + 19px); inset-inline: -6%; }
   .step { border-radius: 1.46em; }
   /* Reuse all three buttons beside the small arch in the guide. */
   .steps.shelved {

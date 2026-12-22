@@ -195,7 +195,6 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-book]'))
 window.addEventListener('pagehide', () => { if (trigger && !room.open) leave(); });
 window.addEventListener('resize', arrive);
 
-const layers = [...world.querySelectorAll('[data-light-mode], .sun, .harvest')];
 function syncMotion() {
   pause.hidden = reduce.matches;
   pause.setAttribute('aria-pressed', String(paused));
@@ -204,9 +203,12 @@ function syncMotion() {
     arrive();
     guide.settleGate();
     garden.settle();
+    // Keep earned growth, but don't replay its entrance when motion resumes.
+    for (const node of world.querySelectorAll('.unfurl, .reveal, .key-press')) node.classList.remove('unfurl', 'reveal', 'key-press');
+    for (const key of world.querySelectorAll('[data-flash]')) key.removeAttribute('data-flash');
   }
-  for (const layer of layers) layer.classList.toggle('still', still());
-  garden.refresh(true);
+  root.dataset.motion = still() ? 'off' : 'on';
+  garden.refresh(!still());
 }
 pause.addEventListener('click', () => {
   paused = !paused;

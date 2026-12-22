@@ -12,18 +12,6 @@ export function motion({ still, world, atHome, idle, messages, walking }) {
   const actors = new Map();
   const lit = new Set();
   const inactive = () => still() || document.hidden || walking();
-  const nursery = [];
-  function prepare() {
-    for (const art of ['tips', 'growth-sprout', 'growth-plant']) {
-      idle(() => {
-        const image = new Image();
-        image.src = `/arcade/${art}.webp`;
-        nursery.push(image);
-        image.decode().catch(() => {}); // CSS can still use a non-decoded image.
-      });
-    }
-    idle(visitor.load);
-  }
 
   // An input during arrival releases the controls in the same turn.
   let arriving, entrance, complete;
@@ -67,55 +55,62 @@ export function motion({ still, world, atHome, idle, messages, walking }) {
   }
   // The clump can bend while its parent keeps swaying in the breeze.
   const trails = [];
-  let flight, grass, lastBurst = -Infinity;
+  const bends = new Map();
+  let flight, lastPatch = -1, lastBurst = -Infinity;
   function hush() {
     clearTimeout(flight);
     flight = null;
     // Release the five paths before the room hides the meadow. A later
     // tap creates new ones instead of reviving a covered paint layer.
-    if (grass && grass.playState !== 'finished') grass.cancel();
-    grass = null;
+    for (const bend of bends.values()) bend.cancel();
+    bends.clear();
+    lastPatch = -1;
     lastBurst = -Infinity;
     for (const trail of trails) trail.cancel();
     trails.length = 0;
   }
-  function scatter(event) {
-    if (inactive() || !event.isPrimary || event.button !== 0 || event.target.closest('button, a, .controller, .chamber, .title')) return;
-    if (visitor.wink(event.clientX, event.clientY)) return;
-    // Keep measurement and bending out of the pointer event. Two taps in
-    // the same turn have one visible launch point, the latest one.
-    clearTimeout(flight);
-    flight = setTimeout(scatterLight, 0, event.pageX, event.pageY);
-  }
   // The meadow is stationary in page coordinates. During a flurry of taps
   // keep the bend and the fan independent of hover and focus layout.
   let bank;
-  window.addEventListener('resize', () => { bank = null; });
-  function scatterLight(pageX, pageY) {
-    flight = null;
-    if (inactive()) return;
+  new ResizeObserver(() => { bank = null; }).observe(world);
+  function bankRect() {
     if (!bank) {
       const rect = world.getBoundingClientRect();
       bank = { x:rect.left + scrollX, y:rect.top + scrollY, width:rect.width, height:rect.height };
     }
+    return bank;
+  }
+  function scatter(event) {
+    if (inactive() || !event.isPrimary || event.target.closest('button, a, .controller, .chamber, .title, .steps, .sundial')) return;
+    const brush = event.type === 'pointermove';
+    if (!brush && (event.button !== 0 || visitor.wink(event.clientX, event.clientY))) return;
+    if (brush && flight != null) return;
+    clearTimeout(flight);
+    flight = setTimeout(scatterLight, 0, event.pageX, event.pageY, brush);
+  }
+  function scatterLight(pageX, pageY, brush) {
+    flight = null;
+    if (inactive()) return;
+    const bank = bankRect();
     const x = pageX - bank.x, y = pageY - bank.y;
     const across = x / bank.width;
-    const size = Math.min(1, bank.width * .31 / 142);
-    spark.style.transform = `translate3d(${x}px,${y}px,0) rotate(${(.5-across)*58}deg) scale(${size})`;
-    // Let the first firefly rise before rewinding all five paths. Rapid
-    // taps can steer the fan without repeatedly hiding it at time zero.
-    const now = performance.now();
-    if (now - lastBurst < 115) return;
-    lastBurst = now;
-    const nearest = Math.min(4, Math.max(0, Math.floor((document.dir === 'rtl' ? 1 - across : across) * 5)));
-    grass?.cancel();
-    // Fully grown grass reaches the sides of the gate on phones.
-    if (y > bank.height * .4) {
+    if (across < 0 || across >= 1 || y < 0 || y > bank.height) return;
+    const nearest = Math.min(4, Math.floor((document.dir === 'rtl' ? 1 - across : across) * 5));
+    if (brush && y < bank.height * (bank.width < 940 ? .56 : .71)) { lastPatch = -1; return; }
+    if (brush && nearest === lastPatch) return;
+    lastPatch = nearest;
+    if (y > bank.height * .45) {
       const clump = tufts[nearest];
-      const bend = (across % .2 < .1 ? -1 : 1) * 16;
-      grass = clump.animate([{ transform: 'none' }, { transform: `skewX(${bend}deg)`, offset: .22 }, { transform: `skewX(${-bend / 3}deg)` }, { transform: 'none' }],
-        { duration:880, easing:'ease-out' });
+      bends.get(clump)?.cancel();
+      const bend = (across % .2 < .1 ? -1 : 1) * 19;
+      bends.set(clump, clump.animate({ transform: ['none', `skewX(${bend}deg)`, `skewX(${-bend / 3}deg)`, 'none'] },
+        { duration:720, easing:'ease-out' }));
     }
+    // Bend each patch on contact, but let the sparks rise during a fast sweep.
+    const now = performance.now();
+    if (brush && now - lastBurst < 130) return;
+    lastBurst = now;
+    spark.style.transform = `translate(${x}px,${y}px) scale(${Math.min(1, bank.width / 555)})`;
     // Five paths carry nine fireflies.
     if (trails.length) {
       for (const trail of trails) {
@@ -125,17 +120,24 @@ export function motion({ still, world, atHome, idle, messages, walking }) {
       return;
     }
     for (const [i, node] of Array.from(spark.children).entries()) {
-      const dx = (i - 2) * 71;
-      const dy = -[104,221,153,267,129][i];
+      const dx = (i - 2) * 42;
+      const dy = -[55,134,87,152,62][i];
       trails.push(node.animate([
-        { transform: 'translate(0,0) scale(.64)', opacity: 0 },
-        { opacity: 1, offset: .14 },
-        { transform: `translate(${dx * .67}px,${dy * .43}px)`, opacity: .88, offset: .56 },
-        { transform: `translate(${dx}px,${dy}px) scale(.74)`, opacity: 0 },
-      ], {duration:810 + (i % 3) * 140, delay:(i * 5 % 9) * 23, easing:'ease-out'}));
+        { transform: 'none', opacity: 1 },
+        { transform: `translate(${dx}px,${dy}px)`, opacity: 0 },
+      ], { duration:650 + i * 46, easing:'ease-out' }));
     }
   }
   world.addEventListener('pointerdown', scatter, { passive: true });
+  world.addEventListener('pointermove', scatter, { passive: true });
+  world.addEventListener('pointerleave', () => { lastPatch = -1; });
+  $('#start').addEventListener('keydown', e => {
+    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || !['ArrowLeft', 'ArrowRight', 'KeyA'].includes(e.code) || inactive()) return;
+    const bank = bankRect();
+    const left = e.code === 'ArrowLeft' || (e.code === 'KeyA' && document.dir !== 'rtl');
+    clearTimeout(flight);
+    scatterLight(bank.x + bank.width * (left ? .08 : .92), bank.y + bank.height * (bank.width < 940 ? .71 : .84), false);
+  });
 
   const toy = controller({ $, all, inactive, still, stopIntro, ignite });
   const camera = createCamera({ $, world, inactive, toy });
@@ -166,7 +168,7 @@ export function motion({ still, world, atHome, idle, messages, walking }) {
     stopIntro();
     dim();
     // A new meadow tap replaces this cleanup, just like it replaces a burst.
-    if (keepPointer && (grass || trails.length) && !still()) {
+    if (keepPointer && (bends.size || trails.length) && !still()) {
       clearTimeout(flight);
       flight = setTimeout(hush, 0);
     } else hush();
@@ -188,6 +190,6 @@ export function motion({ still, world, atHome, idle, messages, walking }) {
     refresh(true);
   }, { threshold: [0, .01] });
   for (const zone of zones.keys()) observer.observe(zone);
-  return { intro, prepare, ignite, refresh, settle, camera,
+  return { intro, prepare: () => idle(visitor.load), ignite, refresh, settle, camera,
     activate: toy.activate, resizePad: toy.resizePad, gardenReady: visitor.refresh };
 }

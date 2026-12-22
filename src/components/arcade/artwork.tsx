@@ -17,11 +17,11 @@ export function Artwork({ home, brand, locale, children }: Pick<Dictionary, 'hom
     <div className="sweep loop"></div>
     <div className="harvest" data-bloom="3"></div>
     <div className="sun"></div>
-    <div className="trellis"><i data-bloom="3"></i><i data-bloom="2"></i><i data-bloom="1"></i><i data-bloom="3"></i></div>
+    <div className="trellis"><i data-bloom="3"/><i data-bloom="3"/></div>
   </div>
   <div className="ground" aria-hidden="true" inert>
     <div className="ruins"></div>
-    <div className="meadow" data-zone="" data-stage="0">
+    <div className="meadow" data-zone="">
       <div className="breeze loop"><i className="tuft"></i><i className="tuft"></i><i className="tuft"></i></div>
       <div className="breeze loop"><i className="tuft"></i><i className="tuft"></i></div>
     </div>
@@ -84,6 +84,7 @@ export function Artwork({ home, brand, locale, children }: Pick<Dictionary, 'hom
                   <span className="pad" aria-hidden="true">
                   <span className="sprout" data-key="shoot"><i className="stem"></i><i className="leaf west"></i><i className="leaf east"></i><i className="leaf crown"></i></span>
                   <Image loading="eager" className="shell" src="/arcade/controller.webp" width="420" height="411" alt="" draggable={false} />
+                  <span className="soil-back" />
                   <i className="key" data-key="up"></i><i className="key" data-key="right"></i><i className="key" data-key="down"></i><i className="key" data-key="left"></i>
                   <i className="key face" data-key="y"></i><i className="key face" data-key="b"></i><i className="key face" data-key="a"></i><i className="key face" data-key="x"></i>
                   <span className="caps"><i className="stick" data-key="l"></i><i className="stick" data-key="r"></i></span>
@@ -97,8 +98,7 @@ export function Artwork({ home, brand, locale, children }: Pick<Dictionary, 'hom
           </div>
           <Image loading="eager" className="masonry" src="/arcade/gate.webp" width="644" height="755" fetchPriority="high" alt="" />
           <div className="moss" aria-hidden="true" inert data-stage="0"><div className="patch"></div></div>
-          <div className="shoots" aria-hidden="true" inert><i data-bloom="1"></i><i data-bloom="2"></i><i data-bloom="3"></i><i data-bloom="3"></i></div>
-          <div className="curb" aria-hidden="true" data-bloom="3"></div>
+          <div className="shoots" aria-hidden="true" inert><i data-bloom="1"/><i data-bloom="2"/><i data-bloom="3"/></div>
           <div className="moonshade" aria-hidden="true" data-light-mode="cycle"></div>
             <svg className="tagline" viewBox="0 0 882 455" role="img" aria-label={brand.tagline}>
             <defs><path id="tag-curve" d="M 84,430 A 357,337 0 0,1 798,430"/></defs>
