@@ -4,7 +4,8 @@ const steps = ['how', 'formats', 'book'] as const;
 type Step = typeof steps[number];
 type Garden = ReturnType<typeof motion>;
 
-export function setupGuide(world: HTMLElement, garden: Garden, still: () => boolean, book: (from: HTMLElement, event: MouseEvent) => void) {
+export function setupGuide(world: HTMLElement, garden: Garden, still: () => boolean,
+  idle: (run: () => void) => void, book: (from: HTMLElement, event: MouseEvent) => void) {
   const one = (selector: string) => world.querySelector<HTMLElement>(selector)!;
   const all = (selector: string) => [...world.querySelectorAll<HTMLElement>(selector)];
   const compact = matchMedia('(max-width: 939px)');
@@ -163,8 +164,8 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
       if (keyboard || focus) (focus ?? heading).focus({ preventScroll: true });
       position(animate);
       if (animate) later(() => grow(true));
-      else if (!keyboard && !focus && still()) {
-        // Commit the final garden state separately from the compact key layout.
+      else if (compact.matches || (!keyboard && !focus && still())) {
+        // Move focus immediately, then grow the garden after the compact keys paint.
         later(() => later(() => grow(false)));
       } else grow(false);
     }
@@ -177,8 +178,17 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
       if (animate) later(place);
       else place();
     }
-    if (animate) later(reveal);
-    else reveal();
+    if (!animate) reveal();
+    else if (!chamber.hasAttribute('aria-hidden')) later(reveal);
+    else {
+      // Style and lay out the panel in its own task, while the chamber still hides it.
+      pendingInput = window.setTimeout(() => {
+        pendingInput = 0;
+        panel.inert = false;
+        panel.firstElementChild!.getBoundingClientRect();
+        later(reveal);
+      }, 0);
+    }
   }
   function finish() {
     if (!timer && !pendingInput) return;
@@ -286,5 +296,19 @@ export function setupGuide(world: HTMLElement, garden: Garden, still: () => bool
     else { syncKeys(false); caption(); }
   }
   restoreLanguageSwitch();
+
+  // Prepare the guide during idle time as soon as the fonts settle. A visitor
+  // can open a step before the controller finishes its arrival animation.
+  document.fonts.ready.then(() => {
+    const unshaped = all('.panel, .panel :is(li, .filters, .age-guidance, .format-choice, .fine, .pick-line, .actions)');
+    function shape() {
+      const item = unshaped.shift();
+      if (!item) return;
+      item.classList.add('shaped');
+      item.getBoundingClientRect();
+      idle(shape);
+    }
+    idle(shape);
+  });
   return { settleGate };
 }
