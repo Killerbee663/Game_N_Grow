@@ -9,6 +9,11 @@ summary:active::after { background: var(--leaf); }
 .filters select:focus { background: #f5ffe7; border-color: #21795b; }
 .skip-entry:active { background: var(--ivy); }
 
+/* Removing a duration alone can leave an in-flight transition running. */
+[data-motion=off] *, [data-motion=off] *::before, [data-motion=off] *::after {
+  transition: none;
+}
+
 /* Only run a loop when its own region is on screen. */
 @media (prefers-reduced-motion: no-preference) {
   .loop { animation-duration: 6.7s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; animation-play-state: paused; }
@@ -30,7 +35,6 @@ summary:active::after { background: var(--leaf); }
   [data-motion=on] .sun, [data-motion=on] .sunbeams, [data-motion=on] .sunwell,
   [data-motion=on] .moonlight, [data-motion=on] .moongate, [data-motion=on] .evening,
   [data-motion=on] .moonshade, [data-motion=on] .swarm { transition: opacity .44s ease-in-out; }
-  [data-motion=on] .world .still { transition: none; }
 }
 @keyframes daylight { 0%, 100% { opacity: 1; } 54% { opacity: .42; } }
 @keyframes dapple { from { transform: translateX(-102%); } to { transform: translateX(158%); } }
@@ -65,10 +69,8 @@ summary:active::after { background: var(--leaf); }
 /* Each plant has a persistent final state. At three visits the new canopy,
    sunlight, fireflies and the foot of the arch remain visible on return. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-motion=on] .unfurl.moss, [data-motion=on] .unfurl.moss .patch,
-  [data-motion=on] .unfurl.meadow { transition: transform .86s var(--inout); }
-  [data-motion=on] .shoots i.unfurl, [data-motion=on] .trellis i.unfurl { animation: frond .79s var(--ease); }
-  [data-motion=on] .unfurl.curb::before, [data-motion=on] .unfurl.curb::after { animation: frond .6s var(--ease); }
+  [data-motion=on] .unfurl.moss, [data-motion=on] .unfurl.moss .patch { transition: transform .86s var(--inout); }
+  [data-motion=on] .shoots i.unfurl, [data-motion=on] .trellis i.unfurl { animation: frond .59s var(--ease); }
   [data-motion=on] .unfurl.harvest { transition: opacity .86s ease-in-out; }
   [data-motion=on] .unfurl.brood { animation: guide-in .6s ease-in-out; }
   [data-motion=on] .unfurl.leaf { animation: open-leaf .92s var(--ease); }
@@ -81,7 +83,7 @@ summary:active::after { background: var(--leaf); }
   .portal-set:not(.glide) .arch { transition: none; }
 }
 @keyframes guide-in { from { opacity: 0; } }
-@keyframes frond { from { transform: scale(.66); opacity: 0; } 38% { opacity: 1; } }
+@keyframes frond { from { transform: scaleY(.6); opacity: .15; } }
 @keyframes panel-in { from { opacity: .62; } }
 @keyframes key-press { 20% { transform: translateY(9%) scale(.96); } 61% { transform: translateY(-2%); } }
 @keyframes open-leaf {
@@ -135,7 +137,7 @@ summary:active::after { background: var(--leaf); }
 /* A tap gets the pressed colour, followed by its own pad, key or choice
    animation. Reserve the extra down/up tween for fine pointers. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  [data-motion=on] button:not(.emblem,.step,.return,.book-pill,.orb):active, [data-motion=on] a:not(.lang-toggle,.foot [data-book]):active, [data-motion=on] select:active,
+  [data-motion=on] button:not(.emblem,.step,.return,.book-pill,.orb,.motion-toggle):active, [data-motion=on] a:not(.lang-toggle,.foot [data-book]):active, [data-motion=on] select:active,
   [data-motion=on] summary:active { transform: translateY(2px) scale(.967); transition-duration: .1s; }
   [data-motion=on] .format-choice:not(.off):active input { transform: scale(.96); transition-duration: .1s; }
 }

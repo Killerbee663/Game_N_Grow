@@ -29,7 +29,7 @@ const picker = setupPicker(locale);
 const booking = setupBooking(locale, picker.update);
 const garden = motion({ world, still, walking, idle, messages: JSON.parse(world.dataset.signs!),
   atHome: () => chamber.hasAttribute('aria-hidden') && drawer.hidden && !walking() });
-const guide = setupGuide(world, garden, still, enter);
+const guide = setupGuide(world, garden, still, idle, enter);
 
 let trigger: HTMLElement | undefined;
 let walkTimer: number;
@@ -130,10 +130,13 @@ function arrive() {
   if (document.activeElement !== heading) heading.focus({ preventScroll: true });
   booking?.start(picker.selection());
   // Keep focus synchronous. Walk cleanup must not cancel the form's layout.
-  readyTimer = window.setTimeout(() => room.classList.add('ready'), 0);
-  paint = requestAnimationFrame(() => {
-    paint = requestAnimationFrame(frameRoom);
-  });
+  readyTimer = window.setTimeout(() => {
+    room.classList.add('ready');
+    // The form paints first. The garden view beside it starts on the next frame.
+    paint = requestAnimationFrame(() => {
+      paint = requestAnimationFrame(frameRoom);
+    });
+  }, 0);
 }
 function enter(from: HTMLElement, event: MouseEvent) {
   if (trigger) return;
@@ -195,7 +198,6 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-book]'))
 window.addEventListener('pagehide', () => { if (trigger && !room.open) leave(); });
 window.addEventListener('resize', arrive);
 
-const layers = [...world.querySelectorAll('[data-light-mode], .sun, .harvest')];
 function syncMotion() {
   pause.hidden = reduce.matches;
   pause.setAttribute('aria-pressed', String(paused));
@@ -204,9 +206,12 @@ function syncMotion() {
     arrive();
     guide.settleGate();
     garden.settle();
+    // Keep earned growth, but don't replay its entrance when motion resumes.
+    for (const node of world.querySelectorAll('.unfurl, .reveal, .key-press')) node.classList.remove('unfurl', 'reveal', 'key-press');
+    for (const key of world.querySelectorAll('[data-flash]')) key.removeAttribute('data-flash');
   }
-  for (const layer of layers) layer.classList.toggle('still', still());
-  garden.refresh(true);
+  root.dataset.motion = still() ? 'off' : 'on';
+  garden.refresh(!still());
 }
 pause.addEventListener('click', () => {
   paused = !paused;

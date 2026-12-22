@@ -18,7 +18,7 @@
 .burrow[data-light-mode=night] .rabbit i { filter: url(#moonlit); }
 .sign { position: absolute; inset: 67.6% 9% 18%; line-height: 1.1; font-size: calc(var(--size)*.098); font-weight: 850; color: #3e2a19; display: grid; place-items: center; rotate: -3deg; white-space: nowrap; }
 [dir=rtl] .sign { font-size: calc(var(--size)*.108); line-height: 1.35; }
-.fringe { position: absolute; inset: auto -12% -28%; height: 42%; transform-origin: bottom; background: url(/arcade/blades.webp) bottom / auto 100% repeat-x; mask-image: radial-gradient(ellipse 49% 46% at 50% 35%, black 50%, transparent); opacity: 0; }
+.fringe { position: absolute; inset: auto -12% -28%; height: 42%; transform-origin: bottom; background: url(/arcade/garden/grass-1.webp) bottom / 100% 100% no-repeat; image-rendering: pixelated; mask-image: radial-gradient(ellipse 49% 46% at 50% 35%, black 50%, transparent); opacity: 0; }
 @media (min-width: 940px) and (max-height: 680px) {
   .burrow { --size: 100px; --jump: min(6svh, 46px); bottom: 2.4%; }
 }

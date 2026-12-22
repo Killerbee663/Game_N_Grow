@@ -154,8 +154,12 @@ h2:focus-visible { outline-width: 2px; outline-style: dashed; outline-offset: 2p
 .pages { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline: var(--gutter); scrollbar-color: #80af9b var(--paper); scrollbar-width: thin; border-end-start-radius: inherit; border-end-end-radius: inherit; }
 .pages:focus-visible { outline-offset: -4px; outline-width: 2px; }
 /* Skip text shaping and layout for inactive panels, including the initial font swap. */
-.chamber[aria-hidden], .panel[inert] { content-visibility: hidden; opacity: 0; pointer-events: none; }
+.chamber[aria-hidden], .panel[inert] { content-visibility: hidden; opacity: 0; }
+/* Clip taps instead of using pointer-events, which would restyle every descendant on reveal. */
+.chamber[aria-hidden] { clip-path: inset(50%); }
 .panel[inert] { position: absolute; top: 0; inset-inline: 0; }
+/* guide.ts lays these out one by one while Home is idle. */
+.panel[inert] :is(li, .filters, .age-guidance, .format-choice, .fine, .pick-line, .actions):not(.shaped) { content-visibility: hidden; }
 .panel { contain: layout style paint; will-change: opacity; }
 .panel .actions { padding-bottom: 26px; }
 .panel [data-book] { scroll-margin-block: 8px; }
